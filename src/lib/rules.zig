@@ -371,7 +371,7 @@ pub const rulesForModels = [_]ModelRule{
     // open_training: the zen free period names the NVIDIA free endpoints as training ("your use is logged ... to improve NVIDIA products and services"); the paid spelling escapes it, so opt-out (informational — the reciprocity conjunct consumes only the closed axis).
     .{ .name = "nemotron-3-5-super-vl", .label = "Nemotron 3.5 Super VL", .openness = "open-weight", .license = "NOASSERTION", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/Nemotron-3.5-Super-VL-120B-A12B", "https://huggingface.co/nvidia/Nemotron-3.5-Super-VL-120B-A12B/blob/main/LICENSE" }, .variations = &.{"nemotron-3.5-super-vl-free"} },
     // reflection-beam: open-weight — Reflection AI Beam (501B A23B); weights released 2026-10-16 under Apache-2.0. Free on Cline Pass (2026-10).
-    .{ .name = "reflection-beam", .label = "Reflection Beam", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Beam-1.0-501B-A23B", "https://huggingface.co/reflection/Beam-1.0-501B-A23B/blob/main/LICENSE", "https://huggingface.co/blog/reflection-beam" }, .variations = &.{ "beam-free", "reflection-beam-free" } },
+    .{ .name = "reflection-beam", .label = "Reflection Beam", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Beam-1.0-501B-A23B", "https://huggingface.co/reflection/Beam-1.0-501B-A23B/blob/main/LICENSE", "https://huggingface.co/blog/reflection-beam" }, .variations = &.{ "beam-free", "reflection-beam-free", "beam-contributor" } },
     // solar-mini-4: closed — Upstage Solar Mini 4 (35B/3B active); API-only, no public weights → NONE. Free on Cline Pass (2026-10).
     .{ .name = "solar-mini-4", .label = "Solar Mini 4", .openness = "closed", .license = "NONE", .sources = &.{"https://console.upstage.ai/docs/models/solar-mini-4"} },
     // mimo-v2.6-pro: open-weight — Xiaomi MiMo V2.6 Pro (the larger sibling of the Flash); MIT weights on HF, released 2026-10-28.
@@ -480,6 +480,59 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "motif-3", .label = "Motif 3", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/Motif-Technologies/Motif-3", "https://openrouter.ai/motif-technologies/motif-3" } },
     // midm-k-3.0-pro: unverified — KT's Mi:dm K 3.0 Pro, served on OpenRouter; no public weight repository was found → openness/license null (never-guess).
     .{ .name = "midm-k-3.0-pro", .label = "Mi:dm K 3.0 Pro", .openness = null, .license = null, .sources = &.{"https://openrouter.ai/kt/midm-k-3.0-pro"} },
+
+    // 2026-12-03 sweep — open-weight releases verified from Hugging Face cards and licences.
+    // amazon-ergo: open-weight — Amazon FMR's 1.1T-parameter (55B active) MoE for software engineering; the Amazon Ergo Open-Weights License is custom (not SPDX → NOASSERTION), with a $20M model-as-a-service threshold and an acceptable-use policy.
+    .{ .name = "amazon-ergo", .label = "Amazon Ergo", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/Amazon-FMR/Ergo", "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md" }, .variations = &.{"ergo"} },
+    // cactus-mirage: open-weight — Cactus Compute's 22 MB on-device vision model; Apache-2.0 card and LICENSE.
+    .{ .name = "cactus-mirage", .label = "Cactus Mirage", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/Cactus-Compute/mirage", "https://huggingface.co/Cactus-Compute/mirage/blob/main/LICENSE" }, .variations = &.{"mirage"} },
+    // sperid-idol: open-weight — Sperid Labs' image-to-3D Gaussian-splat model; Apache-2.0 card and project page.
+    .{ .name = "sperid-idol", .label = "Sperid Idol", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/speridlabs/idol", "https://speridlabs.com/research/idol" }, .variations = &.{ "idol", "idol-turbo" } },
+    // xiaomi-lens-0: open-weight — Xiaomi Research's 4B visual-grounding model built on Qwen3.5-4B; Apache-2.0 card and paper.
+    .{ .name = "xiaomi-lens-0", .label = "Xiaomi-Lens-0", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/xiaomi-research/xiaomi-lens-0", "https://arxiv.org/abs/2610.23279" }, .variations = &.{"xiaomi-lens"} },
+    // velvet-voice: open-weight — Yatharth Sharma's one-step flow-matching TTS; CC-BY-4.0 card and GitHub.
+    .{ .name = "velvet-voice", .label = "VelvetVoice", .openness = "open-weight", .license = "CC-BY-4.0", .sources = &.{ "https://huggingface.co/YatharthS/VelvetVoice", "https://github.com/ysharma3501/VelvetVoice" } },
+    // earlybird: open-weight — Sahil Mahendrakar's 29M predictive streaming ASR, fine-tuned from Moonshine Tiny; MIT card and paper.
+    .{ .name = "earlybird", .label = "Earlybird", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/sahilmahendrakar/Earlybird-29M", "https://arxiv.org/abs/2611.14421" }, .variations = &.{"earlybird-29m"} },
+    // paradee: open-weight — Sahil Mahendrakar's 8M multilingual TTS distilled from Kokoro-82M; Apache-2.0 card and GitHub.
+    .{ .name = "paradee", .label = "Paradee", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3", "https://github.com/sahilmahendrakar/paradee" }, .variations = &.{ "paradee-8m", "paradee-8m-v1.3" } },
+    // hy-mt3: open-weight — Tencent's 30B-A3B (3B active) multilingual translation family; Apache-2.0 card and LICENSE.
+    .{ .name = "hy-mt3", .label = "Hy-MT3", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/Hy-MT3-30B-A3B", "https://huggingface.co/tencent/Hy-MT3-30B-A3B/blob/main/LICENSE" }, .variations = &.{ "hy-mt3-30b-a3b", "hy-mt3-7b", "hy-mt3-1.8b" } },
+    // omnievie: open-weight — Tencent's 4.5B multi-vector multimodal embedding; Apache-2.0 card and paper.
+    .{ .name = "omnievie", .label = "OmniEVIE", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/OmniEVIE-4B", "https://arxiv.org/abs/2611.32203" }, .variations = &.{"omnievie-4b"} },
+    // wemm-video: open-weight — Tencent's 35B-A3B bilingual audio-visual understanding family; Apache-2.0 card and paper.
+    .{ .name = "wemm-video", .label = "WeMM-Video", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/WeMM-Video-35BA3B", "https://arxiv.org/abs/2611.26409" }, .variations = &.{ "wemm-video-35b-a3b", "wemm-video-2b", "wemm-video-4b", "wemm-video-9b" } },
+    // wepocketmodel: open-weight — Tencent's 4.5B on-device vision-language family; Apache-2.0 card and paper.
+    .{ .name = "wepocketmodel", .label = "WePocketModel", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/WePocketModel1.0-4B", "https://arxiv.org/abs/2611.27365" }, .variations = &.{ "wepocketmodel-1.0-4b", "wepocketmodel-1.0-2b" } },
+    // dr-tulu2: open-weight — Ai2's 4B deep-research agent; Apache-2.0 card, datasets, and code.
+    .{ .name = "dr-tulu2", .label = "DR Tulu 2", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/allenai/DR-Tulu2-4B", "https://allenai.org/papers/dr-tulu2" }, .variations = &.{"dr-tulu2-4b"} },
+    // singvl-s1-27b: open-weight — Ant Ling's 27B multimodal decision model; Apache-2.0 card.
+    .{ .name = "singvl-s1-27b", .label = "SingVL S1 27B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{"https://huggingface.co/inclusionAI/SingVL_S1_27B"} },
+    // skill-venus-embedding: open-weight — Ant Ling's 0.6B agent-skill retrieval embedding; Apache-2.0 card and paper.
+    .{ .name = "skill-venus-embedding", .label = "Skill-Venus Embedding", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/inclusionAI/Skill-Venus-Embedding-0.6B", "https://arxiv.org/abs/2611.38132" }, .variations = &.{"skill-venus-embedding-0.6b"} },
+    // zwz2-27b-qwen3-8: open-weight — Ant Ling's ZwZ2 visual-reasoning model rebased on Qwen3.8-27B; the card declares no licence, so the licence stays null (never-guess) while the weights are downloadable.
+    .{ .name = "zwz2-27b-qwen3-8", .label = "ZwZ2 27B Qwen3.8", .openness = "open-weight", .sources = &.{ "https://huggingface.co/inclusionAI/ZwZ2-27B-Qwen3.8", "https://arxiv.org/abs/2610.37037" } },
+    // ming-image-0-2-design / -layer: open-weight — Ant Ling's 6B visual-design generator and its layer-decomposition companion; MIT cards.
+    .{ .name = "ming-image-0-2-design", .label = "Ming-Image 0.2 Design", .openness = "open-weight", .license = "MIT", .sources = &.{"https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"} },
+    .{ .name = "ming-image-0-2-design-layer", .label = "Ming-Image 0.2 Design-Layer", .openness = "open-weight", .license = "MIT", .sources = &.{"https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer"} },
+    // unlimited-svg: open-weight — Baidu's 3.3B image-to-SVG vision model; MIT card and GitHub.
+    .{ .name = "unlimited-svg", .label = "Unlimited SVG", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/baidu/Unlimited-SVG", "https://github.com/baidu/Unlimited-SVG" } },
+    // qwen-audio-3.1-jev: open-weight — Qwen's 34.8B audio decision model (Qwen3.5-35B-A3B backbone); CC-BY-NC-SA-4.0 card and paper, so non-commercial.
+    .{ .name = "qwen-audio-3-1-jev", .label = "Qwen-Audio-3.1-Jev", .openness = "open-weight", .license = "CC-BY-NC-SA-4.0", .sources = &.{ "https://huggingface.co/FunAudioLLM/Qwen-Audio-3.1-Jev", "https://arxiv.org/abs/2610.21614" }, .variations = &.{"qwen-audio-3.1-jev-tiny"} },
+    // ocr-decision: open-weight — davanstrien's 0.8B Apache-2.0 decision model for OCR pipelines.
+    .{ .name = "ocr-decision", .label = "OCR Decision 0.8B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{"https://huggingface.co/davanstrien/ocr-decision-0.8b"} },
+    // iris-content-guard / iris-cyber-probe: open-weight — Reflection's Apache-2.0 safety classifier and Beam activation probe.
+    .{ .name = "iris-content-guard", .label = "Iris Content Guard", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Iris-Content-Guard", "https://reflection.ai/blog/iris-content-guard" } },
+    .{ .name = "iris-cyber-probe", .label = "Iris Cyber Probe", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Iris-Cyber-Probe", "https://reflection.ai/blog/iris-cyber-probe" } },
+    // mistral-multimodal-embed-1b: open-weight — Mistral's 1.24B Clipstral dual encoder; Apache-2.0 card and paper.
+    .{ .name = "mistral-multimodal-embed-1b", .label = "Mistral Multimodal Embed 1B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B", "https://arxiv.org/abs/2611.40240" }, .variations = &.{"clipstral"} },
+    // step-5: StepFun's final Step 5 flagship; the stealth id HungerG was this model, but no public weights repository is published yet → openness/license null (never-guess).
+    // variations: the retired stealth spellings hungerg / hungerg-free fold here.
+    .{ .name = "step-5", .label = "Step 5", .openness = null, .license = null, .sources = &.{ "https://platform.stepfun.ai/", "https://opencode.ai/docs/zen" }, .variations = &.{ "hungerg", "hungerg-free" } },
+    // seaglass-alpha: OpenCode Console's newest free-tier stealth model; openness/license unverified → null (never-guess). The zen zero-retention policy applies (it is not one of the named training free periods), so no model-intrinsic training pair.
+    .{ .name = "seaglass-alpha", .label = "Seaglass Alpha", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"seaglass-alpha-free"} },
+    // jev-1.14: closed — TypeSafe AI's System One decision model (API-only, no public weights) → NONE; TypeSafe does not train on customer requests or responses.
+    .{ .name = "jev-1.14", .label = "Jev 1.14", .openness = "closed", .license = "NONE", .closed_training = "never", .sources = &.{ "https://docs.typesafe.ai/models", "https://typesafe.ai/legal/privacy-policy" } },
 };
 
 /// one provider.

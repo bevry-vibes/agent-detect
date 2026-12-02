@@ -1169,6 +1169,16 @@ test "coverage: every harness/provider/model rule appears in ≥1 fixture stem" 
         "ripple-65b-preview",     "motif-3",                    "midm-k-3.0-pro",
         "pixtral-large-2502",     "gemini-omni-1.2-flash",      "ernie-light-dt-1.0",
         "lingsante-3.1-flash",    "lingsante-3.1-air-vl",       "lingsante-pulse-1.0",
+        // the 2026-12-03 sweep — the new open-weight records and the OpenCode catalogue changes land rule-only until their sweeps fixture them.
+        "amazon-ergo",            "cactus-mirage",              "sperid-idol",
+        "xiaomi-lens-0",          "velvet-voice",               "earlybird",
+        "paradee",                "hy-mt3",                     "omnievie",
+        "wemm-video",             "wepocketmodel",              "dr-tulu2",
+        "singvl-s1-27b",          "skill-venus-embedding",      "zwz2-27b-qwen3-8",
+        "ming-image-0-2-design",  "ming-image-0-2-design-layer", "unlimited-svg",
+        "qwen-audio-3-1-jev",     "ocr-decision",               "iris-content-guard",
+        "iris-cyber-probe",       "mistral-multimodal-embed-1b", "step-5",
+        "seaglass-alpha",         "jev-1.14",
     };
     for (main.rulesForProviders) |rr| {
         var exempt = false;

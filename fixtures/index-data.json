@@ -2924,6 +2924,21 @@
   ],
   "models": [
     {
+      "label": "Amazon Ergo",
+      "short_title": null,
+      "name": "amazon-ergo",
+      "id": "amazonergo",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "ergo"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Big Pickle",
       "short_title": null,
       "name": "big-pickle",
@@ -2940,6 +2955,21 @@
         "hermes",
         "opencode"
       ]
+    },
+    {
+      "label": "Cactus Mirage",
+      "short_title": null,
+      "name": "cactus-mirage",
+      "id": "cactusmirage",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "mirage"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Claude Fable 5",
@@ -3508,6 +3538,36 @@
       "harnesses": [
         "omp"
       ]
+    },
+    {
+      "label": "DR Tulu 2",
+      "short_title": null,
+      "name": "dr-tulu2",
+      "id": "drtulu2",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "dr-tulu2-4b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Earlybird",
+      "short_title": null,
+      "name": "earlybird",
+      "id": "earlybird",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "earlybird-29m"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "ERNIE 4.5",
@@ -4819,6 +4879,23 @@
       ]
     },
     {
+      "label": "Hy-MT3",
+      "short_title": null,
+      "name": "hy-mt3",
+      "id": "hymt3",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "hy-mt3-30b-a3b",
+        "hy-mt3-7b",
+        "hy-mt3-1.8b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Hy3",
       "short_title": null,
       "name": "hy3",
@@ -5037,6 +5114,32 @@
       ]
     },
     {
+      "label": "Iris Content Guard",
+      "short_title": null,
+      "name": "iris-content-guard",
+      "id": "iriscontentguard",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Iris Cyber Probe",
+      "short_title": null,
+      "name": "iris-cyber-probe",
+      "id": "iriscyberprobe",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Jev 1.13",
       "short_title": null,
       "name": "jev-1.13",
@@ -5056,6 +5159,19 @@
         "hermes",
         "opencode"
       ]
+    },
+    {
+      "label": "Jev 1.14",
+      "short_title": null,
+      "name": "jev-1.14",
+      "id": "jev114",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": "never",
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Auto Balanced",
@@ -5830,6 +5946,32 @@
       ]
     },
     {
+      "label": "Ming-Image 0.2 Design",
+      "short_title": null,
+      "name": "ming-image-0-2-design",
+      "id": "mingimage02design",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Ming-Image 0.2 Design-Layer",
+      "short_title": null,
+      "name": "ming-image-0-2-design-layer",
+      "id": "mingimage02designlayer",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "MiniMax M2.5",
       "short_title": null,
       "name": "minimax-m2.5",
@@ -6026,6 +6168,21 @@
         "pi",
         "vibe"
       ]
+    },
+    {
+      "label": "Mistral Multimodal Embed 1B",
+      "short_title": null,
+      "name": "mistral-multimodal-embed-1b",
+      "id": "mistralmultimodalembed1b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "clipstral"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Mistral Nemo Instruct 2407",
@@ -6440,6 +6597,19 @@
       ]
     },
     {
+      "label": "OCR Decision 0.8B",
+      "short_title": null,
+      "name": "ocr-decision",
+      "id": "ocrdecision",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "OLMo 3 32B Think",
       "short_title": null,
       "name": "olmo-3-32b-think",
@@ -6455,6 +6625,37 @@
       "harnesses": [
         "omp"
       ]
+    },
+    {
+      "label": "OmniEVIE",
+      "short_title": null,
+      "name": "omnievie",
+      "id": "omnievie",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "omnievie-4b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Paradee",
+      "short_title": null,
+      "name": "paradee",
+      "id": "paradee",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "paradee-8m",
+        "paradee-8m-v1.3"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Particle-1",
@@ -6532,6 +6733,21 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Qwen-Audio-3.1-Jev",
+      "short_title": null,
+      "name": "qwen-audio-3-1-jev",
+      "id": "qwenaudio31jev",
+      "openness": "open-weight",
+      "license": "CC-BY-NC-SA-4.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "qwen-audio-3.1-jev-tiny"
+      ],
       "providers": [],
       "harnesses": []
     },
@@ -6995,7 +7211,8 @@
       "closed_training": null,
       "variations": [
         "beam-free",
-        "reflection-beam-free"
+        "reflection-beam-free",
+        "beam-contributor"
       ],
       "providers": [
         "clinepass",
@@ -7026,6 +7243,49 @@
       "harnesses": []
     },
     {
+      "label": "Seaglass Alpha",
+      "short_title": null,
+      "name": "seaglass-alpha",
+      "id": "seaglassalpha",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "seaglass-alpha-free"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "SingVL S1 27B",
+      "short_title": null,
+      "name": "singvl-s1-27b",
+      "id": "singvls127b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Skill-Venus Embedding",
+      "short_title": null,
+      "name": "skill-venus-embedding",
+      "id": "skillvenusembedding",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "skill-venus-embedding-0.6b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Solar Mini 4",
       "short_title": null,
       "name": "solar-mini-4",
@@ -7043,6 +7303,22 @@
         "kilo",
         "opencode"
       ]
+    },
+    {
+      "label": "Sperid Idol",
+      "short_title": null,
+      "name": "sperid-idol",
+      "id": "sperididol",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "idol",
+        "idol-turbo"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Step 3.7 Flash",
@@ -7073,6 +7349,22 @@
         "opencode",
         "pi"
       ]
+    },
+    {
+      "label": "Step 5",
+      "short_title": null,
+      "name": "step-5",
+      "id": "step5",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "hungerg",
+        "hungerg-free"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Step 5 Preview",
@@ -7115,6 +7407,94 @@
         "hermes",
         "opencode"
       ]
+    },
+    {
+      "label": "Unlimited SVG",
+      "short_title": null,
+      "name": "unlimited-svg",
+      "id": "unlimitedsvg",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "VelvetVoice",
+      "short_title": null,
+      "name": "velvet-voice",
+      "id": "velvetvoice",
+      "openness": "open-weight",
+      "license": "CC-BY-4.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "WeMM-Video",
+      "short_title": null,
+      "name": "wemm-video",
+      "id": "wemmvideo",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "wemm-video-35b-a3b",
+        "wemm-video-2b",
+        "wemm-video-4b",
+        "wemm-video-9b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "WePocketModel",
+      "short_title": null,
+      "name": "wepocketmodel",
+      "id": "wepocketmodel",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "wepocketmodel-1.0-4b",
+        "wepocketmodel-1.0-2b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Xiaomi-Lens-0",
+      "short_title": null,
+      "name": "xiaomi-lens-0",
+      "id": "xiaomilens0",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "xiaomi-lens"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "ZwZ2 27B Qwen3.8",
+      "short_title": null,
+      "name": "zwz2-27b-qwen3-8",
+      "id": "zwz227bqwen38",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     }
   ],
   "provider_map_to_free_models": {
@@ -7144,18 +7524,15 @@
       "flint40b",
       "hy4flash",
       "iceman",
-      "inkling2small",
       "jev113",
       "mimov26flash",
       "nemotron35lightning",
       "nemotron35supervl",
-      "nemotron3ultra",
-      "reflectionbeam"
+      "seaglassalpha"
     ],
     "opencodego": [
       "reflectionbeam",
-      "iceman",
-      "hy4flash"
+      "iceman"
     ],
     "openrouter": [
       "dots3notepreview",
