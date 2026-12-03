@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: Crush · DeepSeek V4 Flash <crush-deepseek-deepseekv4flash@local>",
     "found": {
       "platform_id": "windows",
-      "harness_version": "0.100.0",
+      "harness_version": "0.104.0",
       "detectable": [
         "harness",
         "provider",
@@ -46,35 +46,35 @@
       ],
       "process_lineage": [
         {
-          "pid": 5364,
+          "pid": 17256,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 700,
+          "pid": 17332,
           "name": "crush.exe"
         },
         {
-          "pid": 10748,
+          "pid": 4236,
           "name": "crush.exe"
         },
         {
-          "pid": 9224,
+          "pid": 18996,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 2328,
+          "pid": 1780,
           "name": "svchost.exe"
         },
         {
-          "pid": 932,
+          "pid": 924,
           "name": "services.exe"
         },
         {
-          "pid": 848,
+          "pid": 844,
           "name": "wininit.exe"
         },
         {
-          "pid": 644,
+          "pid": 652,
           "name": ""
         }
       ],
@@ -164,8 +164,8 @@
     ]
   },
   "meta": {
-    "updated_at": 1794387355,
-    "harness_version": "0.100.0",
+    "updated_at": 1796295530,
+    "harness_version": "0.104.0",
     "capture_kind": "programmatic",
     "prompt_invocation": [
       "crush.exe",

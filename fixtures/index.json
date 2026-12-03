@@ -1,6 +1,13 @@
 {
   "store_version": 5,
-  "queue": [],
+  "queue": [
+    {
+      "mode": "from-capture",
+      "stale": true,
+      "started_at": 1796295329,
+      "runner": 11216
+    }
+  ],
   "backlog": {
     "unknown_harnesses": [],
     "unknown_providers": [],
@@ -60,7 +67,7 @@
       "kimicode-opencodego-qwen38flash-darwin": "capture failed (exit 1): kimi version 0.39.1\nerror: failed to run prompt: provider.auth_error: 401 \"Unauthorized: Please make sure you're using the latest version of Cline and re-authenticate your Cline account.\"\nSee log: <home>/.kimi-code/logs/kimi-code.log\n",
       "kimicode-openrouter-gemma431b-darwin": "capture failed (exit 1); stderr kimi version 2.4.1\nerror: failed to run prompt: provider.auth_error: 401 \"Unauthorized: Please make sure you're using the latest version of Cline and re-authenticate your Cline account.\"\nSee log: <home>/.kimi-code/logs/kimi-code.log\n",
       "kimicode-openrouter-nemotron3nano-darwin": "capture failed (exit 1); stderr kimi version 0.39.1\nerror: failed to run prompt: provider.auth_error: 401 \"Unauthorized: Please make sure you're using the latest version of Cline and re-authenticate your Cline account.\"\nSee log: <home>/.kimi-code/logs/kimi-code.log\n",
-      "cline-clinepass-deepseekv4flash-windows": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m cline-pass requires re-authentication.\n",
+      "cline-clinepass-deepseekv4flash-windows": "harness unavailable — version probe failed",
       "cline-clinepass-kimik3-windows": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m cline-pass requires re-authentication.\n",
       "cline-clinepass-step37flash-windows": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m cline-pass requires re-authentication.\n",
       "cline-deepseek-deepseekv4flash-windows": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m hook dispatch failed: session.hook requires a valid hook event payload\n\u001b[31merror:\u001b[0m Authentication Fails, Your api key: ****fEuO is invalid\n",
@@ -70,7 +77,7 @@
       "kilo-clinepass-glm52-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · cline-pass/glm-5.2\r\n\u001b[0m\r\n",
       "kilo-clinepass-kimik27code-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · cline-pass/kimi-k2.7-code\r\n\u001b[0m\r\n",
       "goose-goose-claudesonnet4-windows": "post-check mismatch",
-      "copilot-githubcopilot-claudesonnet5-windows": "capture failed (exit 1); stderr Error: Model \"claude-sonnet-5\" from --model flag is not available.\n",
+      "copilot-githubcopilot-claudesonnet5-windows": "capture failed (exit 1); stderr \nExecution failed: Model \"claude-sonnet-5\" is not available.\n\n\nChanges    +0 -0\nAI Credits 0 (5s)\nResume     copilot --resume=07232cbe-ba18-4594-a2aa-ff39aa6de2ab\n",
       "kilo-fireworksai-glm52-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · glm-5.3-flash\r\n\u001b[0m\r\n\u001b[91m\u001b[1mError: \u001b[0mYou're out of credits. Add more at https://hyper.charm.land\r\n",
       "kilo-hyper-glm52-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · glm-5.2\r\n\u001b[0m\r\n\u001b[91m\u001b[1mError: \u001b[0mYou're out of credits. Add more at https://hyper.charm.land\r\n",
       "kilo-hyper-kimik3-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · kimi-k3\r\n\u001b[0m\r\n\u001b[91m\u001b[1mError: \u001b[0mYou're out of credits. Add more at https://hyper.charm.land\r\n",
@@ -181,9 +188,9 @@
       "omp-githubcopilot-gpt5mini-windows": "capture failed (exit 1); stderr rtup is ignored in print mode (no interactive surface to review the plan). Use --plan-yolo for a headless plan flow.\nWorking...\nGitHub Copilot rejected this model (HTTP 400) after retries: only part of its fleet currently serves this model id, even though /models advertises it. Try again in a few seconds or switch to a model Copilot serves fleet-wide (claude-opus-4.…",
       "reasonix-deepseekflash-deepseekv4flash-windows": "post-check mismatch",
       "crush-hyper-qwen37plus-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
-      "crush-hyper-deepseekv4flash-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
+      "crush-hyper-deepseekv4flash-windows": "capture failed (exit 1); stderr           \n   ERROR  \n          \n  Failed to override models: large model \"hyper/deepseek-v4-flash\" not found.                                         \n\n",
       "crush-minimax-minimaxm3-windows": "capture failed (exit 1): stdout \n; stderr or: too many requests: POST              \n  \"https://api.minimax.io/anthropic/v1/messages\": 429 Too Many Requests                                               \n  {\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token    \n  Plan or purchase Credits for more usage. (2056)\"},\"request_id\":\"06e6beab4b7e…",
-      "crush-hyper-deepseekv4pro-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
+      "crush-hyper-deepseekv4pro-windows": "capture failed (exit 1); stderr           \n   ERROR  \n          \n  Failed to override models: large model \"hyper/deepseek-v4-pro\" not found.                                           \n\n",
       "crush-hyper-glm52-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
       "crush-hyper-kimik25-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
       "crush-hyper-kimik27code-windows": "capture failed (exit 1): stdout \n; stderr           \n   ERROR  \n          \n  Agent processing failed: failed to start agent processing stream: payment required: You're out of credits. Add more \n  at https://hyper.charm.land.                                                                                        \n\n",
@@ -332,7 +339,9 @@
       "pi-openrouter-gemma426ba4b-windows": "capture failed (exit 1); stderr enrouter.ai/workspaces/default/byok\",\"provider_name\":\"Google AI Studio\",\"is_byok\":false,\"provider_error_code\":\"429\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/doc…",
       "omp-openrouter-dots3notepreview-windows": "capture failed (exit 1); stderr Model \"openrouter/dots-studio/dots-3-note-preview:free\" not found. Run \"omp models\" to see available models.\n",
       "omp-openrouter-gemma426ba4b-windows": "capture failed (exit 1); stderr Note: plan.defaultOnStartup is ignored in print mode (no interactive surface to review the plan). Use --plan-yolo for a headless plan flow.\nWorking...\n429 Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit retry-after-ms=56820921\n",
-      "pi-openrouter-gemma431b-linux": "capture failed (exit 1); stderr No API key found for openrouter.\n\nUse /login to log into a provider via OAuth or API key. See:\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n"
+      "pi-openrouter-gemma431b-linux": "capture failed (exit 1); stderr No API key found for openrouter.\n\nUse /login to log into a provider via OAuth or API key. See:\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n",
+      "codewhale-deepseek-deepseekv4pro-windows": "harness unavailable — version probe failed",
+      "cline-openrouter-ernie55flashpreview-windows": "harness unavailable — version probe failed"
     }
   },
   "invocations": {
