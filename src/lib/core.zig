@@ -4014,6 +4014,15 @@ pub fn buildJson(a: std.mem.Allocator, d: *const Detection, buf: *std.ArrayList(
     try buf.appendSlice(a, "\n");
 }
 
+/// emit one compact canonical JSON object per line, for the multi-agent modes.
+pub fn buildJsonLine(a: std.mem.Allocator, d: *const Detection, buf: *std.ArrayList(u8)) !void {
+    const cooked = try buildCooked(a, d);
+    const json_bytes = try std.json.Stringify.valueAlloc(a, cooked, .{});
+    defer a.free(json_bytes);
+    try buf.appendSlice(a, json_bytes);
+    try buf.append(a, '\n');
+}
+
 /// convert `[]const []const u8` into a `std.json.Value` array of strings.
 pub fn stringListValue(a: std.mem.Allocator, items: []const []const u8) std.json.Value {
     var arr: std.json.Value = .{ .array = std.json.Array.init(a) };
@@ -4280,55 +4289,183 @@ pub fn redactPaths(a: std.mem.Allocator, s: []const u8, project: []const u8, hom
 
 // ============================================================================ output
 
-pub const usage =
-    \\agent-detect — infer the harness, provider, and model of the current agent session
+pub const aboutHelp =
+    \\ABOUT:
+    \\Infer the harness, provider, and model of the current agent session, and query the rule registry that decides identity and reciprocity.
     \\
-    \\usage:
-    \\  agent-detect <action> [options]
-    \\
-    \\actions:
-    \\  identify       print the detection report as JSON (harness, provider, model, policy)
-    \\  found          print what the detection ladder observed, as JSON
-    \\  explain        print why the determination resolved as it did — reasons and
-    \\                 remediation actions, as JSON
-    \\  trailer        print a commit trailer — requires a subtype (see `trailer help`)
-    \\                   co-author     Co-authored-by: (Bevry commits.md)
-    \\                   assisted-by   Assisted-by:   (e.g. GCC AI policy)
-    \\  check-reciprocal  check reciprocity compliance with Bevry's AI policy
-    \\  index          the rule index and the entity views — the search view,
-    \\                 agent/harness/provider/model views, and the --web deep
-    \\                 links (see `index --help`; `registry` aliases it)
-    \\  help           this help (also --help, -h, or no arguments)
-    \\  version        print the version (also --version, -V)
-    \\
-    \\options:
-    \\  --harness=H --provider=P --model=M
-    \\                 resolve the action from the rule tables instead of live
-    \\                 detection (all three together, or none)
-    \\  --web / --no-web · --json / --no-json
-    \\                 index only: --web also opens the site (JSON prints by
-    \\                 default; --no-json prints nothing)
-    \\
-    \\examples:
-    \\  agent-detect identify
-    \\  agent-detect found
-    \\  agent-detect explain
-    \\  agent-detect trailer co-author
-    \\  agent-detect trailer assisted-by
-    \\  agent-detect check-reciprocal
-    \\  agent-detect index
-    \\  agent-detect index agent cline-chutes-glm51
-    \\  agent-detect index harness cline --free
-    \\  agent-detect identify --harness=kilo --provider=deepseek --model=deepseek-v4-flash
-    \\
-    \\exit codes:
-    \\  check-reciprocal: 0 is reciprocal · 10 not reciprocal · 9 undeterminable ·
-    \\  8 undetectable · 7 unknown agent; index: 0 ok · 7 unknown agent or dim ·
-    \\  14 found, filtered out; others: 0 ok · 2 unrecognised argument ·
-    \\  3 conflicting argument · 4 missing required arguments · 8 undetectable.
-    \\  Full registry: DESIGN.md "exit status registry".
     \\
 ;
+
+pub const usageHelp =
+    \\USAGE:
+    \\`agent-detect [...options] <action> [...arguments]`
+    \\
+    \\
+;
+
+pub const optionsHelp =
+    \\OPTIONS:
+    \\--help | -h | help
+    \\    Show this help information.
+    \\--version | -V | version
+    \\    Print the agent-detect version.
+    \\
+    \\ACTIONS:
+    \\
+;
+
+pub const identifyAction =
+    \\& identify [...dims] [...modes]
+    \\    Print the canonical detection report as JSON: harness, provider, model, policy fields, and the resolved agent id.
+    \\
+    \\
+;
+
+pub const foundAction =
+    \\& found [...dims]
+    \\    Print what the detection ladder observed, as JSON. Emits the observation trail even when identity is incomplete (the exit status mirrors the state).
+    \\
+    \\
+;
+
+pub const explainAction =
+    \\& explain [...dims]
+    \\    Print why the determination resolved as it did: per-entity reasons, judged values, sources, and remediation actions, as JSON.
+    \\
+    \\
+;
+
+pub const trailerAction =
+    \\& trailer <type:co-author|assisted-by> [...dims] [...modes]
+    \\    Print a commit or post trailer for the detected agent, requires a type:
+    \\    co-author
+    \\        Outputs: `Co-authored-by: ...` for git commits (e.g. `bevry-vibes/skills#commits.md`).
+    \\    assisted-by
+    \\        Outputs: `Assisted-by: ...` for issue-tracker posts: issues, pull requests, discussions, and comments (e.g. the GCC AI policy).
+    \\
+    \\
+;
+
+pub const checkReciprocalAction =
+    \\& check-reciprocal [...dims]
+    \\    Check reciprocity compliance with Bevry's AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
+    \\
+    \\
+;
+
+pub const indexAction =
+    \\& index|registry|web [...dims]
+    \\    Output the rule index, or the rule for the selected entity and the ids of its associated dims.
+    \\
+    \\    agent <agent> | --agent=<agent> | harness <harness> | provider <provider> | model <model>
+    \\        Output for this specific entity (one dim).
+    \\    --harness=<harness> | --provider=<provider> | --model=<model>
+    \\        Output for this specific entity (one dim), or its agent combination (three dims).
+    \\        ! Two dims are a conflict.
+    \\
+    \\    These filters narrow the search view; on an entity view they gate it, and a filtered-out entity fails with exit [14].
+    \\    --[no-]free
+    \\        If enabled, require membership in the free axis (<provider_map_to_free_models>).
+    \\        If disabled, require non-membership.
+    \\        If omitted, do not filter.
+    \\    --[no-]reciprocal
+    \\        If enabled, require the reciprocity of record.
+    \\        If disabled, require non-reciprocity.
+    \\        If omitted, do not filter.
+    \\    --platform=<platform:darwin|macos|linux|windows>
+    \\        Captured on that platform. Aliases normalise like the site's `?platform=`.
+    \\    --email=<email>
+    \\        The trailer email of record (an agent's is its `id@local`).
+    \\    --search=<query>
+    \\        Site-side free text; passed through to the deep link.
+    \\
+    \\    Index prints JSON by default.
+    \\    --[no-]web
+    \\        If enabled, also open the equivalent site route.
+    \\        If disabled or omitted, do not open.
+    \\    --[no-]json
+    \\        If enabled or omitted, print JSON.
+    \\        If disabled, print nothing: exit status only. A filtered-out entity's STDERR explanation always prints.
+    \\
+    \\
+;
+
+pub const dimsHelp =
+    \\DIMS OPTIONS:
+    \\Name a harness, provider, or model. Each accepts its canonical id, name, or label; case and punctuation are normalised, so `kimicode`, `Kimi Code`, and `kimi-code` resolve alike. Model names may carry a provider namespace.
+    \\
+    \\--harness=<harness>
+    \\    Harness id, name, or label.
+    \\--provider=<provider>
+    \\    Provider id, name, or label.
+    \\--model=<model>
+    \\    Model id, name, or label.
+    \\
+    \\For identify, found, explain, trailer, and check-reciprocal, supply all three together to resolve that agent from the rule tables instead of live detection, or supply none for live detection. One or two are incomplete and fail (exit [4]). On index, dims name entities or act as filters; see index.
+    \\
+    \\
+;
+
+pub const modesHelp =
+    \\MODES OPTIONS:
+    \\Identify and trailer only. They control which agents the action reports.
+    \\
+    \\--latest
+    \\    The agent of the latest message in the current session. The default when no mode flag is given.
+    \\--all
+    \\    Every agent observed in the current session, in first-observed order. Distinct agents only; duplicates collapse.
+    \\--agents=...<agent-id>
+    \\    An explicit ordered list of agent ids, split on commas. Order is preserved, duplicates are repeated, and the session is not read. Each id is `<harness>-<provider>-<model>`; the trailer-email form `id@local` is accepted. Repeat the flag to append more ids. With <all> or <agents>, identify prints JSONL (one compact JSON object per line) and trailer prints one line per agent. <agents> processes left to right, keeps the successful prefix, and exits with the first failure.
+    \\! [...dims], <agents>, <all> and <latest> are mutually exclusive.
+    \\
+    \\
+;
+
+pub const exitStatusesHelp =
+    \\EXIT STATUSES:
+    \\[0]  success
+    \\[1]  unrecognised error (unexpected/unclassified)
+    \\[2]  unrecognised argument (unknown action, flag, or token for the selected action)
+    \\[3]  conflicting argument (two recognised tokens that cannot be combined)
+    \\[4]  missing required arguments
+    \\[5]  incompatible environment refusing run
+    \\[6]  incomplete environment preventing run (e.g. missing sqlite3)
+    \\[7]  missing specified agent (unknown dims or agent id)
+    \\[8]  unable to detect unspecified agent (live detection incomplete)
+    \\[9]  agent data incomplete to make a determination
+    \\[10] agent data complete and requirement failed
+    \\[11] out of memory
+    \\[12] index store error (maintainer build)
+    \\[13] filesystem I/O error (maintainer build)
+    \\[14] found, filtered out (index entity view)
+    \\
+    \\Full registry under `exit status registry` inside `DESIGN.md`
+    \\
+    \\
+;
+
+pub const examplesHelp =
+    \\EXAMPLES:
+    \\`agent-detect identify`
+    \\    Identify the agent of the current session from live detection.
+    \\`agent-detect identify --harness=opencode --provider=opencode-go --model=glm-5.3-flash`
+    \\    Resolve that agent from the rule tables.
+    \\`agent-detect identify --all`
+    \\    List every agent observed in the current session.
+    \\`agent-detect trailer co-author`
+    \\    Print the Co-authored-by trailer for the current agent.
+    \\`agent-detect trailer assisted-by --all`
+    \\    Print one Assisted-by line for every agent in the current session.
+    \\`agent-detect check-reciprocal`
+    \\    Check the current agent against Bevry's AI policy.
+    \\`agent-detect index`
+    \\    Print the rule index.
+    \\`agent-detect index --harness=opencode --provider=opencode-go --model=glm-5.3-flash`
+    \\    Print the rule for that agent.
+    \\
+;
+
+pub const usage = aboutHelp ++ usageHelp ++ optionsHelp ++ identifyAction ++ foundAction ++ explainAction ++ trailerAction ++ checkReciprocalAction ++ indexAction ++ dimsHelp ++ modesHelp ++ exitStatusesHelp ++ examplesHelp;
 
 pub const trailerUsage =
     \\agent-detect trailer — print a commit trailer for the detected agent
@@ -4575,6 +4712,265 @@ pub fn resolveRecipe(a: std.mem.Allocator, h: []const u8, p: []const u8, m: []co
     d.reciprocal = computeReciprocal(&d);
     d.trailer = try buildTrailerLine(a, &d, "Co-authored-by");
     return d;
+}
+
+const AgentPair = struct {
+    provider: []const u8,
+    model: []const u8,
+    first: i64 = 0, // first-observed timestamp from the session store (ties sort by agent_id)
+};
+
+/// Resolve one explicit `<harness>-<provider>-<model>` agent id, accepting the trailer-email `@local` form.
+pub fn resolveAgentId(a: std.mem.Allocator, raw: []const u8) !?Detection {
+    const trimmed = std.mem.trim(u8, raw, " \t\r\n");
+    if (trimmed.len == 0) return null;
+    const lower = try std.ascii.allocLowerString(a, trimmed);
+    const id = if (std.mem.endsWith(u8, lower, "@local")) lower[0 .. lower.len - "@local".len] else lower;
+    var segs: [3][]const u8 = undefined;
+    var count: usize = 0;
+    var start: usize = 0;
+    for (id, 0..) |c, i| {
+        if (c == '-') {
+            if (i == start or count >= 2) return null;
+            segs[count] = id[start..i];
+            count += 1;
+            start = i + 1;
+        } else if (!std.ascii.isAlphanumeric(c)) {
+            return null;
+        }
+    }
+    if (start >= id.len or count != 2) return null;
+    segs[2] = id[start..];
+    return resolveRecipe(a, segs[0], segs[1], segs[2]);
+}
+
+fn oneDetection(a: std.mem.Allocator, base: *const Detection) ![]Detection {
+    const out = try a.alloc(Detection, 1);
+    out[0] = base.*;
+    return out;
+}
+
+/// Copy the base detection's harness/instance fields and apply one observed provider/model pair.
+pub fn detectionForPair(a: std.mem.Allocator, base: *const Detection, provider: []const u8, model_raw: []const u8) !Detection {
+    var d = base.*;
+    d.provider_name = null;
+    d.provider_label = null;
+    d.provider_id = null;
+    d.provider_closed_training = null;
+    d.provider_open_training = null;
+    d.provider_reciprocity_scandal = false;
+    d.provider_reciprocity = null;
+    d.model_name = null;
+    d.model_label = null;
+    d.model_short_title = null;
+    d.model_id = null;
+    d.model_openness = null;
+    d.model_license = null;
+    d.model_open_training = null;
+    d.model_closed_training = null;
+    d.model_reciprocity = null;
+    d.agent_id = null;
+    d.trailer = null;
+    try setProvider(a, &d, provider);
+    const stripped = stripBuildStamp(a, model_raw);
+    try applyModel(a, &d, stripped, model_raw);
+    d.harness_reciprocity = harnessReciprocityOf(&d);
+    d.provider_reciprocity = providerReciprocityOf(&d);
+    d.model_reciprocity = modelReciprocityOf(&d);
+    d.reciprocal = computeReciprocal(&d);
+    d.trailer = try buildTrailerLine(a, &d, "Co-authored-by");
+    return d;
+}
+
+fn appendPairsFromJson(a: std.mem.Allocator, pairs: *std.ArrayList(AgentPair), bytes: []const u8) !void {
+    const parsed = std.json.parseFromSlice(std.json.Value, a, bytes, .{}) catch return;
+    if (parsed.value != .array) return;
+    for (parsed.value.array.items) |row| {
+        if (row != .object) continue;
+        const obj = row.object;
+        const provider = jstr(obj, "provider") orelse continue;
+        const model_name = jstr(obj, "model") orelse continue;
+        if (provider.len == 0 or model_name.len == 0) continue;
+        const first = jint(obj, "first") orelse 0;
+        try pairs.append(a, .{ .provider = provider, .model = model_name, .first = first });
+    }
+}
+
+/// Run one history query and append its pairs; a missing table pair or unreadable store is
+/// a local "no history" (the base detection stays the single result), never a hard failure.
+fn appendPairsFromDb(a: std.mem.Allocator, io: std.Io, db: []const u8, pairs: *std.ArrayList(AgentPair), sql: []const u8) !void {
+    const out = kiloSqliteJson(a, io, db, sql) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return,
+    };
+    try appendPairsFromJson(a, pairs, out);
+}
+
+fn firstStringField(a: std.mem.Allocator, bytes: []const u8, field: []const u8) ?[]const u8 {
+    const parsed = std.json.parseFromSlice(std.json.Value, a, bytes, .{}) catch return null;
+    if (parsed.value != .array) return null;
+    if (parsed.value.array.items.len == 0) return null;
+    const row = parsed.value.array.items[0];
+    if (row != .object) return null;
+    return jstr(row.object, field);
+}
+
+fn activeSessionId(a: std.mem.Allocator, io: std.Io, db: []const u8, dir: []const u8, v2: bool) !?[]const u8 {
+    const lit = try sqlStringLit(a, dir);
+    const sql = if (v2)
+        try std.fmt.allocPrint(a, "SELECT id FROM session_v2 WHERE directory={s} AND time_archived IS NULL ORDER BY (SELECT MAX(m.time_created) FROM session_message m WHERE m.session_id=session_v2.id) DESC LIMIT 1", .{lit})
+    else
+        try std.fmt.allocPrint(a, "SELECT id FROM session WHERE directory={s} AND time_archived IS NULL ORDER BY (SELECT MAX(m.time_created) FROM message m WHERE m.session_id=session.id) DESC LIMIT 1", .{lit});
+    const out = kiloSqliteJson(a, io, db, sql) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return null, // missing table pair / unreadable store — try the other shape
+    };
+    return firstStringField(a, out, "id");
+}
+
+fn pairsToDetections(a: std.mem.Allocator, io: std.Io, base: *const Detection, harness: []const u8, pairs: []const AgentPair) ![]Detection {
+    if (pairs.len == 0) return oneDetection(a, base);
+    const Resolved = struct { first: i64, d: Detection };
+    var seen = std.StringHashMap(void).init(a);
+    var resolved: std.ArrayList(Resolved) = .empty;
+    for (pairs) |pair| {
+        const model = stripBuildStamp(a, pair.model);
+        if ((try resolveRecipe(a, harness, pair.provider, model)) == null) {
+            const h = rules.canonicalFilterDim(a, rules.HarnessRule, &rules.rulesForHarnesses, harness) orelse harness;
+            const pr = rules.canonicalFilterDim(a, rules.ProviderRule, &rules.rulesForProviders, pair.provider) orelse pair.provider;
+            const m = rules.canonicalFilterDim(a, rules.ModelRule, &rules.rulesForModels, model) orelse model;
+            writeMissingSpecifiedAgent(io, h, pr, m);
+            return error.UnknownSessionAgent;
+        }
+        const d = try detectionForPair(a, base, pair.provider, pair.model);
+        const key = d.agent_id orelse try std.fmt.allocPrint(a, "{s}\x00{s}", .{ pair.provider, pair.model });
+        if (seen.contains(key)) continue;
+        try seen.put(key, {});
+        try resolved.append(a, .{ .first = pair.first, .d = d });
+    }
+    if (resolved.items.len == 0) return oneDetection(a, base);
+    std.mem.sort(Resolved, resolved.items, {}, struct {
+        fn lessThan(_: void, x: Resolved, y: Resolved) bool {
+            if (x.first != y.first) return x.first < y.first;
+            const xid = x.d.agent_id orelse "";
+            const yid = y.d.agent_id orelse "";
+            return std.mem.lessThan(u8, xid, yid);
+        }
+    }.lessThan);
+    const out = try a.alloc(Detection, resolved.items.len);
+    for (resolved.items, 0..) |item, i| out[i] = item.d;
+    return out;
+}
+
+fn collectOpencodeAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const home = env.get("HOME") orelse env.get("USERPROFILE") orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const sid = env.get("OPENCODE_SESSION_ID") orelse
+        (try activeSessionId(a, io, db, dir, true)) orelse
+        (try activeSessionId(a, io, db, dir, false)) orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    const v2_sql = try std.fmt.allocPrint(a,
+        \\SELECT json_extract(data,'$.model.providerID') AS provider,
+        \\  json_extract(data,'$.model.id') AS model,
+        \\  MIN(time_created) AS first
+        \\FROM session_message
+        \\WHERE session_id={s} AND type='assistant'
+        \\  AND json_extract(data,'$.model.id') IS NOT NULL
+        \\  AND json_extract(data,'$.model.providerID') IS NOT NULL
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    try appendPairsFromDb(a, io, db, &pairs, v2_sql);
+    if (pairs.items.len == 0) {
+        const legacy_sql = try std.fmt.allocPrint(a,
+            \\SELECT json_extract(data,'$.providerID') AS provider,
+            \\  json_extract(data,'$.modelID') AS model,
+            \\  MIN(time_created) AS first
+            \\FROM message
+            \\WHERE session_id={s} AND json_extract(data,'$.role')='assistant'
+            \\  AND json_extract(data,'$.modelID') IS NOT NULL
+            \\  AND json_extract(data,'$.providerID') IS NOT NULL
+            \\GROUP BY 1,2 ORDER BY first, provider, model
+        , .{lit});
+        try appendPairsFromDb(a, io, db, &pairs, legacy_sql);
+    }
+    return pairsToDetections(a, io, base, base.harness_name orelse "opencode", pairs.items);
+}
+
+fn collectKiloAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const home = env.get("HOME") orelse env.get("USERPROFILE") orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ home, ".local/share/kilo/kilo.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const sid = (try activeSessionId(a, io, db, dir, false)) orelse
+        (try activeSessionId(a, io, db, dir, true)) orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    const sql = try std.fmt.allocPrint(a,
+        \\SELECT json_extract(data,'$.providerID') AS provider,
+        \\  json_extract(data,'$.modelID') AS model,
+        \\  MIN(time_created) AS first
+        \\FROM message
+        \\WHERE session_id={s} AND json_extract(data,'$.role')='assistant'
+        \\  AND json_extract(data,'$.modelID') IS NOT NULL
+        \\  AND json_extract(data,'$.providerID') IS NOT NULL
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    try appendPairsFromDb(a, io, db, &pairs, sql);
+    if (pairs.items.len == 0) {
+        const v2_sql = try std.fmt.allocPrint(a,
+            \\SELECT json_extract(data,'$.model.providerID') AS provider,
+            \\  json_extract(data,'$.model.id') AS model,
+            \\  MIN(time_created) AS first
+            \\FROM session_message
+            \\WHERE session_id={s} AND type='assistant'
+            \\  AND json_extract(data,'$.model.id') IS NOT NULL
+            \\  AND json_extract(data,'$.model.providerID') IS NOT NULL
+            \\GROUP BY 1,2 ORDER BY first, provider, model
+        , .{lit});
+        try appendPairsFromDb(a, io, db, &pairs, v2_sql);
+    }
+    return pairsToDetections(a, io, base, base.harness_name orelse "kilo", pairs.items);
+}
+
+fn collectCrushAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ dir, ".crush/crush.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const sid_row = try kiloSqliteJson(a, io, db, "SELECT session_id AS id FROM messages ORDER BY created_at DESC LIMIT 1");
+    const sid = firstStringField(a, sid_row, "id") orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    const sql = try std.fmt.allocPrint(a,
+        \\SELECT COALESCE(provider,'') AS provider,
+        \\  COALESCE(model,'') AS model,
+        \\  MIN(created_at) AS first
+        \\FROM messages
+        \\WHERE session_id={s} AND role='assistant'
+        \\  AND COALESCE(provider,'') != ''
+        \\  AND COALESCE(model,'') != ''
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    try appendPairsFromDb(a, io, db, &pairs, sql);
+    return pairsToDetections(a, io, base, base.harness_name orelse "crush", pairs.items);
+}
+
+/// Enumerate the distinct agents observed in the current session, in first-observed order.
+/// Harnesses without a per-message model history return the live base detection once.
+pub fn collectSessionAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const harness = base.harness_name orelse return oneDetection(a, base);
+    if (std.mem.eql(u8, harness, "opencode")) return collectOpencodeAgents(a, init, base);
+    if (std.mem.eql(u8, harness, "kilo")) return collectKiloAgents(a, init, base);
+    if (std.mem.eql(u8, harness, "crush")) return collectCrushAgents(a, init, base);
+    return oneDetection(a, base);
 }
 
 fn hasCopilotAppAncestry(names: []const []const u8) bool {

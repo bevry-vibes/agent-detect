@@ -58,6 +58,37 @@ Identify your agent (harness, model, provider) via:
 .\agent-detect.exe identify   # machine-readable JSON report
 ```
 
+To see every agent that has appeared in the current session, in first-observed order:
+
+```sh
+./agent-detect identify --all   # compact JSONL: one object per line
+```
+
+To resolve an explicit ordered list without reading the session (duplicates repeat, order is preserved):
+
+```sh
+./agent-detect identify --agents=opencode-opencodego-deepseekv41flash,opencode-opencodego-glm53flash
+```
+
+`--latest` is the explicit spelling of the default single-agent mode. `--all` collapses duplicate agents; `--agents` does not deduplicate. An explicit list is resolved from the rule tables (recipe mode), so it works in a plain shell. Harnesses that store only their current model (no per-message history) return that single agent for `--all`.
+
+### actions and flags
+
+The top-level `--help` is the complete reference; this table is the quick vocabulary check.
+
+| action | dims options | modes options | action-only options |
+| --- | --- | --- | --- |
+| `identify` | `--harness` `--provider` `--model` (all three or none) | `--latest` `--all` `--agents=` | — |
+| `found` | same dims | — | — |
+| `explain` | same dims | — | — |
+| `check-reciprocal` | same dims | — | — |
+| `trailer co-author` / `trailer assisted-by` | same dims | `--latest` `--all` `--agents=` | — |
+| `index` / `registry` / `web` | one or all three dims | — | `--agent=` `--email=` `--platform=` `--search=` `--[no-]free` `--[no-]reciprocal` `--[no-]web` `--[no-]json` |
+
+Dims name a harness, provider, or model by id, name, or label. Outside `index`, a partial recipe is a missing-argument error; `index` accepts one dim (that entity) or all three (the agent). The index filters and output flags are index-only; every other action treats them as unrecognised.
+
+`identify` prints pretty JSON for the default/`--latest` case and compact JSONL for `--all`/`--agents`. `trailer` always prints one text line per agent, and policy incompleteness does not block it.
+
 ### reciprocity compliance
 
 Check your agent (harness, model, provider)'s reciprocity compliance via:
@@ -137,6 +168,20 @@ git commit --trailer "$(./agent-detect trailer assisted-by)"
 # powershell (windows)
 git commit --trailer "$(.\agent-detect.exe trailer assisted-by)"
 ```
+
+For a plan, changelog, or issue covering work from several agents in the current session, emit one line per agent:
+
+```sh
+./agent-detect trailer assisted-by --all
+```
+
+For a named list, preserve its order and duplicates:
+
+```sh
+./agent-detect trailer co-author --agents=opencode-opencodego-deepseekv41flash,opencode-opencodego-glm53flash
+```
+
+`--agents` writes the successful prefix before exiting with the first failure (for example exit `7` for an unknown id), so keep the lines already printed. `--all` fails closed instead: an observed agent that is not in the rule tables exits `7` with no lines.
 
 ### the registry website
 

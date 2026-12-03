@@ -226,6 +226,20 @@ pub fn main(init: std.process.Init) u8 {
     };
 }
 
+fn conflictingArg(io: std.Io) u8 {
+    writeErr(io, MSG_CONFLICTING_ARG);
+    writeOut(io, usage);
+    return EXIT_CONFLICTING_ARG;
+}
+
+fn conflictingArgDetail(io: std.Io, detail: []const u8) u8 {
+    writeErr(io, MSG_CONFLICTING_ARG);
+    writeErr(io, detail);
+    writeErr(io, "\n");
+    writeOut(io, usage);
+    return EXIT_CONFLICTING_ARG;
+}
+
 fn mainInner(init: std.process.Init) anyerror!u8 {
     const a = init.arena.allocator();
     const io = init.io;
@@ -301,8 +315,17 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
     var help_wanted = false;
     var version_wanted = false;
     var help_topic: ?[]const u8 = null; // the word following `help` (`help trailer`)
-    var unknown: ?[]const u8 = null; // first unrecognised bare word (no action set yet)
-    var conflict: ?[]const u8 = null; // a second, different action/subtype word
+    var unknown: ?[]const u8 = null; // first token unrecognised for the selected action
+    var first_index_flag: ?[]const u8 = null; // first index-only flag, for the action-aware error
+    var first_mode_flag: ?[]const u8 = null; // first --all/--latest/--agents flag, for the action-aware error
+    var all_wanted = false;
+    var latest_wanted = false;
+    var agents_seen = false;
+    var agents: std.ArrayList([]const u8) = .empty;
+    var free_true = false;
+    var free_false = false;
+    var reciprocal_true = false;
+    var reciprocal_false = false;
     var combo_h: []const u8 = "";
     var combo_p: []const u8 = "";
     var combo_m: []const u8 = "";
@@ -334,8 +357,8 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
                 action = if (std.mem.eql(u8, arg, "registry") or std.mem.eql(u8, arg, "web")) "index" else arg;
             } else if (std.mem.eql(u8, action, "help") and help_topic == null) {
                 help_topic = arg;
-            } else if (!std.mem.eql(u8, action, arg) and conflict == null) {
-                conflict = arg;
+            } else if (unknown == null) {
+                unknown = arg;
             }
         } else if (std.mem.eql(u8, action, "index") and (std.mem.eql(u8, arg, "agent") or std.mem.eql(u8, arg, "harness") or std.mem.eql(u8, arg, "provider") or std.mem.eql(u8, arg, "model"))) {
             // the positional entity view: `index agent <id>` — the kind word, then the id
@@ -343,8 +366,8 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
                 entity_kind = arg;
             } else if (entity_id.len == 0) {
                 entity_id = arg;
-            } else if (conflict == null) {
-                conflict = arg;
+            } else if (unknown == null) {
+                unknown = arg;
             }
         } else if (std.mem.eql(u8, arg, "co-author") or std.mem.eql(u8, arg, "assisted-by")) {
             // trailer subtypes; after any other action a bare word is a conflict.
@@ -352,10 +375,21 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
                 trailer_type = arg;
             } else if (std.mem.eql(u8, action, "help") and help_topic == null) {
                 help_topic = arg;
-            } else if (action.len == 0) {
-                if (unknown == null) unknown = arg;
-            } else if (conflict == null) {
-                conflict = arg;
+            } else if (unknown == null) {
+                unknown = arg;
+            }
+        } else if (std.mem.eql(u8, arg, "--all")) {
+            all_wanted = true;
+            if (first_mode_flag == null) first_mode_flag = arg;
+        } else if (std.mem.eql(u8, arg, "--latest")) {
+            latest_wanted = true;
+            if (first_mode_flag == null) first_mode_flag = arg;
+        } else if (std.mem.startsWith(u8, arg, "--agents=")) {
+            agents_seen = true;
+            if (first_mode_flag == null) first_mode_flag = arg;
+            var csv = std.mem.splitScalar(u8, arg["--agents=".len..], ',');
+            while (csv.next()) |entry| {
+                try agents.append(a, std.mem.trim(u8, entry, " \t"));
             }
         } else if (std.mem.startsWith(u8, arg, "--harness=")) {
             combo_h = arg["--harness=".len..];
@@ -364,28 +398,44 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
         } else if (std.mem.startsWith(u8, arg, "--model=")) {
             combo_m = arg["--model=".len..];
         } else if (std.mem.startsWith(u8, arg, "--agent=")) {
+            if (first_index_flag == null) first_index_flag = arg;
             agent_id = arg["--agent=".len..];
         } else if (std.mem.startsWith(u8, arg, "--email=")) {
+            if (first_index_flag == null) first_index_flag = arg;
             email = arg["--email=".len..];
         } else if (std.mem.startsWith(u8, arg, "--platform=")) {
+            if (first_index_flag == null) first_index_flag = arg;
             web_platform = arg["--platform=".len..];
         } else if (std.mem.startsWith(u8, arg, "--search=")) {
+            if (first_index_flag == null) first_index_flag = arg;
             search_filter = arg["--search=".len..];
         } else if (std.mem.eql(u8, arg, "--free") or std.mem.eql(u8, arg, "--free=true")) {
+            if (first_index_flag == null) first_index_flag = arg;
             free_filter = true;
+            free_true = true;
         } else if (std.mem.eql(u8, arg, "--no-free") or std.mem.eql(u8, arg, "--free=false")) {
+            if (first_index_flag == null) first_index_flag = arg;
             free_filter = false;
+            free_false = true;
         } else if (std.mem.eql(u8, arg, "--reciprocal") or std.mem.eql(u8, arg, "--reciprocal=true")) {
+            if (first_index_flag == null) first_index_flag = arg;
             reciprocal_filter = true;
+            reciprocal_true = true;
         } else if (std.mem.eql(u8, arg, "--no-reciprocal") or std.mem.eql(u8, arg, "--reciprocal=false")) {
+            if (first_index_flag == null) first_index_flag = arg;
             reciprocal_filter = false;
+            reciprocal_false = true;
         } else if (std.mem.eql(u8, arg, "--web")) {
+            if (first_index_flag == null) first_index_flag = arg;
             want_web = true;
         } else if (std.mem.eql(u8, arg, "--no-web")) {
+            if (first_index_flag == null) first_index_flag = arg;
             no_web = true;
         } else if (std.mem.eql(u8, arg, "--json")) {
+            if (first_index_flag == null) first_index_flag = arg;
             want_json = true;
         } else if (std.mem.eql(u8, arg, "--no-json")) {
+            if (first_index_flag == null) first_index_flag = arg;
             no_json = true;
         } else if (std.mem.eql(u8, arg, "--no-open")) {
             no_open_gone = true;
@@ -395,10 +445,8 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
                 help_topic = arg; // `help <topic>`
             } else if (std.mem.eql(u8, action, "index") and entity_kind.len > 0 and entity_id.len == 0 and arg.len > 0 and arg[0] != '-') {
                 entity_id = arg; // `index agent <id>` — the id
-            } else if (action.len == 0) {
-                if (unknown == null) unknown = arg;
-            } else if (conflict == null) {
-                conflict = arg;
+            } else if (unknown == null) {
+                unknown = arg;
             }
         }
     }
@@ -446,7 +494,7 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
         return EXIT_OK;
     }
 
-    // an unrecognised action word (a bare word appeared before any known action, e.g. `foobar`, `--bogus`, `foobar identify`).
+    // an unrecognised token (unknown flag, extra action/subtype word, or a flag that belongs to another action).
     if (unknown != null) {
         writeErr(io, MSG_UNRECOGNISED_ARG);
         writeErr(io, unknown.?);
@@ -461,22 +509,12 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
         return EXIT_OK;
     }
 
-    // two distinct action/subtype words → conflicting argument.
-    if (conflict != null) {
-        writeErr(io, MSG_CONFLICTING_ARG);
-        writeOut(io, usage);
-        return EXIT_CONFLICTING_ARG;
-    }
-
-    // the index flags on any other action (or no action) → conflicting argument: the filters deep-link the site, the output flags shape the JSON — neither means anything to identify/trailer/check-reciprocal.
     const index_action = std.mem.eql(u8, action, "index");
-    if ((web_platform.len > 0 or agent_id.len > 0 or email.len > 0 or search_filter.len > 0 or free_filter != null or reciprocal_filter != null or want_web or no_web or want_json or no_json) and !index_action) {
-        writeErr(io, MSG_CONFLICTING_ARG);
-        writeOut(io, usage);
-        return EXIT_CONFLICTING_ARG;
-    }
+    const modes_action = std.mem.eql(u8, action, "identify") or std.mem.eql(u8, action, "trailer");
+    const dims_action = modes_action or std.mem.eql(u8, action, "found") or std.mem.eql(u8, action, "explain") or std.mem.eql(u8, action, "check-reciprocal") or index_action;
+    const has_combo = combo_h.len > 0 or combo_p.len > 0 or combo_m.len > 0;
 
-    // --no-open is gone — index opening is opt-in via --web (elsewhere it was already a conflict, caught above).
+    // --no-open is retired for every action.
     if (no_open_gone) {
         writeErr(io, MSG_UNRECOGNISED_ARG);
         writeErr(io, "--no-open' — it is gone: index opens the site only with --web\n");
@@ -484,13 +522,71 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
         return EXIT_UNRECOGNISED_ARG;
     }
 
-    // `index` — the search view and the entity views (`registry`/`web` dispatch here as aliases).
-    if (std.mem.eql(u8, action, "index")) {
-        return runIndex(init, .{ .web = want_web, .no_web = no_web, .json = want_json, .no_json = no_json }, entity_kind, entity_id, combo_h, combo_p, combo_m, agent_id, email, search_filter, web_platform, free_filter, reciprocal_filter);
+    // flags are scoped to actions: an index flag on another action, or a mode flag on a non-identify/trailer action, is unrecognised.
+    if (first_index_flag) |flag| {
+        if (!index_action) {
+            writeErr(io, MSG_UNRECOGNISED_ARG);
+            writeErr(io, flag);
+            writeErr(io, "'\n");
+            writeOut(io, usage);
+            return EXIT_UNRECOGNISED_ARG;
+        }
+    }
+    if (first_mode_flag) |flag| {
+        if (!modes_action) {
+            writeErr(io, MSG_UNRECOGNISED_ARG);
+            writeErr(io, flag);
+            writeErr(io, "'\n");
+            writeOut(io, usage);
+            return EXIT_UNRECOGNISED_ARG;
+        }
+    }
+    if (has_combo and !dims_action) {
+        writeErr(io, MSG_UNRECOGNISED_ARG);
+        writeErr(io, "--harness' (or --provider/--model is not valid for this action)\n");
+        writeOut(io, usage);
+        return EXIT_UNRECOGNISED_ARG;
     }
 
-    // bare `trailer` → missing required arguments (subtype absent).
-    // The compact decision guidance follows the stable registry line — the agent reads the menu and re-invokes with the subtype (the CLI stays non-interactive: agents call one-shot, so a menu + re-invoke is the agent-native prompt).
+    // index: contradictory toggle pairs and double-naming are conflicts.
+    if (index_action) {
+        if (want_web and no_web) return conflictingArg(io);
+        if (want_json and no_json) return conflictingArg(io);
+        if (free_true and free_false) return conflictingArg(io);
+        if (reciprocal_true and reciprocal_false) return conflictingArg(io);
+        const dim_count = @as(u8, @intFromBool(combo_h.len > 0)) + @as(u8, @intFromBool(combo_p.len > 0)) + @as(u8, @intFromBool(combo_m.len > 0));
+        if (dim_count == 2) return conflictingArg(io);
+        if (agent_id.len > 0 and (entity_kind.len > 0 or entity_id.len > 0)) return conflictingArg(io);
+        if (entity_kind.len > 0 and entity_id.len == 0) {
+            writeErr(io, MSG_MISSING_ARG);
+            writeOut(io, indexUsage);
+            return EXIT_MISSING_ARG;
+        }
+    }
+
+    // identify/trailer: the session modes are mutually exclusive, and neither combines with a recipe.
+    if (modes_action) {
+        if (all_wanted and latest_wanted) {
+            return conflictingArgDetail(io, "--all and --latest are mutually exclusive");
+        }
+        if (agents_seen and all_wanted) {
+            return conflictingArgDetail(io, "--agents cannot be combined with --all");
+        }
+        if (agents_seen and latest_wanted) {
+            return conflictingArgDetail(io, "--agents cannot be combined with --latest");
+        }
+        if (agents_seen and has_combo) {
+            return conflictingArgDetail(io, "--agents cannot be combined with --harness/--provider/--model");
+        }
+        if (all_wanted and has_combo) {
+            return conflictingArgDetail(io, "--all cannot be combined with --harness/--provider/--model");
+        }
+        if (latest_wanted and has_combo) {
+            return conflictingArgDetail(io, "--latest cannot be combined with --harness/--provider/--model");
+        }
+    }
+
+    // trailer subtype is required.
     if (std.mem.eql(u8, action, "trailer") and trailer_type.len == 0) {
         writeErr(io, MSG_MISSING_ARG_TRAILER_SUBTYPE);
         writeErr(io, "choose one, never both — git commits: co-author · issue-tracker posts (issues, PRs, discussions, comments): assisted-by\n");
@@ -499,14 +595,46 @@ fn mainInner(init: std.process.Init) anyerror!u8 {
         return EXIT_MISSING_ARG;
     }
 
-    // recipe mode: a complete combo resolves against the rule tables, skipping live detection. Partial combos are rejected (exit 4); an unknown combo is exit 7.
-    const has_combo = combo_h.len > 0 or combo_p.len > 0 or combo_m.len > 0;
-    if (has_combo) {
-        if (combo_h.len == 0 or combo_p.len == 0 or combo_m.len == 0) {
-            writeErr(io, MSG_MISSING_ARG_COMBO);
+    // --agents requires a non-empty list with no empty entries.
+    if (agents_seen) {
+        var bad = agents.items.len == 0;
+        for (agents.items) |entry| {
+            if (entry.len == 0) bad = true;
+        }
+        if (bad) {
+            writeErr(io, "missing required arguments: --agents requires at least one agent id\n");
             writeOut(io, usage);
             return EXIT_MISSING_ARG;
         }
+    }
+
+    // non-index recipe mode requires all three dims; index accepts one or three.
+    if (has_combo and !index_action and (combo_h.len == 0 or combo_p.len == 0 or combo_m.len == 0)) {
+        writeErr(io, MSG_MISSING_ARG_COMBO);
+        writeOut(io, usage);
+        return EXIT_MISSING_ARG;
+    }
+
+    // `index` — the search view and the entity views (`registry`/`web` dispatch here as aliases).
+    if (std.mem.eql(u8, action, "index")) {
+        return runIndex(init, .{ .web = want_web, .no_web = no_web, .json = want_json, .no_json = no_json }, entity_kind, entity_id, combo_h, combo_p, combo_m, agent_id, email, search_filter, web_platform, free_filter, reciprocal_filter);
+    }
+
+    if (all_wanted) {
+        var base = Detection{};
+        _ = try detect(init, &base);
+        const detections = core.collectSessionAgents(a, init, &base) catch |err| switch (err) {
+            error.UnknownSessionAgent => return EXIT_MISSING_SPECIFIED_AGENT,
+            else => return err,
+        };
+        return runAllAgents(init, action, trailer_type, detections);
+    }
+    if (agents_seen) {
+        return runExplicitAgents(init, action, trailer_type, agents.items);
+    }
+
+    // recipe mode: a complete combo resolves against the rule tables, skipping live detection. Partial combos are rejected (exit 4); an unknown combo is exit 7.
+    if (has_combo) {
         const d = (try resolveRecipe(a, combo_h, combo_p, combo_m)) orelse {
             // report which dims resolved (strict slug id) and which did not (null) so the unknown dim is visible at a glance.
             core.writeMissingSpecifiedAgent(io, rules.canonicalFilterDim(a, rules.HarnessRule, &rules.rulesForHarnesses, combo_h), rules.canonicalFilterDim(a, rules.ProviderRule, &rules.rulesForProviders, combo_p), rules.canonicalFilterDim(a, rules.ModelRule, &rules.rulesForModels, combo_m));
@@ -1136,6 +1264,78 @@ fn runAction(init: std.process.Init, d: *const Detection, action: []const u8, tr
         writeErr(io, MSG_AGENT_DATA_INCOMPLETE);
         try core.writeReasonsCompact(a, io, try core.reasonsFor(a, d));
         return EXIT_AGENT_DATA_INCOMPLETE;
+    }
+    return EXIT_OK;
+}
+
+fn trailerKeyword(trailer_type: []const u8) []const u8 {
+    return if (std.mem.eql(u8, trailer_type, "assisted-by")) "Assisted-by" else "Co-authored-by";
+}
+
+fn runAllAgents(init: std.process.Init, action: []const u8, trailer_type: []const u8, detections: []const Detection) !u8 {
+    const a = init.arena.allocator();
+    const io = init.io;
+    if (std.mem.eql(u8, action, "identify")) {
+        var buf: std.ArrayList(u8) = .empty;
+        var policy_incomplete = false;
+        for (detections) |*d| {
+            if (d.harness_label == null or d.provider_label == null or d.model_label == null) {
+                core.writeUnableToDetect(io, d.harness_id, d.provider_id, d.model_id);
+                return EXIT_UNABLE_TO_DETECT;
+            }
+            try core.buildJsonLine(a, d, &buf);
+            if (reciprocityOf(d) == .unknown) policy_incomplete = true;
+        }
+        writeOut(io, buf.items);
+        if (policy_incomplete) {
+            writeErr(io, MSG_AGENT_DATA_INCOMPLETE);
+            return EXIT_AGENT_DATA_INCOMPLETE;
+        }
+        return EXIT_OK;
+    }
+    var buf: std.ArrayList(u8) = .empty;
+    for (detections) |*d| {
+        const line = (try core.buildTrailerLine(a, d, trailerKeyword(trailer_type))) orelse {
+            core.writeUnableToDetect(io, d.harness_id, d.provider_id, d.model_id);
+            return EXIT_UNABLE_TO_DETECT;
+        };
+        try buf.appendSlice(a, line);
+        try buf.append(a, '\n');
+    }
+    writeOut(io, buf.items);
+    return EXIT_OK;
+}
+
+fn runExplicitAgents(init: std.process.Init, action: []const u8, trailer_type: []const u8, ids: []const []const u8) !u8 {
+    const a = init.arena.allocator();
+    const io = init.io;
+    for (ids) |id| {
+        const d = (try core.resolveAgentId(a, id)) orelse {
+            writeErr(io, "unknown agent: '");
+            writeErr(io, id);
+            writeErr(io, "' (expected <harness>-<provider>-<model>, optionally @local)\n");
+            return EXIT_MISSING_SPECIFIED_AGENT;
+        };
+        if (std.mem.eql(u8, action, "identify")) {
+            if (d.harness_label == null or d.provider_label == null or d.model_label == null) {
+                core.writeUnableToDetect(io, d.harness_id, d.provider_id, d.model_id);
+                return EXIT_UNABLE_TO_DETECT;
+            }
+            var buf: std.ArrayList(u8) = .empty;
+            try core.buildJsonLine(a, &d, &buf);
+            writeOut(io, buf.items);
+            if (reciprocityOf(&d) == .unknown) {
+                writeErr(io, MSG_AGENT_DATA_INCOMPLETE);
+                return EXIT_AGENT_DATA_INCOMPLETE;
+            }
+        } else {
+            const line = (try core.buildTrailerLine(a, &d, trailerKeyword(trailer_type))) orelse {
+                core.writeUnableToDetect(io, d.harness_id, d.provider_id, d.model_id);
+                return EXIT_UNABLE_TO_DETECT;
+            };
+            writeOut(io, line);
+            writeOut(io, "\n");
+        }
     }
     return EXIT_OK;
 }

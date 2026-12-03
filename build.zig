@@ -89,6 +89,8 @@ pub fn build(b: *std.Build) void {
         "src/zcode_rollout.test.zig",
         "src/web.test.zig",
         "src/index.test.zig",
+        "src/help.test.zig",
+        "src/agents.test.zig",
     };
     inline for (test_files) |file| {
         const test_exe = b.addTest(.{
