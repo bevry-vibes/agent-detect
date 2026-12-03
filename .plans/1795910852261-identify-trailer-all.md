@@ -1,9 +1,8 @@
 # Add `--all` (and explicit `--latest`) to `identify` and `trailer`
 
-Assisted-by: OpenCode · DeepSeek V4.1 Flash <opencode-opencodego-deepseekv41flash@local>
-Assisted-by: OpenCode · GLM 5.3 Flash <opencode-opencodego-glm53flash@local>
-
-> Session: [1795910852261-identify-trailer-all.session.md](1795910852261-identify-trailer-all.session.md)
+* Assisted-by: OpenCode · DeepSeek V4.1 Flash <opencode-opencodego-deepseekv41flash@local>
+* Assisted-by: OpenCode · GLM 5.3 Flash <opencode-opencodego-glm53flash@local>
+* Companion: [1795910852261-identify-trailer-all.session.md](1795910852261-identify-trailer-all.session.md)
 
 Status: proposal — for review, nothing implemented
 

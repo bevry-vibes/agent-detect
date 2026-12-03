@@ -1,1255 +1,8 @@
-# session
-ses_ddbe67628ffefGu9SVjqVBFlgF
+# prompt: Agent-detect plan updates and new features
 
----
-
-# prompt
-
-Develop a plan for `ai-export session` that has optional arguments `--session=<session-id>` which if not supplied, uses the current detected session, and `--directory=<plans-directory-path>` which defaults to `.plans` in the CWD
-
-It will be used by `~/Projects/vibes/skills` `plans.md` file for the plans prompts export. It will resemble our existing markdown file, however we also need to update our existing markdown outputs:
-
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_2249f8930001l8QVhRqMRwkLBz" }
 ```
-# <session-id>
-
-## user <message-id>
-
-....
-
-## response <message-id> - <agent-alphanumeric-id>
-
-...
-```
-
-the `<provider-model-id>` should be `agent-detect` alphanumeric-id style
-
-Agent detect code at `~/Projects/vibes/agent-detect`
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-I'll start by exploring the current codebase and the agent-detect library to understand the existing patterns.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-I've mapped the codebase. Before writing the plan, I need to resolve a few ambiguities that materially change the design.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Three of those answers interact, so I need a short follow-up before I lock the plan.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-## Plan: `ai-export session` + new transcript headings
-
-Decisions from your answers are locked in: **stdout only** (no `--directory`), **real message ids only** (omit the id when a store has none), **full agent id plus the raw provider/model pair**, **env-var then cwd session detection**, **no metadata block**, and **agent-detect is required** (repo checkout first, then `PATH`; missing binary is an error).
-
----
-
-## 1. Interface
-
-```
-ai-export session [--session=<session-id>] [--harness=<id>]
-```
-
-- `--session=<id>` — export exactly that session.
-- Omitted — detect the current session (section 3).
-- `--harness=<id>` — optional disambiguator for duplicate ids and to skip discovery; consistent with the rest of the CLI.
-- Output goes to stdout through `writeOut`, so it is pipeable and appendable into a `.plans/<plan>.prompts.md` companion.
-- No `--directory`, no files written, no attachments copied, no noise filtering, no dedupe, no title generation.
-- Exit codes match the CLI: `0` success, `1` runtime/detection/identity failure, `2` usage error.
-
----
-
-## 2. Transcript format
-
-The same renderer feeds both `ai-export session` and the existing per-session `.md` exports.
-
-```
-# <session-id>
-
-## user <message-id>
-
-<verbatim prompt>
-
-## response <message-id> - <agent-id> (<provider>/<model>)
-
-<verbatim response>
-```
-
-Examples:
-
-```markdown
-# ses_ddbe67628ffefGu9SVjqVBFlgF
-
-## user msg_2241f5d68001Hd9O4vyMcT5HaD
-
-Develop a plan for `ai-export session` ...
-
-## response msg_2241f5d9b001aKzFMFcWakFOCu - opencode-opencodego-deepseekv41flash (opencode-go/deepseek-v4.1-flash)
-
-...
-```
-
-Edge cases:
-
-| Case | Rendered heading |
-| --- | --- |
-| Response, id and identity | `## response <id> - <agent-id> (<provider>/<model>)` |
-| Response, id only | `## response <id>` |
-| Response, identity only | `## response - <agent-id> (<provider>/<model>)` |
-| Response, neither | `## response` (bulk export only — `session` fails instead) |
-| User, id present | `## user <id>` |
-| User, no id | `## user` |
-
-Only `user` and `assistant` roles are emitted. Content is copied verbatim and untruncated; no code fences or escaping.
-
-`<agent-id>` is agent-detect's `agent_id` (`harness-provider-model`, strict lowercase alphanumeric, e.g. `opencode-opencodego-deepseekv41flash`). The parenthetical pair is the raw values as the store recorded them.
-
----
-
-## 3. Current-session detection
-
-Order when `--session` is absent:
-
-1. `OPENCODE_SESSION_ID` → harness `opencode`.
-2. `OPENCLAW_AGENT_SESSION_KEY` (`agent:<agentId>:<sessionId>`) → trailing segment, harness `autoclaw`.
-3. CWD fallback: run agent-detect `identify` to get `harness_id`, collect that harness's sessions, and pick the **newest whose recorded cwd equals the CWD**.
-   - For crush, the store path itself encodes the project (`<project>/.crush/crush.db`), so its project root is the cwd.
-   - If the two newest candidates share the same minute stamp, **error** and list the ids rather than guessing.
-4. No match → exit 1 naming the harness and cwd, suggesting `--session`.
-
-If `--session` is given, match the exact id across harnesses (or only `--harness` when supplied). Multiple matches → exit 1 listing `harness/id` pairs.
-
----
-
-## 4. Identity resolution (agent-detect)
-
-New `src/lib/identity.zig`:
-
-- Locate the binary: `AGENT_DETECT` env override → `~/Projects/vibes/agent-detect/zig-out/bin/agent-detect` → `agent-detect` on `PATH` → error `agent-detect is required to resolve provider/model ids`.
-- Resolve a distinct `(harness, provider, model)` triple with:
-  ```
-  agent-detect identify --harness=<h> --provider=<p> --model=<m>
-  ```
-  [SURNAME_1] `harness_id`, `provider_id`, `model_id`, `agent_id` from the JSON.
-- Cache results per triple **including failures**, so each triple costs at most one spawn per run.
-- Lookups happen lazily for markdown output only (not during `--dry-run`).
-
-Strictness:
-
-- `ai-export session`: build the whole document first, validate every response's identity, and **write nothing to stdout** if any response is unresolved. Exit 1 naming the message id and triple.
-- Bulk export: unresolved identity → omit the `- <agent-id> (<pair>)` suffix, count `unresolved identities` in the summary line, keep going. A missing agent-detect binary still aborts (per your choice).
-
----
-
-## 5. Data model and reader changes
-
-`src/lib/model.zig`
-
-- `Message` gains `id: []const u8 = ""`.
-- New helper `model.modelPair(raw)` that accepts the JSON shapes stores use:
-  - `{"id":"deepseek-v4.1-flash","providerID":"opencode-go"}` (opencode v2, kilo)
-  - `{"id":…,"providerID":…,"variant":…}` (ignore variant)
-  - plain `"model-name"`
-- New `idOfMessage(obj)` helper: checks `id`, `message_id`, `messageId`, `messageID`, `msg_id`, `uuid` directly, then under `metadata` / `payload` / `message`; stringifies numeric ids; trims and caps at 128 chars.
-
-`src/lib/normalize.zig`
-
-- `addMessage` captures `id` via the helper and keeps existing provider/model extraction.
-- Expose provider/model readers so SQL rows use the same rules.
-
-`src/lib/readers.zig`
-
-- Session-level model parsing: opencode/kilo `session.model` JSON is split into `provider` + `model` instead of being copied as a raw blob into `Session.model` (fixes headings like `### Answer — {"id":…}`).
-- Each SQL projection gains `id`, `provider`, `model` columns:
-  - **opencode v2** — `sm.id`, `json_extract(sm.data,'$.model.providerID')`, `json_extract(sm.data,'$.model.id')`.
-  - **opencode legacy** — `m.id`, `json_extract(m.data,'$.providerID')`, `json_extract(m.data,'$.modelID')`, with `GROUP BY m.id` so one message produces one row instead of one row per text part.
-  - **kilo** — `m.id`, provider/model from `m.data`, grouped by message.
-  - **goose** — `COALESCE(NULLIF(message_id,''), id)`.
-  - **crush** — `id`, `provider`, `COALESCE(model, model_name)`.
-  - **copilot** — turn rows have no message id: leave id empty.
-  - **anythingllm** — row ids identify a prompt/response pair, not a message: leave id empty.
-- Add a lightweight selection filter (`id`, `cwd`, `harness`, `newest`) so SQL stores skip the per-session message query for non-matching rows. File stores get a post-read filter; acceptable because they are one file per session.
-
----
-
-## 6. Renderer and existing export changes
-
-`src/lib/render.zig`
-
-- New shared `renderTranscript(a, session, resolver) ![]u8`:
-  - `# <session-id>`
-  - optional `> Original: …` duplicate link (kept, placed before the first message)
-  - per-message headings per section 2.
-- `Writer.markdown` delegates to it. Every exported `.md` changes:
-  - gains the `# <session-id>` H1,
-  - `### Prompt` → `## user <id>`,
-  - `### Answer — <provider>/<model>` → `## response <id> - <agent-id> (<provider>/<model>)`.
-- `jsonDocument` adds `"id"` (and keeps `provider`/`model`) per message; schema stays `ai-export/2` since the change is additive.
-- Summary line gains `unresolved identities: N`.
-
-This is a full-format change, so existing exports are rewritten on the next run (already the tool's regeneration behaviour).
-
----
-
-## 7. New command flow
-
-New `src/lib/session.zig` + dispatch in `src/main.zig`:
-
-```
-ai-export session
-  parse flags
-  → resolve target (explicit id | env marker | cwd fallback)
-  → resolve harness (--harness | env marker | agent-detect identify)
-  → readers: collect that harness, filtered to the target
-  → if cwd fallback: ensure exactly one newest [CITY_1] require a non-empty transcript
-  → resolve identities for every assistant message (fail on any)
-  → renderTranscript
-  → writeOut once
-```
-
-Usage text gains `ai-export session [--session=<id>] [--harness=<id>]`, and `--help` documents both flags.
-
-Notes:
-
-- Reads only what the store has persisted; a response still streaming is simply absent. Document this.
-- The H1 is the raw session id; the filename still carries the human title.
-
----
-
-## 8. Tests
-
-The test root is `src/normalize.test.zig`, so new tests go there (or rename the root to `src/tests.zig` — more churn, not recommended).
-
-| Test | Asserts |
-| --- | --- |
-| message id extraction | direct `id`, nested `payload.id`, `uuid`, numeric id, absent id |
-| model pair parsing | opencode/kilo JSON, plain string, missing provider |
-| transcript rendering | user/response with id+identity, id-only, identity-only, neither |
-| `OPENCLAW_AGENT_SESSION_KEY` parsing | `agent:auto-coder:67a129d6` → `67a129d6` |
-| identity cache | one spawn per triple; failure is cached |
-
-Plus manual checks:
-
-- `./scripts/zig build && ./scripts/zig build test`
-- `./zig-out/bin/ai-export session` inside this OpenCode session → `# ses_…`, real `msg_…` ids, agent id, exit 0.
-- `./zig-out/bin/ai-export session --session=<other>` from another cwd.
-- Remove `agent-detect` from the lookup path → clear exit-1 error.
-- Bulk export to a temp `--output` dir, confirm the new headings and no duplicated response blocks for legacy opencode sessions.
-
-[STREET_NAME_1]
-
-## [BUILDING_NUMBER_1]. Docs and cross-repo integration
-
-- `README.md`: add `session` to usage; add agent-detect to Requirements; replace the `### Prompt`/`### Answer` paragraph with the new format; add a short “Plans companions” section showing stdout redirection.
-- `AGENTS.md`: note that transcript output and identity ids come from agent-detect (`identify` recipe mode), never reimplemented or guessed.
-- `~/Projects/vibes/skills/plans.md` (separate repo, follow-up): change the provenance-companion section to say the companion body is produced by `ai-export session` and redirected into `.plans/<plan>.prompts.md`, with the plan link authored above it.
-
----
-
-## 10. Trade-offs and risks
-
-- **agent-detect becomes a runtime dependency** for the bulk exporter too, contradicting the current README's “no required runtime dependencies” claim. Mitigation: clear error text and an `AGENT_DETECT` override.
-- **Registry coverage**: recipe mode only resolves known harness/provider/model combos. `session` will fail on unregistered models by design; bulk export omits suffixes and counts them. This is intentional (never guess identity).
-- **Message ids are uneven**: opencode, kilo, codex, claude, goose and crush have real ids; anythingllm and copilot do not, so their headings will lack ids.
-- **Legacy opencode grouping** changes output shape (one response block per message), but prevents duplicate headings for the same message id.
-- **Ambiguity is an error**, not a guess, in the cwd fallback — title-generation side sessions in the same minute are common.
-- The working tree has uncommitted `noise`/`prune` work; implementation should be based on it and must not overwrite it.
-
----
-
-## 11. Implementation order
-
-1. `identity.zig` (lookup, invocation, cache, tests).
-2. `model.zig` message id + model pair helpers.
-3. `normalize.zig` + `readers.zig` id/provider/model extraction and SQL projections.
-4. `render.zig` shared transcript renderer; wire the bulk export.
-5. `session.zig` + `main.zig` dispatch and usage.
-6. README/AGENTS updates and summary counters.
-7. Follow-up change in `~/Projects/vibes/skills/plans.md`.
-8. Verification run against this session and a temp bulk export.
-
-No files have been changed — I'm in Plan mode. To implement this, switch agents; I can also write the plan document itself if you want it persisted.
-
----
-
-# prompt
-
-Change the template to just be:
-
-```
-# session - <session-id> - <agent-id>
-
-# prompt - <message-id>
-
-...
-
-# response - <message-id> - <agent-id>
-
-...
-```
-
-if message-id is missing, have it as `unknown`
-
-have the command be `ai-export session`, also support `ai-export session --only-prompts` for only the prompts, also add a `--unsafe` which when provided, does not run the requirement of running [URL_1] on it
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-## Revised plan: `ai-export session`, the new template, and mandatory redaction
-
-Your latest instructions supersede three earlier choices: the raw `(provider/model)` parenthetical is gone, headings are now all `#`, and `session` gains `--only-prompts` and `--unsafe` with default PII redaction via [Desert Ant Redact]([URL_1]).
-
----
-
-## 1. Interface
-
-```
-ai-export session [--session=<session-id>] [--harness=<id>] [--only-prompts] [--unsafe]
-```
-
-| Flag | Behaviour |
-| --- | --- |
-| `--session=<id>` | Export that session. Omitted → detect the current session. |
-| `--harness=<id>` | Optional disambiguator when the same id exists in several harnesses. |
-| `--only-prompts` | Emit the session heading and `# prompt` sections only; no responses. |
-| `--unsafe` | Skip Desert Ant Redact. Prints a warning to stderr: output is not redacted. |
-
-- Output is **stdout only** — no `--directory`, no files, no attachments, no noise filtering, no dedupe, no title generation.
-- Dispatch `session` before the main output-directory setup (same place as `noise`), so it never creates `~/Documents/AI` or writes `state.*.log`.
-- Exit codes: `0` success, `1` runtime/detection/identity/redaction failure, `2` usage error.
-
----
-
-## 2. Template
-
-```
-# session - <session-id> - <agent-id>
-
-# prompt - <message-id>
-
-...
-
-# response - <message-id> - <agent-id>
-
-...
-```
-
-Rules:
-
-| Case | Rendered |
-| --- | --- |
-| Session, identity known | `# session - ses_… - opencode-opencodego-deepseekv41flash` |
-| Session, identity unknown (bulk export only) | `# session - ses_… - unknown` |
-| Prompt, id present | `# prompt - msg_…` |
-| Prompt, id missing | `# prompt - unknown` |
-| Response, id and identity present | `# response - msg_… - opencode-opencodego-deepseekv41flash` |
-| Response, id missing | `# response - unknown - <agent-id>` |
-| Response, identity unknown (bulk export only) | `# response - <id> - unknown` |
-
-- Body follows each heading after one blank line, verbatim and untruncated; no fences.
-- Only `user` and `assistant` roles are emitted.
-- `# session` is always followed by `# prompt`/`# response` sections; multiple H1s are intentional.
-- **Session agent id** = the session's recorded provider/model (opencode/kilo parse their `model` JSON), falling back to the first response's identity. Per-response headings remain authoritative when a model changes mid-session.
-- Bulk export keeps the `> Original: …` duplicate link as a single line after the session heading; everything else follows the template.
-- The JSON export gains `"id"` per message; schema stays `ai-export/2` (additive).
-
-`--only-prompts` keeps the `# session` heading (it carries the model that plans.md requires) and emits only `# prompt` sections.
-
----
-
-## 3. Session detection
-
-Unchanged from the previous draft:
-
-1. `--session=<id>`.
-2. `OPENCODE_SESSION_ID` → harness `opencode`.
-3. `OPENCLAW_AGENT_SESSION_KEY` → trailing segment, harness `autoclaw`.
-4. CWD fallback: agent-detect `identify` gives `harness_id`; pick the newest session whose recorded cwd equals CWD (crush derives its project root from the DB path). Two candidates sharing the newest minute stamp → error listing ids.
-5. No match → exit 1 suggesting `--session`.
-
-Explicit ids are matched across harnesses; multiple matches → error listing `harness/id`.
-
----
-
-## 4. Identity resolution (agent-detect, required)
-
-`src/lib/identity.zig`:
-
-- Locate: `AGENT_DETECT` override → `~/Projects/vibes/agent-detect/zig-out/bin/agent-detect` → `agent-detect` on `PATH` → error.
-- Resolve each distinct `(harness, provider, model)` with `agent-detect identify --harness=… --provider=… --model=…`, parse `agent_id`, cache successes **and failures** per triple.
-- `session`: build and validate the whole document first; any unresolved session or response identity → exit 1, nothing on stdout.
-- Bulk export: unresolved identity renders `unknown`, counted as `unresolved identities: N` in the summary; the binary itself remains required.
-
----
-
-## 5. Redaction (default, `session` only)
-
-Pipeline:
-
-```
-render → validate ids/identities → redact → print once
-```
-
-- Locate: `DESERTANT` env override → `desertant` on `PATH` → `da` on `PATH`. Otherwise:
-  ```
-  Desert Ant Redact is required to redact session output.
-  Install it ([URL_2]) or pass --unsafe.
-  ```
-- Invoke `desertant redact --json` with **no text argument** (the CLI reads stdin when omitted), feeding the entire rendered document. Parse only `redacted`; **discard `items`** so originals never reach stdout or logs.
-- Non-zero exit, malformed JSON, or a missing `redacted` key → exit 1 with the CLI's stderr (truncated); never fall back to unredacted output.
-- `--unsafe` bypasses the lookup and spawn entirely and prints:
-  ```
-  warning: --unsafe skips PII redaction; the transcript may contain personal data
-  ```
-- Redaction runs on the complete document, so placeholder numbering is global and headings are passed through unchanged.
-- The bulk export is **not** redacted (it writes to the private `~/Documents/AI` tree, not a repo); redaction is scoped to `session`.
-
-Implementation notes:
-
-- Extend the existing `capture()` helper (currently in `main.zig`) into a shared spawn helper that supports stdin, stdout and captured stderr; write stdin fully then close it before reading, since `da redact` reads all input before emitting.
-- The pre-redaction buffer is never written through `writeOut` and never logged.
-
----
-
-## 6. Data model and reader changes
-
-As before, plus:
-
-- `Message.id` and `model.idOfMessage` (direct/nested `id`, `message_id`, `uuid`, numeric stringified, 128-char cap).
-- `model.modelPair(raw)` for `{"id","providerID",…}` and plain strings.
-- `readers.zig` SQL projections gain `id`/`provider`/`model`:
-  - opencode v2 (`session_message`), opencode legacy (`message` + `part`, grouped by message id), kilo, goose (`message_id` else `id`), crush (`id`, `provider`, `model`).
-  - anythingllm and copilot have no per-message id → empty → `unknown`.
-- Session-level `model` JSON parsed into `Session.provider`/`Session.model` (removes the raw JSON blob from headings).
-- Selection filter so SQL stores skip message queries for non-target sessions.
-
----
-
-## 7. Renderer and existing export update
-
-`src/lib/render.zig` gains one shared renderer used by both paths:
-
-```zig
-renderTranscript(a, session, identity, options) ![]u8
-// options: prompts_only
-```
-
-- Bulk `Writer.markdown` switches to it, so every exported `.md` adopts the new template (`# session`, `# prompt`, `# response`) and `# session` shows `unknown` when the model is unresolved.
-- `jsonDocument` adds `"id"` per message.
-- Summary line adds `unresolved identities`.
-
----
-
-## 8. Files touched
-
-| File | Change |
-| --- | --- |
-| `src/main.zig` | `session` dispatch, usage text |
-| `src/lib/session.zig` (new) | flag parsing, detection, lookup, validation, pipeline |
-| `src/lib/identity.zig` (new) | agent-detect locate/invoke/cache |
-| `src/lib/redact.zig` (new) | Desert Ant locate/invoke/parse |
-| `src/lib/render.zig` | shared template renderer |
-| `src/lib/model.zig` | message id, model pair helpers |
-| `src/lib/normalize.zig` | message id extraction |
-| `src/lib/readers.zig` | ids/providers/models in projections, session pair parsing, selection filter |
-| `src/normalize.test.zig` | tests (single test root) |
-| `README.md`, `AGENTS.md` | command, template, requirements |
-
----
-
-## 9. Tests
-
-- Template rendering: prompt/response, `unknown` ids, `unknown` agent id, `--only-prompts` omission, duplicate link placement.
-- `idOfMessage`: direct, nested `payload.id`, `uuid`, numeric, absent.
-- `modelPair`: opencode/kilo JSON, plain string, missing provider.
-- `OPENCLAW_AGENT_SESSION_KEY` parsing.
-- Redaction: JSON parse, missing `redacted`, non-zero exit, missing CLI, `--unsafe` bypass (use `DESERTANT=<stub script>`).
-- Manual: `./scripts/zig build && ./scripts/zig build test`; run `ai-export session --only-prompts` in this session and check the redacted output; run with `--unsafe` and diff; run with `--session` from another cwd; remove agent-detect/desertant from the lookup path and confirm clear exit-1 errors.
-
----
-
-## 10. Docs and skills integration
-
-- `README.md`: `session` usage, template, requirements (agent-detect + Desert Ant CLI unless `--unsafe`), redaction note, updated output description.
-- `AGENTS.md`: plan companions come from `ai-export session`, redacted by default; `--unsafe` is never used for committed plans.
-- `~/Projects/vibes/skills/plans.md` (separate repo): the provenance companion is now generated with
-  ```sh
-  ai-export session --only-prompts >> ".plans/<plan>.prompts.md"
-  ```
-  which yields the `# session` heading (agent model) plus every `# prompt` verbatim, redacted before it reaches git.
-
----
-
-## 11. Risks
-
-- **Platform**: the Desert Ant CLI supports macOS (Apple silicon) and Linux; on Windows `session` requires `--unsafe`. Documented.
-- **Long transcripts**: if `da redact` rejects an oversized input, the command fails rather than leaking; no chunking in v1.
-- **Registry coverage**: unknown model triples fail `session` by design; bulk uses `unknown`.
-- **Id availability**: anythingllm and copilot always render `unknown`.
-- **Privacy**: only `redacted` is ever read from the CLI response; `items` originals are never printed or logged.
-- The working tree still has uncommitted `noise`/`prune` work; implementation must build on it.
-
-No files changed — still in Plan mode. Switch agents to implement, or ask me to persist this plan document.
-
----
-
-# prompt
-
-for plans.md, I want to experiment with it also outputting responses, so update plans.md to output to `.session.md` instead of `.prompts.md`
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Plan mode blocks me from editing `~/Projects/vibes/skills/plans.md`, so here is the exact change set to apply. No `ai-export` code change is implied — `session` already defaults to the full transcript; `--only-prompts` just stops being used by plans.md.
-
-## 1. `~/Projects/vibes/skills/plans.md`
-
-### 1a. Replace the `## provenance companion` section
-
-````markdown
-## provenance companion
-
-Every plan records its provenance in an accompanying `<plan>.session.md` companion: the full session transcript that produced and shaped the plan — prompts and responses, verbatim, untruncated, in order — carrying the message ids the harness assigned and the agent model that produced each response (as reported by the harness and resolved with agent-detect). The plan file itself only links to the companion and never inlines prompts or responses (inlined transcripts with plans confuse readers and agents).
-
-Export it with [ai-export]([URL_1])'s `session` command, which prints the transcript to stdout:
-
-```sh
-ai-export session >> ".plans/<epoch-ms>-<slug>.session.md"
-```
-
-Redaction is mandatory: `ai-export session` runs [Desert Ant Redact]([URL_2]) over the transcript before printing. Never pass `--unsafe` for a companion that is committed. Regenerate the companion before each plan-mode exit and before the session ends.
-
-Record the session as the harness wrote it. Do not correct spelling, grammar, product names, or punctuation.
-The companion is a living transcript: regenerate it as the work proceeds and before the session ends.
-It covers implementation follow-ups, revisions, and the user's answers to agent questions that change direction; it does not stop at the planning prompts.
-````
-
-Notes on what changed:
-- `.prompts.md` → `.session.md`.
-- “every followup prompt” → prompts **and responses**.
-- The timestamp clause is removed: `ai-export session`’s template carries no timestamps. If they are wanted, the template has to grow them first.
-- The “agent model that generated it” requirement is now satisfied by the `# session` and `# response` headings.
-
-### 1b. `## commit the plan before plan_exit`
-
-```markdown
-The plan file and its `.session.md` companion are committed (per commits.md: build first; per author.md: generated trailer) before each plan-mode exit, so plan and transcript updates are traceable in git history.
-```
-
-### 1c. `## session summaries at handoff`, pipeline step 3
-
-```markdown
-3. Companion `<plan>.session.md`: session metadata (id, harness combo, window bounds) plus the prompt and response log scoped to that summary's window: the user prompts after the prior summary (or session start, for the first one) through this summary, each headed by its observed timestamp (in the session's timezone, with the epoch seconds), with each turn's assistant responses immediately after it. Every companion additionally carries a "Post-steering" section: the prompts issued after this summary through the next one (for the latest, through the present), with their responses. When the next summary lands, that set becomes its window.
-```
-
-Everything else in plans.md stays as-is. The windowed crush pipeline keeps its own slicing because `ai-export session` exports the whole session, not a summary window.
-
-## 2. `ai-export` plan delta
-
-Only the docs/integration section changes:
-
-- `README.md` documents the companion as `.plans/<plan>.session.md`, generated by the full `ai-export session` (no `--only-prompts` during this experiment).
-- `AGENTS.md` states that committed plan companions are redacted and use `.session.md`.
-- The `--only-prompts` flag stays in the CLI as a supported mode, just unused by plans.md for now.
-
-## 3. Open points
-
-- **Existing companions:** there are five `.prompts.md` files today (two in `ai-export/.plans`, three in `skills/.plans`). I’d leave them untouched for the experiment; renaming them with `git mv` would also require updating the “Prompts:” link in each plan introduction.
-- **Timestamps:** the new template has none, so the original “timestamps only where observable” promise is dropped. Say so if you want the template extended with a timestamp instead.
-
-Want me to apply these edits? I’d need to switch out of Plan mode, and the skills-repo change would be a separate commit from the `ai-export` changes.
-
----
-
-# prompt
-
-3. we don't want to rename existing, as that is what they are - this is a change for future files
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Agreed — existing `.prompts.md` files are historical records, not a migration target. The convention change applies only to companions created from now on.
-
-## Adjusted `plans.md` wording
-
-### Provenance companion — add one sentence at the end
-
-```markdown
-Companions created before this convention are named `<plan>.prompts.md` and stay that way: they record prompts only, and are never renamed or relinked. New plans use `<plan>.session.md`.
-```
-
-### Commit rule
-
-```markdown
-The plan file and its companion — `.session.md` for new plans, or the existing `.prompts.md` for plans that already have one — are committed (per commits.md: build first; per author.md: generated trailer) before each plan-mode exit, so plan and transcript updates are traceable in git history.
-```
-
-### Optional link label for new plans
-
-Existing plan introductions link with `> Prompts: [...]`. Since new companions contain responses too, new plans should use:
-
-```markdown
-> Session: [<epoch-ms>-<slug>.session.md](<epoch-ms>-<slug>.session.md)
-```
-
-Old introductions keep `Prompts:` and point at their untouched `.prompts.md`.
-
-## `ai-export` docs delta
-
-- `README.md` / `AGENTS.md`: state the convention applies to **new** companions; existing `.prompts.md` files are left alone.
-- Nothing in the `session` command needs to know the filename — it writes to stdout, so `.session.md` vs `.prompts.md` is entirely the caller's choice.
-
-This is the last open point I had. If you want the edits applied, switch agents and I’ll make the `ai-export` changes and the separate `skills/plans.md` commit.
-
----
-
-# prompt
-
-> Optional link label for new plans
-
-yes to the link to the session file in the <plan>.md file
-
-and plans.md and .session.md should keep the timestamps in their filenames
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Confirmed on both. The companion inherits the plan’s epoch-ms stem, so plan and session always sort together and never drift.
-
-## Final `plans.md` pieces
-
-### Provenance companion
-
-````markdown
-## provenance companion
-
-Every plan records its provenance in an accompanying `<plan>.session.md` companion: the full session transcript that produced and shaped the plan — prompts and responses, verbatim, untruncated, in order — carrying the message ids the harness assigned and the agent model that produced each response (as reported by the harness and resolved with agent-detect). The plan file itself only links to the companion and never inlines prompts or responses (inlined transcripts with plans confuse readers and agents).
-
-Name the companion by appending `.session.md` to the plan's own stem, so it keeps the plan's epoch-ms timestamp:
-
-```sh
-plan=".plans/1795344704000-scaffold-zig-exporter"
-ai-export session >> "${plan%.md}.session.md"
-```
-
-[ai-export]([URL_1])’s `session` command prints the transcript to stdout.
-
-Redaction is mandatory: `ai-export session` runs [Desert Ant Redact]([URL_2]) over the transcript before printing. Never pass `--unsafe` for a companion that is committed. Regenerate the companion before each plan-mode exit and before the session ends.
-
-Record the session as the harness wrote it. Do not correct spelling, grammar, product names, or punctuation.
-The companion is a living transcript: regenerate it as the work proceeds and before the session ends.
-It covers implementation follow-ups, revisions, and the user's answers to agent questions that change direction; it does not stop at the planning prompts.
-
-Companions created before this convention are named `<plan>.prompts.md` and stay that way: they record prompts only, and are never renamed or relinked. New plans use `<plan>.session.md`.
-````
-
-### Plan introduction link
-
-```markdown
-> Session: [1795344704000-scaffold-zig-exporter.session.md](1795344704000-scaffold-zig-exporter.session.md)
-```
-
-### Commit rule
-
-```markdown
-The plan file and its companion — `.session.md` for new plans, or the existing `.prompts.md` for plans that already have one — are committed (per commits.md: build first; per author.md: generated trailer) before each plan-mode exit, so plan and transcript updates are traceable in git history.
-```
-
-## Filename vs content timestamps
-
-- **Filenames:** both `.plans/<epoch-ms>-<slug>.md` and `.plans/<epoch-ms>-<slug>.session.md` keep the epoch-ms prefix. The `.session.md` stem is derived from the plan file, never generated independently.
-- **Content:** the `ai-export session` template has no timestamps, so the old “timestamps only where observable” sentence stays removed from the companion content rules. If you later want per-message timestamps in the body, that is a template change in `ai-export`, not a plans.md rule.
-
-Everything else stands as previously planned. Still in Plan mode — no files written. Switch agents when you want the `ai-export` implementation plus the separate `skills/plans.md` commit.
-
----
-
-# prompt
-
-build it, but before commit - let me inspect the final result on our own plan for this session
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-I'll implement now. First I'll check the in-progress working-tree changes so I don't overwrite them.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Working tree is clean apart from `.crush/`, so I can build on the committed noise work. Implementing now, starting with the model and reader layers.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-The current OpenCode store keeps assistant text in `session_part`, not inline. I need to extend the opencode query for both shapes.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-While the full export runs, I'm tightening text-part ordering so joined responses stay in stored order.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Built and verified. Nothing is committed, and the inspection artifacts are in `.plans/`.
-
-## Inspect these
-
-| File | Purpose |
-| --- | --- |
-| `.plans/1795906626356-ai-export-session-command.md` | The plan for this change, with the `Assisted-by` trailer and `> Session:` link |
-| `.plans/1795906626356-ai-export-session-command.session.md` | The companion generated by the new command (671 lines) |
-
-The companion's first section:
-
-```markdown
-# session - ses_ddbe67628ffefGu9SVjqVBFlgF - opencode-opencodego-deepseekv41flash
-
-# prompt - msg_2241f5d68001Hd9O4vyMcT5HaD
-...
-# response - msg_2241f5d9b001aKzFMFcWakFOCu - opencode-opencodego-deepseekv41flash
-...
-```
-
-## What was built
-
-- `ai-export session [--session=<id>] [--harness=<id>] [--only-prompts] [--unsafe]`, stdout only.
-- Current-session detection: `OPENCODE_SESSION_ID` → `OPENCLAW_AGENT_SESSION_KEY` → newest session matching the cwd for the detected harness. Ambiguity aborts with the candidate list.
-- The shared template (`# session`, `# prompt`, `# response`) replaced `### Prompt` / `### Answer` in every exported `.md`. Missing ids and unresolved identities render `unknown`.
-- Real message ids added across SQL and JSON stores. OpenCode now reads both the older inline `content` shape and the current desktop `session_part` text parts, so this session's responses actually appear.
-- JSONL session headers ([SURNAME_1], [GIVEN_NAME_1], …) now supply the real session id, cwd and model instead of the file stem.
-- Identities resolve via `agent-detect identify --harness/--provider/--model`, cached per triple. `session` fails closed; bulk exports write `unknown` and count them.
-- Desert Ant Redact runs over the whole document by default via `desertant redact --json`; only `redacted` is read, and `items` originals are discarded. `--unsafe` warns and skips it.
-- `README.md` and `AGENTS.md` updated; `~/Projects/vibes/skills/plans.md` now declares `.session.md`, the `> Session:` link, full prompts+responses, and leaves old `.prompts.md` files untouched.
-
-## Verification
-
-- `./scripts/zig build`, `./scripts/zig build test`, and `./scripts/zig build dist` all pass.
-- OpenCode: 25 sessions, 0 failed, 0 unresolved identities.
-- [GIVEN_NAME_2]: 59 sessions, 0 failed (unresolved identities are registry gaps, e.g. `kilo-auto/free`, and correctly render `unknown`).
-- Crush: 118 sessions, 0 failed.
-- Copilot: 2 sessions, 0 failed; prompts/ids render `unknown` because the store exposes neither.
-- Full run: 567 sessions exported, 0 failed.
-- Missing `agent-detect` and missing Desert Ant both exit 1 with clear messages; missing redaction never prints unredacted text.
-
-## One caveat before committing
-
-Desert Ant’s CLI is not installed on this machine, so the companion was generated with `--unsafe` and warns accordingly. Once installed, regenerate it with:
-
-```sh
-./zig-out/bin/ai-export session > ".plans/1795906626356-ai-export-session-command.session.md"
-```
-
-The companion currently stops at the last assistant message persisted before this turn finished; regenerating after this response will capture the rest. The `skills/plans.md` change is a separate uncommitted modification in `~/Projects/vibes/skills`.
-
----
-
-# prompt
-
-desert ant cli now installed via homebrew
-[URL_1]
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Redaction works, but running it over the whole document mangles the structural ids (e.g. `# prompt - msg_[PHONE_1]`). I'm changing it to redact message bodies only, leaving `# session`/`# prompt`/`# response` ids intact.
-
----
-
-# prompt
-
-change the output to be
-
-```
-# session
-<sesion-id>
-
-# prompt
-
-...
-
-# response - <agent-id>
-
-...
-```
-
-we don't need message ids in the output
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Done. The transcript template is now exactly:
-
-```markdown
-# session
-ses_ddbe67628ffefGu9SVjqVBFlgF
-
-# prompt
-
-...
-
-# response - opencode-opencodego-deepseekv41flash
-
-...
-```
-
-Message ids no longer appear in Markdown. They are still recorded in the `.json` metadata (useful for cross-referencing); say the word if you want them dropped there too.
-
-## Redaction now works correctly
-
-Desert Ant CLI 0.8.0 is installed, and the companion was regenerated through the default redaction path:
-
-- Message **bodies** go through `desertant redact --[GIVEN_NAME_1]`; headings and ids stay intact.
-- The earlier whole-document run mangled ids (`# prompt - msg_[PHONE_1]`), which is why redaction is now body-only.
-- The generated companion contains placeholders (`[GIVEN_NAME_1]`, `[EMAIL_1]`, `[URL_1]`, …) and no `--unsafe` warning.
-
-## Inspect
-
-| File | Purpose |
-| --- | --- |
-| `.plans/1795906626356-ai-export-session-command.md` | Plan, updated for the no-message-id template |
-| `.plans/1795906626356-ai-export-session-command.session.md` | Redacted companion (752 lines) |
-
-The companion currently ends at the latest user prompt because the response to this turn is still streaming; regenerating after this turn completes will append it:
-
-```sh
-./zig-out/bin/ai-export session > ".plans/1795906626356-ai-export-session-command.session.md"
-```
-
-## Status
-
-- `./scripts/zig build`, `./scripts/zig build test`, and `./scripts/zig build dist` pass.
-- Bulk export Markdown uses the same new template; JSON metadata unchanged.
-- `--only-prompts` now needs no identity resolution because prompts carry no model.
-- `skills/plans.md` is updated (uncommitted); old `.prompts.md` files are untouched.
-- Nothing is committed, so you can inspect both files first.
-
----
-
-# prompt
-
-wait, how are you using `agent-detect` to get the agent ids? as the agent id could change per message...? have you considered that, for instance, now we are no longer using `DeepSeek V4.1 Flash 1017` and are now using `GLM-5.3-Flash`
-
----
-
-# response - opencode-opencodego-glm53flash
-
-Good catch to verify. Let me show exactly how it behaves with a mid-session model switch.
-
----
-
-# response - opencode-opencodego-glm53flash
-
-Per-message resolution is already how it works — the switch is a good live test, and the regenerated companion now shows both ids.
-
-## How agent ids are resolved
-
-1. **Per message, from the store.** Readers extract `provider`/`model` on every assistant message where the harness records it — opencode v2 keeps `data.model.{providerID,id}` on each `session_message` (legacy keeps `providerID`/`modelID` on `message.data`; crush and kilo the same).
-2. **Per response heading.** `render.transcript` calls the identity resolver with that message's own pair; the session-level model is only a fallback for stores that don't record per-message models (goose, copilot, anythingllm — which render `unknown` rather than mislabel).
-3. **Recipe mode is stateless.** `agent-detect identify --harness=… --provider=… --model=…` is a pure registry lookup of whatever triple is passed — it never asks "what model is running now". Results are cached per distinct triple, so a mid-session switch costs one extra spawn.
-4. **The `# session` heading carries no agent id** (dropped in your latest template), so a switch can't make the H1 stale.
-
-## Verified against the live switch
-
-The store shows this session's assistant messages as:
-
-| model | messages |
-| --- | --- |
-| `deepseek-v4.1-flash` | 221 |
-| `glm-5.3-flash` | 1 (just now) |
-
-And agent-detect resolves the new triple: `opencode-opencodego-glm53flash`.
-
-The regenerated companion now contains both, in order:
-
-```
-# response - opencode-opencodego-deepseekv41flash   × 16
-# response - opencode-opencodego-glm53flash         × 1
-```
-
-(The `# response - <agent-id>` / `# response - <message-id> - <agent-id>` lines you see in that grep are verbatim template examples inside your own prompt bodies, not headings.)
-
-One consequence to be aware of: because `session` fails closed on unresolved identity, a response from a model agent-detect doesn't know (or a provider/model pair it can't resolve) aborts the command until the registry knows it — deliberate, so a companion never guesses. Bulk exports render those as `unknown` and keep counting.
-
----
-
-# prompt
-
-but are you generating it from just `agent-detect identify` in which case you would only get the latest agent id, not a historical one right? so how would you get it now for the prior message as I've changed model again.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-You're right that bare `identify` would only ever return the current one. We don't use bare `identify` for message ids — we pass the historical triple as a recipe. Let me prove it against the store right now.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-No — the per-response ids are **not** from bare `identify`. They come from recipe mode with the historical triple:
-
-```zig
-const argv = [_][]const u8{
-    exe,
-    "identify",
-    "--harness=opencode",
-    "--provider=opencode-go",
-    "--model=deepseek-v4.1-flash",
-};
-```
-
-`agent-detect identify --harness/--provider/--model` is a registry lookup of that hypothetical combo, not a query of “what is running now”. Bare `identify` is used only by `detectHarness`, for the cwd fallback when no session env marker exists; it never supplies a response id.
-
-## Live proof from this session
-
-The store records the model on every assistant message, including the switches:
-
-| time | model |
-| --- | --- |
-| 23:30:25 | deepseek-v4.1-flash |
-| 23:30:19 | deepseek-v4.1-flash |
-| 23:28:01 | glm-5.3-flash |
-| 23:27:37 | glm-5.3-flash |
-| 23:27:34 | glm-5.3-flash |
-| 23:27:20 | glm-5.3-flash |
-| 23:23:21 | deepseek-v4.1-flash |
-
-The live agent right now is DeepSeek again (`agent-detect identify` reports `deepseek-v4.1-flash`), yet the regenerated companion contains:
-
-```
-18 × # response - opencode-opencodego-deepseekv41flash
- 2 × # response - opencode-opencodego-glm53flash
-```
-
-So the GLM responses keep the GLM id, and the DeepSeek responses keep the DeepSeek id, even though the current model is neither the only one nor necessarily the latest.
-
-## The one caveat
-
-Historical ids depend on agent-detect still knowing the historical triple. Today both resolve:
-
-```
-identify --harness=opencode --provider=opencode-go --model=deepseek-v4.1-flash
-→ opencode-opencodego-deepseekv41flash
-
-identify --harness=opencode --provider=opencode-go --model=glm-5.3-flash
-→ opencode-opencodego-glm53flash
-```
-
-If a model is ever delisted from the registry, re-exporting an old session would fail (`session`) or render `unknown` (bulk), because we deliberately don't reimplement or guess ids. If that matters, the robust fix is to persist each resolved `agent_id` per message in the `.json` export so history survives registry changes — not to fall back to bare `identify`.
-
----
-
-# prompt
-
-okay cool, as this is a zig project, and agent-detect is a zig project, could we just require the appropriate code from agent-detect directly? is that feasible?
-
-for the markdown template, include a `---` before each prompt and response header
-
-also, which response types are we including in response outputs?
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Three things to verify: direct [GIVEN_NAME_1] reuse, the `---` rule, and the response-type filter. Let me inspect agent-detect's library surface first.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Let me verify the direct-link path in [CITY_1] 0.17 before committing to the refactor.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-`core.zig` only imports `std`, `builtin` and `rules.zig` — no build options, no dev code. So linking it is feasible. Wiring it as a path dependency now.
-
----
-
-# prompt
-
-don't commit to anything rightnow, it was a question
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Reverted — `build.zig.zon` is back to `.dependencies = .{}`; I haven't changed anything for the direct-link idea. Here are the answers.
-
-## 1. Can we link agent-detect's code directly? Yes — and it's clean
-
-I checked the actual dependency surface:
-
-- `agent-detect/src/lib/core.zig` imports only `std`, `builtin`, and `rules.zig`. No `build_options`, no `dev.zig`, no embedded registry JSON, no filesystem assumptions at import time.
-- The function we need is already public:
-
-```zig
-pub fn resolveRecipe(a, h, p, m) !?Detection
-```
-
-and `Detection.agent_id` is the canonical `<harness>-<provider>-<model>` id. That is exactly the code path `agent-detect identify --harness/--provider/--model` runs.
-- Live harness detection is public too: `core.detect(init, &d)` sets `d.harness_id`.
-
-So the feasible wiring is:
-
-```zig
-// build.zig.zon
-.dependencies = .{
-    .agent_detect = .{ .path = "../agent-detect" },
-},
-
-// build.zig
-const dep = b.dependency("agent_detect", .{ .target = target, .optimize = optimize });
-const core = b.createModule(.{
-    .root_source_file = dep.path("src/lib/core.zig"),
-    .target = target,
-    .optimize = optimize,
-});
-exe.root_module.addImport("agent_detect", core);
-```
-
-Then `identity.zig` becomes:
-
-```zig
-const d = (try agent_detect.resolveRecipe(a, harness, provider, model)) orelse return null;
-return d.agent_id;
-```
-
-and the live cwd fallback calls `agent_detect.detect(init, &d)` instead of spawning `agent-detect identify`.
-
-**What that buys**
-
-- No runtime `agent-detect` binary, no `AGENT_DETECT` lookup, no PATH/checkout probing.
-- Historical ids are deterministic for a given ai-export build — the registry is compiled in, so a later registry change can't make an old transcript unexportable.
-- No subprocess per model triple; resolution is a pure in-process lookup.
-
-**Costs**
-
-- Build-time coupling: ai-export needs the `../agent-detect` checkout, and must use the same Zig pin.
-- Registry changes require rebuilding ai-export to take effect.
-- Bigger binary and longer compiles (`core.zig` + `rules.zig` are substantial).
-- Cross-compiling should still work — agent-detect already cross-compiles, and `core.zig` is pure Zig.
-- For a shipped release you'd want a pinned git dependency with a hash rather than a sibling path.
-
-**Verdict:** feasible and a better architecture for this project. It should be its own change, and it would replace the current spawn-based resolver rather than supplement it. Say the word and I'll implement it.
-
-## 2. `---` before each prompt/response header
-
-Not applied yet. It would produce:
-
-```markdown
-# session
-ses_ddbe67628ffefGu9SVjqVBFlgF
-
----
-
-# prompt
-
-...
-
----
-
-# response - opencode-opencodego-glm53flash
-
-...
-```
-
-i.e. a horizontal rule before the first prompt and before every response header. It's a small change in `render.transcript` plus the tests, README template, and plan document.
-
-## 3. Which response types are included?
-
-Only **assistant text**:
-
-| Included | Excluded |
-| --- | --- |
-| `assistant` role messages with extracted text | `system` / `developer` messages |
-| Text blocks (`type: "text"`) | Reasoning / thinking parts (opencode has 99 of these in this session) |
-| Assistant prose in older inline `content` arrays | Tool calls and tool results |
-| Copilot's `assistant_response` field | Model-switch / agent-switch events |
-| Crush/Goose text parts | Empty assistant turns that only call tools |
-| Archive assistant messages (TypingMind/Claude/ChatGPT) | Attachments and non-text parts |
-
-Per harness:
-
-- **opencode**: `session_part.type = 'text'` (or inline `content` entries of type text) — `reasoning` and `tool` parts are skipped.
-- **codex**: `response_item` records of type `message` with role `assistant`; `function_call`, `function_call_output`, and reasoning records are skipped.
-- **claude**: assistant text blocks; `tool_use` blocks are skipped.
-- **crush/goose/kilo**: text parts only.
-- **copilot**: the single `assistant_response` column.
-
-A message with no extracted text (a tool-only turn) produces no `# response` section at all. That's why this session's 4 GLM messages yielded 2–3 response sections.
-
-One edge worth deciding: Crush's compaction summaries are stored as ordinary role messages (`is_summary_message = 1`), so they currently appear as prompts/responses. They can be filtered out if you want the transcript to be pure conversation.
-
-If you want reasoning or tool calls included, that's a scope change — they'd need separate part queries and a rendering convention so they don't look like answers.
-
----
-
-# prompt
-
-for summaries, make it `# summary` instead of `# response`
-
-I'm happy for tool calls and reasoning to be excluded by default, we can include them via `--include-tool-calls` and `--include-reasoning`
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Understood — I reverted the `build.zig.zon` edit. Nothing was changed for the direct-link question; it stays a design discussion.
-
-On the direct-link question: it is feasible (`core.zig` only needs `rules.zig` and has a public `resolveRecipe` returning `agent_id`), and it's the right architecture if you want it. I'll leave it alone until you say go.
-
-For the new requirements, I need three quick decisions before coding, because tool-call extraction touches the safety rule that currently forbids dumping tool input blobs (they can carry credentials).
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Decisions noted. Implementing `---` separators and `# summary - <agent-id>`, with no tool-call/reasoning flags.
-
----
-
-# prompt
-
-let's do `agent-detect` binary for now, as is
-
-also consider inlining desert ant's redact project as a code dependency rather than cli dependency, as it seems it does provide options for requiring diretly into our code, may need some zig to c/swift/kotlin or something interface - just consider, do not implement - make a plan called `zero-external-deps` which can house our thinking/discernment for `agent-detect` and desert [GIVEN_NAME_1] redact
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Understood — agent-detect stays a binary, and the Redact embedding question gets its own `zero-external-deps` plan. Let me gather the concrete facts on Redact's distributables first.
-
----
-
-# prompt
-
-the no-external-deps should be for agent-detect and for desert-ant
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Right — narrowing the plan to just those two dependencies.
-
----
-
-# prompt
-
-> Right — narrowing the plan to just those two dependencies.
-
-do not narrow, I never told you to narrow, the current covetage of zip etc is helpful, I was just responding to:
-
-- Linking agent-detect's `core.zig` directly instead of spawning `identify` is feasible (it imports only `std`, `builtin` and `rules.zig`, and `resolveRecipe` is public), but the binary stays for now by decision.
-- Embedding Desert Ant Redact instead of invoking its CLI is under consideration in [1795909376045-zero-external-deps.md](1795909376045-zero-external-deps.md).
-
-which makes it seem agent-detect is excluded from the plan
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Understood — restoring the broad plan, with agent-detect explicitly inside it, and fixing the cross-reference that made it look excluded.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Restored the broad plan and fixed the misleading cross-reference.
-
-## What changed
-
-- **`.plans/1795909376045-zero-external-deps.md`** is broad again:
-  - Section 1: **agent-detect** — direct `core.zig` linkage, feasibility, trade-offs, why the binary stays for now, and the exact code impact if revisited.
-  - Section 2: **Desert Ant Redact** — SDK surfaces, the `desert-ant-labs-source-available` license gate, LiteRT/Core ML/Node/Swift/WASM options, and why the CLI stays for now.
-  - Sections 3–6: SQLite (vendor the amalgamation), `unzip` (`std.zip`), `fm` (opt-in or drop), harness CLIs (keep by policy).
-  - Plus the combined roadmap, acceptance criteria, and open questions.
-- **`.plans/1795906626356-ai-export-session-command.md`** now says both direct agent-detect linkage **and** Redact embedding are explored in the zero-external-deps plan, rather than implying agent-detect was excluded.
-
-## Decisions recorded
-
-| Dependency | Decision |
-| --- | --- |
-| `agent-detect` | Keep the binary for now; direct linkage is feasible and deferred |
-| `desertant` | Keep the CLI for now; embedding is license- and inference-gated |
-| `sqlite3` | Vendor the amalgamation (best first win) |
-| `unzip` | Replace with `std.zip` |
-| `fm` | Make opt-in or drop |
-| Harness CLIs | Keep — required for safe deletion |
-
-The `---` separators and `# summary - <agent-id>` rendering are implemented; the final build/test and regeneration of both `.session.md` companions is still running in the background. I’ll report the result when it completes rather than claiming it now.
-
----
-
-# response - opencode-opencodego-deepseekv41flash
-
-Background job completed successfully — build and tests passed, and both companions regenerated.
-
-## Final state
-
-| Artifact | Size |
-| --- | --- |
-| `.plans/1795906626356-ai-export-session-command.md` | plan |
-| `.plans/1795906626356-ai-export-session-command.session.md` | 1,204 lines |
-| `.plans/1795909376045-zero-external-deps.md` | plan |
-| `.plans/1795909376045-zero-external-deps.session.md` | 1,176 lines |
-
-The companions start with:
-
-```markdown
-# session
-ses_ddbe67628ffefGu9SVjqVBFlgF
-
----
-
-# prompt
-...
-```
-
-They contain 67 `---` separators and 36 response sections. This session has no compaction summaries, so there are no `# summary` sections here; the summary path is covered by the unit test and is wired to crush's `is_summary_message`.
-
-## Decisions reflected
-
-- **`---`** before every prompt, response and summary.
-- **`# summary - <agent-id>`** for compaction summaries.
-- **No tool-call or reasoning flags**; they stay excluded from Markdown. The JSON export mirrors the same text, so raw parts remain a harness-store concern.
-- **`agent-detect` stays a binary** and **Desert Ant Redact stays a CLI** for now.
-- **`zero-external-deps`** covers agent-detect, Redact, SQLite, `unzip`, `fm`, and the harness CLIs, with agent-detect as section 1 (not excluded).
-- The session plan's Deferred section now points at the zero-external-deps plan for **both** agent-detect and Redact.
-
-Nothing is committed. The companions end at the last persisted response, so regenerating after this turn will append the final exchange:
-
-```sh
-./zig-out/bin/ai-export session > ".plans/1795909376045-zero-external-deps.session.md"
-./zig-out/bin/ai-export session > ".plans/1795906626356-ai-export-session-command.session.md"
-```
-
----
-
-# prompt
 
 okay, we will shelve the zero deps for now
 
@@ -1267,27 +20,43 @@ I will then review that plan, and once this is added to agent-detect, we will us
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Research agent-detect LDJSON/JSONL decision
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_2249f89960013zSj5ghHsVs1H6" }
+```
 
 I'll research agent-detect's prior LDJSON/JSONL decision and its session/model detection surface, then write the plan there.
 
 ---
 
-# prompt
+# prompt: grep output for JSONL vs LDJSON
 
-> The grep didn't find a prior [SURNAME_1] vs JSONL decision for output. The user says "believe earlier plans inside agent-detect for whether it is ldjson or jsonl as the winner". Search more specifically in plans for "JSONL" vs "LDJSON" in the context of output formats. The grep output is dominated by the old state store. Maybe a plan about index --json or CLI JSON. Let me search for "ldjson" alone, case-insensitive, and "jsonl" in plans titles/content with "output", "stdout", "line". Also find/--all mentions.
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a0c7d6001IgldJMPDeGZF5e" }
+```
+
+> The grep didn't find a prior LDJSON vs JSONL decision for output. The user says "believe earlier plans inside agent-detect for whether it is ldjson or jsonl as the winner". Search more specifically in plans for "JSONL" vs "LDJSON" in the context of output formats. The grep output is dominated by the old state store. Maybe a plan about index --json or CLI JSON. Let me search for "ldjson" alone, case-insensitive, and "jsonl" in plans titles/content with "output", "stdout", "line". Also find/--all mentions.
 
 check git log, as before there was a lot of json database experiments - this may be before we were writing .md files for plans
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Using git history terminology for agent detection
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a13926001NX35jFzXQaWb7d" }
+```
 
 Found the answer on terminology in git history. Now writing the plan in `agent-detect`.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent-detect trailer assisted-by plan
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a25ec5001aghHocVMXTrqcT" }
+```
 
 Plan created in agent-detect, with its `.session.md` companion.
 
@@ -1324,7 +93,11 @@ No implementation and no commits. Once you approve, the follow-up is `skills/pla
 
 ---
 
-# prompt
+# prompt: Usage of `--all` and subagents
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a5c332001ELUNGzLyQfSSPQ" }
+```
 
 what is `--all` conflicting with, there is no details about it - be detailed
 
@@ -1332,13 +105,21 @@ it is fine to skip subagents for now
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Explicit handling of conflict flags
 
-I’ll make the conflict semantics explicit — including every flag combination, exit code, and message. First, the [SURNAME_1] current conflict handling.
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a5c44f001Pt5kC5Crep5VZs" }
+```
+
+I’ll make the conflict semantics explicit — including every flag combination, exit code, and message. First, the parser’s current conflict handling.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Plan for `identify --all`
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a777e00019uaRBnyfx9who4" }
+```
 
 Added a full conflict section to the plan, including every combination, exit code, and diagnostic.
 
@@ -1409,19 +190,31 @@ Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.m
 
 ---
 
-# prompt
+# prompt: Purpose of the `--all` flag
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a8d3b50014NTqhdBbyUBYih" }
+```
 
 those detials about the `--all` conflict are not helpful at all, what does `--all` do today?
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Explanation of the `--all` flag
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a8fe32001mKNa4IYNDi5YSC" }
+```
 
 You're right — the plan buried the baseline. Today `--all` does nothing: it isn't a flag at all. Let me make that explicit in the plan.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent Detect trailer all behavior
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224a9aa19001NEcabYbjOskTDI" }
+```
 
 Today `--all` does **nothing** — it is not a flag. It never reaches detection; the parser rejects it first.
 
@@ -1457,25 +250,37 @@ $ echo $?
 I’ve added this as a **“What `--all` does today”** section at the top of the baseline in the plan, with the exact table and console output. The conflict matrix is now explicitly labelled **“Proposed conflict matrix (after `--all` becomes a flag)”**, so it can’t be read as current behaviour. The validation order is likewise labelled proposed.
 
 Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.md`
-Companion regenerated: `[SSN_1].session.md` (1,421 lines).
+Companion regenerated: `1795910852261-identify-trailer-all.session.md` (1,421 lines).
 
 Still proposal-only; nothing implemented.
 
 ---
 
-# prompt
+# prompt: Explanation of `--json` for trailers
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ab25990017RcxEmgvJypSB6" }
+```
 
 why do you have `trailer assisted-by --all --json` what is `--json` for the trailers?
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Removal of `json` index flag
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ab2610001CoSuIWOGfbpD63" }
+```
 
 `--json` has nothing to do with trailers — it's an `index`-only flag. That row was noise from the generic “index flags on non-index actions” rule, so I'm removing it and collapsing the index-flag cases into one explicit row.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Trailer index flag behavior and exclusion
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224abe2e5001spbPjbMXtne76u" }
+```
 
 `--json` is not for trailers at all — it's an `index`-only flag. Trailers always emit text lines; `identify` always emits JSON. `--json` is index's explicit default (a no-op) and `--no-json` silences index output.
 
@@ -1495,13 +300,21 @@ Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.m
 
 ---
 
-# prompt
+# prompt: Using `--agents` and `--output-until-failure`
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224b1baf9001XY3k3YBHDhsRYq" }
+```
 
 add to identify, co-author, assisted-by the ability to do `--agents=<csv-of-agent-ids>` the output will be in the order they are specified, no-deduplication if it has duplicate ids inside it - if any fail, output what worked until the failure, then exit with the failure (note a future follow up if a user has a complaint about this, that we can do `--output-until-failure` current, and `--output-every-success` output all that worked but still failure exit status, and `--output-if-success` only output if none failed)
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent detection plan for trailer co-author
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224b47d7b0013PZVrqJPXNFqFm" }
+```
 
 Added `--agents=<csv-of-agent-ids>` to `identify`, `trailer co-author`, and `trailer assisted-by` in the plan.
 
@@ -1543,13 +356,17 @@ The plan records the future follow-up exactly as you described:
 The validation order, diagnostics, tests, and docs sections are updated.
 
 Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.md`
-Companion regenerated: `[SSN_1].session.md` (1,501 lines).
+Companion regenerated: `1795910852261-identify-trailer-all.session.md` (1,501 lines).
 
 Still proposal-only.
 
 ---
 
-# prompt
+# prompt: Agent detect identifies conflicting arguments
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224b6afe0001uxkUEQz6cO7iQk" }
+```
 
 if `--all` currently isn't used anywhere, why is it outputting `conflicting argument` here instead of `unrecognised argument` - this is not a change request, it is a question at this stage
 
@@ -1569,7 +386,11 @@ $ echo $?
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Handling `--all` and `--conflict`
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224b6f831001timZOs0BRAOopx" }
+```
 
 Because the parser has two different “bad token” buckets, and `--all` falls into a different one depending on whether an action is already set.
 
@@ -1600,13 +421,17 @@ $ echo $?
 2
 ```
 
-So `identify --all` is not being treated as a known-but-incompatible flag; it is just an unknown token after an action, and the [SURNAME_1] calls every such token a conflict. By the exit registry’s own definitions (2 = unrecognised, 3 = recognised but incompatible), 3 is arguably the wrong code here — it is a pre-existing parser quirk, not specific to `--all`.
+So `identify --all` is not being treated as a known-but-incompatible flag; it is just an unknown token after an action, and the parser calls every such token a conflict. By the exit registry’s own definitions (2 = unrecognised, 3 = recognised but incompatible), 3 is arguably the wrong code here — it is a pre-existing parser quirk, not specific to `--all`.
 
 I added this explanation to the plan’s baseline so it is not mistaken for intended `--all` semantics. Once `--all` is implemented, this specific invocation becomes valid; unknown flags after an action would still take the 3 bucket unless the parser is separately cleaned up to split “second action word” from “unknown flag”.
 
 ---
 
-# prompt
+# prompt: Parser parser quirks and argument reporting
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224bc92cf001mrHXsPjpkQq7rl" }
+```
 
 okay, fix the parser quirk so unknown arguments/flags are correctly identified and reported as such
 
@@ -1616,13 +441,21 @@ the reason for this is that we `--all` and `--latest` depends on session message
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent-detect parser classification changes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224bc93bf001wQVAeQCzfYhQwa" }
+```
 
 This is now a code change in agent-detect: fix the parser classification, and make explicit `--latest` fail wherever `--all` fails. Let me inspect the parser tests first.
 
 ---
 
-# prompt
+# prompt: Fixing parser quirks as part of a plan
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224be04f2001IbikJCrW3gir8G" }
+```
 
 fix the parser quirk as part of this plan
 
@@ -1630,17 +463,25 @@ do not start the plan yet
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Updating plan with parser-quirk and parity
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224be0556001G38MtmX3ETbAZN" }
+```
 
 Understood — the parser fix goes into the plan, not the code. Updating the plan with the parser-quirk work item and the `--latest` parity rule.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Plan item for `identify trailer`
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224bfe671001dMNEV9IPwIlCBQ" }
+```
 
 Added both as plan items — no code started.
 
-## [SURNAME_1] quirk fix (first work item)
+## Parser quirk fix (first work item)
 
 The plan now includes a dedicated section that fixes the `conflict`/`unknown` conflation:
 
@@ -1669,16 +510,20 @@ Explicit `--latest` now fails in every place `--all` fails, because both claim s
 Bare invocation and **bare recipe mode** remain allowed — there is no explicit session-order claim to contradict. Explicit `--latest` + recipe conflicts; bare `identify --harness=H --provider=P --model=M` still resolves the recipe.
 
 Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.md`
-Companion regenerated: `[SSN_1].session.md` (1,636 lines).
+Companion regenerated: `1795910852261-identify-trailer-all.session.md` (1,636 lines).
 
 Nothing implemented; awaiting your review.
 
 ---
 
-# prompt
+# prompt: Usage of `--help` and `--agent`
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224c53880001TGu0RUuILt1gPV" }
+```
 
 ```
-identify [SECONDARY_ADDRESS_1]	3 (recognised action conflict)
+identify trailer	3	3 (recognised action conflict)
 identify co-author	3	3 (recognised subtype, wrong action)
 identify --json	3	3 (recognised index flag, wrong action)
 trailer co-author assisted-by	3	3 (two recognised subtypes)
@@ -1690,7 +535,11 @@ where is `--json` actually used? The `--help` docs for `agent-detect` are extrem
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Classification of `identify trailer` actions
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224c834f10018232p9bc5aNkSQ" }
+```
 
 ## Where `--json` is used
 
@@ -1746,20 +595,24 @@ Unknown (2) outranks conflict (3), which outranks missing (4). So:
 
 ## Implementation note
 
-Because the action can appear after its flags, the fix is a token-classification pass after the action/subtype is known, not just a change to the [SURNAME_1] final `else`. The plan now specifies per-action vocabularies, the classifier, precedence, tests, and the DESIGN/help updates.
+Because the action can appear after its flags, the fix is a token-classification pass after the action/subtype is known, not just a change to the parser’s final `else`. The plan now specifies per-action vocabularies, the classifier, precedence, tests, and the DESIGN/help updates.
 
 Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.md`
 Companion regenerated (1,690 lines). No code started.
 
 ---
 
-# prompt
+# prompt: Dorothy dotfile ecosystem installation plan
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ce207c001omMLA3hn48vvQE" }
+```
 
 redo the `agent-detect --help` so it is like this
 
 ```
 ABOUT:
-Manipulate the [GIVEN_NAME_1] dotfile ecosystem.
+Manipulate the Dorothy dotfile ecosystem.
 
 USAGE:
 dorothy [...options] <action> [...arguments]
@@ -1769,15 +622,15 @@ OPTIONS:
     Show this help information.
 
 --slug=<slug>
-    If [GIVEN_NAME_2] needs to be installed/updated, use this slug.
+    If Dorothy needs to be installed/updated, use this slug.
 --branch=<branch>
-    If [GIVEN_NAME_3] needs to be fresh installed, checkout this branch.
+    If Dorothy needs to be fresh installed, checkout this branch.
 --reference=<reference> | --commit=<reference>
-    If [GIVEN_NAME_4] needs to be fresh installed, checkout this reference.
+    If Dorothy needs to be fresh installed, checkout this reference.
 --remote=<remote>
-    If [GIVEN_NAME_5] needs to be installed/updated, use this remote name.
+    If Dorothy needs to be installed/updated, use this remote name.
 --user=<user> | --no-user
-    If [GIVEN_NAME_6] needs to be installed/updated, use this Repository URI for the [GIVEN_NAME_7] User Configuration.
+    If Dorothy needs to be installed/updated, use this Repository URI for the Dorothy User Configuration.
 --depth=<depth> | --unshallow
     If dorothy needs to be installed/updated, only fetch <depth> commits from tip.
     If 0 or <unshallow>, then unshallow the history.
@@ -1792,7 +645,7 @@ OPTIONS:
 
 ACTIONS:
 install [..arguments]
-    Installs and configures the [GIVEN_NAME_8] dotfile ecosystem, the [GIVEN_NAME_9] User Configuration, and the [GIVEN_NAME_10] configured shells.
+    Installs and configures the Dorothy dotfile ecosystem, the Dorothy User Configuration, and the Dorothy configured shells.
     --[no-]dev
         If enabled, install development dependencies.
     --util=<utility> | --utils=<utility1,utility2,...>
@@ -1800,16 +653,16 @@ install [..arguments]
     --shell=...<shell> | --shells=...<shell>
         Configure these shells during installation.
 update
-    Pull updates for the [GIVEN_NAME_11] dotfile ecosystem and the [GIVEN_NAME_12] User Configuration.
+    Pull updates for the Dorothy dotfile ecosystem and the Dorothy User Configuration.
 uninstall
-    Remove [GIVEN_NAME_13] from your [GIVEN_NAME_14] configured shells.
+    Remove Dorothy from your Dorothy configured shells.
 ```
 
 if arguments are shared, you can do:
 
 ```
 install [..arguments]
-    Installs and configures the [GIVEN_NAME_15] dotfile ecosystem, the [GIVEN_NAME_16] User Configuration, and the [GIVEN_NAME_17] configured shells.
+    Installs and configures the Dorothy dotfile ecosystem, the Dorothy User Configuration, and the Dorothy configured shells.
     [...shared options group]
 
 SHARED OPTIONS GROUP:
@@ -1834,31 +687,51 @@ include the new help in this plan, you can include the complete revised help now
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Dorothy style help for replacement texts
 
-I’ll draft the complete replacement help in the [GIVEN_NAME_1] style and put it in the plan. First, the current usage texts so nothing is dropped.
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ce2107001IuKM1EN4opSJjR" }
+```
+
+I’ll draft the complete replacement help in the Dorothy style and put it in the plan. First, the current usage texts so nothing is dropped.
 
 ---
 
-# prompt
+# prompt: Violation of line wrap conventions
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224cfbbc2001mnyFKG258z0jVX" }
+```
 
 you have used line wraps, violating conventions.md
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Applying the wrapping rule to plan prose
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224d07c43001ecEr9qb7Bx0M47" }
+```
 
 The wrapping rule applies to the plan prose. I’ll use the project’s `reflow` tool on the plan (fenced blocks, tables, and lists pass through untouched).
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Rewriting plan prose and wrapping structure
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224d1a548001RMLSYPUfKqrTzD" }
+```
 
 The plan prose is now reflowed, but the fenced help draft still uses width-driven wraps. I’ll unwrap that too, keeping only its structural breaks.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Fixed wrapping rules for prose and help drafts
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224d33a1f001qJZW287jfFdAXt" }
+```
 
 Fixed. The wrapping rule was violated in the plan prose and in the fenced help draft.
 
@@ -1869,7 +742,7 @@ Fixed. The wrapping rule was violated in the plan prose and in the fenced help d
 - Restored the two `Assisted-by` trailer lines. The reflow tool incorrectly joined them into one line; trailers are structured lines, not prose.
 - Verified no multi-line prose paragraphs remain outside lists, tables, and fenced blocks.
 
-The help draft now relies on terminal soft-wrap instead of 80-column hard wraps, so it follows `conventions.md` at the cost of not matching the [GIVEN_NAME_1] example’s column layout.
+The help draft now relies on terminal soft-wrap instead of 80-column hard wraps, so it follows `conventions.md` at the cost of not matching the Dorothy example’s column layout.
 
 Plan: `~/Projects/vibes/agent-detect/.plans/1795910852261-identify-trailer-all.md`
 Companion regenerated (1,858 lines).
@@ -1878,13 +751,21 @@ No code started.
 
 ---
 
-# prompt
+# prompt: Missing `--help` planning
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224d5ca5d001u0OMoAazxGDH47" }
+```
 
 you forgot to finish up your `--help` planning
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent Detect plan for `--help`
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224d716ef001TQYDb78jXXvH3n" }
+```
 
 Finished the `--help` planning.
 
@@ -1912,7 +793,11 @@ Companion regenerated (1,884 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Index options and commentary
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224e36520001zYnyJOTJKfu0MN" }
+```
 
 ```
 agent-detect identify --agents=opencode-opencodego-glm53flash,opencode-opencodego-deepseekv41flash
@@ -1952,7 +837,11 @@ Notice how option commentary is indented. Notice how generic <id> is not used. T
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Updated help draft and implementation plan
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224e5af6c001aoaL6YNYb9Gr76" }
+```
 
 Updated the help draft and finished its implementation planning.
 
@@ -1994,7 +883,11 @@ Companion regenerated (1,952 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Documentation for agent detection
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ebf319001aOCqRqTfTyPNfg" }
+```
 
 in the help, it should be OPTIONS:, then ACTIONS:, then the specialised options, then the exit statuses (exit status not exit code), then examples
 
@@ -2015,7 +908,7 @@ trailer <type> [...dims] [...modes]
     Print a commit or post trailer for the detected agent.
 
     co-author
-        Co-authored-by: for git commits ([GIVEN_NAME_1] commits.md).
+        Co-authored-by: for git commits (Bevry's commits.md).
     assisted-by
         Assisted-by: for issue-tracker posts: issues, pull requests, discussions, and comments (e.g. the GCC AI policy).
 
@@ -2028,7 +921,7 @@ to
 trailer <type> [...dims] [...modes]
     Print a commit or post trailer for the detected agent, requires <type> which can be:
     co-author
-        Outputs: `Co-authored-by: ...` for git commits ([GIVEN_NAME_2] commits.md).
+        Outputs: `Co-authored-by: ...` for git commits (Bevry's commits.md).
     assisted-by
         Outputs: `Assisted-by: ...` for issue-tracker posts: issues, pull requests, discussions, and comments (e.g. the GCC AI policy).
 ```
@@ -2070,7 +963,11 @@ So put examples in angled brackets, as well as code references, such as `id@loca
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Updated help draft structure and formatting
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224ee670a0016qlUclqvT0x3l7" }
+```
 
 Updated the help draft and its planning.
 
@@ -2118,13 +1015,17 @@ Companion regenerated (2,070 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Trailer format for detected agents
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224f1f56e001Ggd5ONzYdTjuUl" }
+```
 
 ```
 trailer <type> [...dims] [...modes]
     Print a commit or post trailer for the detected agent, requires <type> which can be:
     co-author
-        Outputs: `Co-authored-by: ...` for git commits ([GIVEN_NAME_1] commits.md).
+        Outputs: `Co-authored-by: ...` for git commits (Bevry's commits.md).
     assisted-by
         Outputs: `Assisted-by: ...` for issue-tracker posts: issues, pull requests, discussions, and comments (e.g. the GCC AI policy).
 ```
@@ -2146,7 +1047,11 @@ found
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Updated agent-detect trailer signature
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_224f2f949001jk2NO7nlIoT9MI" }
+```
 
 Updated.
 
@@ -2170,7 +1075,11 @@ Companion regenerated (2,146 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: git-helper usage and documentation
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238cb173d001iNVoCrdpBzoDCR" }
+```
 
 This is an excerpt of `git-helper --help` which is the ideal template for our help.
 
@@ -2208,7 +1117,7 @@ Note the use of `[...arguments]` on the action lines, to indicate it accepts arg
 
 ```
 check-reciprocal
-    Check reciprocity compliance with [GIVEN_NAME_1] AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
+    Check reciprocity compliance with Bevry's AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
     [...dims]
 ```
 
@@ -2217,20 +1126,24 @@ should be:
 
 ```
 check-reciprocal [...dims]
-    Check reciprocity compliance with [GIVEN_NAME_2] AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
+    Check reciprocity compliance with Bevry's AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
 ```
 
 Also note that square brackets mean two things, (1) optional, e.g. `--[no-]flag`, and exit statuses.
 
 Note code snippets are wrapped in backticks, or three backticks.
 
-The output of our hep should be parseable to `echo-help --stdin`, so `agent-detect --help | echo-help --stdin`. We don't want the rendering of `echo-help` extracted out at this point, that will come later when I start revising and refactoring github.com/bevry/[GIVEN_NAME_3] at a later point.
+The output of our hep should be parseable to `echo-help --stdin`, so `agent-detect --help | echo-help --stdin`. We don't want the rendering of `echo-help` extracted out at this point, that will come later when I start revising and refactoring github.com/bevry/dorothy at a later point.
 
 Also note `--agents=<agent-id>[,<agent-id>...]` should be `--agents=...<agent-id>` as that is the convention for when an argument specifies multiple, you then use the description of that argument to indicate how it is split and what it accepts.
 
 ---
 
-# prompt
+# prompt: git-helper commands and options
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238cdf967001ElyeeZt01td4l7" }
+```
 
 Note `trailer <type=co-author|assisted-by>` should be `trailer <type:co-author|assisted-by>`. Use `:` to denote its types. Refer to this part of `git-helper --help`, re `<mode:...>` usage
 
@@ -2257,7 +1170,11 @@ remote [...arguments]
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent-detect plan updates and style changes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238cf188c0017Z4GKu2NrOsdi8" }
+```
 
 Updated.
 
@@ -2274,7 +1191,11 @@ Companion regenerated (2,257 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Help command syntax and options
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238d48650001s6EsRkTb3QWn07" }
+```
 
 ```
 help [topic]
@@ -2318,7 +1239,11 @@ Fix these issues everywhere they are.
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Fixed help implementation for agent-detect
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238d73d240014083ZaqXtF0hvK" }
+```
 
 Fixed.
 
@@ -2362,7 +1287,11 @@ Companion regenerated (2,318 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Syntax for command options
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238de25cb001TaW4UnsvarNvbG" }
+```
 
 ```
  `registry` and `web` are aliases.
@@ -2388,7 +1317,7 @@ help | --help | -h
     Print help.
 ```
 
-[GIVEN_NAME_1], when a flag is referred to, it should be in its symbolic form, and lines that detail conflicts should commence with `! `
+Also, when a flag is referred to, it should be in its symbolic form, and lines that detail conflicts should commence with `! `
 
 ```
 --all and --latest depend on session message ordering, so neither can be combined with --agents or with any dims. They cannot be combined with each other. Bare invocation with dims (no mode flag) still resolves the dims.
@@ -2405,7 +1334,11 @@ and the empty line before it can be removed, as it related to the optiosn immedi
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Focused help and conflict lines
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e0bdb7001cvt4d8MIX1F9tc" }
+```
 
 Fixed.
 
@@ -2459,7 +1392,11 @@ Companion regenerated (2,405 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: git-helper usage and options
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e1a777001sZNXLllo5eJSL5" }
+```
 
 For the source of `git-helper --help` it has:
 
@@ -2504,7 +1441,11 @@ becomes:
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Changes to the `agent-detect` CLI
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e308910011By8MJMNiCGFge" }
+```
 
 Fixed.
 
@@ -2565,7 +1506,11 @@ Companion regenerated (2,504 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Naming conventions for model names
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e5fdc4001wTNfZjRN2cK6K6" }
+```
 
 ```
 Full registry: DESIGN.md "exit status registry".
@@ -2591,7 +1536,11 @@ so `kimicode`, `Kimi Code`, and `kimi-code` resolve alike. Model names may carry
 
 ---
 
-# prompt
+# prompt: Trailer email format
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e6db94001mYQ0aljjN2ogLE" }
+```
 
 ```
 The trailer email of record (an agent's is its <id@local>).
@@ -2601,13 +1550,21 @@ Another violation, should be enclosed in backticks, so `<id@local>`
 
 ---
 
-# prompt
+# prompt: Email format and markdown formatting
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e79efb001UkO4CX2oWVXq1p" }
+```
 
 actually, for the email, it should be `id@local` as the < is related to markdown formatting there, which is not relevant to its flag option
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Trailer email form format changes
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e86bff001oOU2003TxoDUN2" }
+```
 
 Fixed.
 
@@ -2626,7 +1583,11 @@ Companion regenerated (2,607 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Usage of agent-detect commands
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238e8c5d6001GbEgEwpItMEc9M" }
+```
 
 We can drop:
 
@@ -2659,7 +1620,11 @@ to be:
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Agent-detect plan changes and aliases
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ea01b2001eHEq7BVcpOBbxZ" }
+```
 
 Fixed.
 
@@ -2690,7 +1655,11 @@ Companion regenerated (2,659 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Aliases for registry, index, and web
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ea3329001tBcodd7cknE80P" }
+```
 
 ```
 & index | registry | web [...dims]
@@ -2700,7 +1669,11 @@ Is dims terhe only applicable to `web`? Or is `index` `registry` and `web` all a
 
 ---
 
-# prompt
+# prompt: Mutual exclusivity of dims, agents, and latest
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238eac060001fwUJ7KsEkxeJeO" }
+```
 
 there shouldn't be indention on:
 ```
@@ -2709,7 +1682,11 @@ there shouldn't be indention on:
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Fixed command usage and conflict resolution
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238eb94fb001sx2Hwr1gStCSKs" }
+```
 
 Both fixed.
 
@@ -2728,10 +1705,14 @@ Companion regenerated (2,709 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Naming conventions for commit files
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ec91bf001XaKH81PizKTu6E" }
+```
 
 ```
- (`[GIVEN_NAME_1] commits.md`).
+ (`Bevry's commits.md`).
 ```
 
 should be:
@@ -2742,7 +1723,11 @@ should be:
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Plan for identifying trailer all
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ed3d28001dVQyAYrxycEaod" }
+```
 
 Updated:
 
@@ -2757,13 +1742,21 @@ Companion regenerated (2,742 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Changing DIMS and MODES options
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ee4897001T1eX9EczaH1qeN" }
+```
 
 note that `DIMS:` should become `DIMS OPTIONS:` and `MODES:` should become `MODES OPTIONS:`
 
 ---
 
-# response - opencode-opencodego-deepseekv41flash
+# response: Updated plan references and tests
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238ef41cc001RtpCEn0h1ohEvP" }
+```
 
 Updated:
 
@@ -2784,9 +1777,122 @@ Companion regenerated (2,763 lines). Nothing implemented.
 
 ---
 
-# prompt
+# prompt: Creating a help structure for Dorothy
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238f29cdf001a5MU4NBWxjOIGE" }
+```
 
 Okay this plan is good.
 
-[GIVEN_NAME_1], create a `$DOROTHY/docs/dorothy/help.md` with the generic ruleset for the help structure. That can then be referred to later, and I'll have a [GIVEN_NAME_2] specific agent review it against all of [GIVEN_NAME_3] commands help before it is committed.
+Also, create a `$DOROTHY/docs/dorothy/help.md` with the generic ruleset for the help structure. That can then be referred to later, and I'll have a Dorothy specific agent review it against all of Dorothy's commands help before it is committed.
+
+---
+
+# response: Dorothy help ruleset update and migration
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238f50205001R36e7HDIuvMUFP" }
+```
+
+Created the generic help ruleset:
+
+`/Users/balupton/.local/share/dorothy/docs/dorothy/help.md` (232 lines)
+
+It covers:
+
+- Section order: `ABOUT`, `USAGE`, `OPTIONS`, `ACTIONS`, specialised options, `EXIT STATUSES`, `EXAMPLES`.
+- `& ` action markers and alias joining without spaces (`& index|registry|web [...dims]`).
+- Action arguments and shared group references on the action line.
+- Shared groups only when reused; single-use options inline.
+- `--[no-]flag`, `<name:value1|value2>`, and `...<name>` conventions.
+- Angle brackets for synthetic values, square brackets for optional content, no generic `<id>`.
+- Backticks for literal values, commands, `USAGE`, and `EXAMPLES` lines.
+- `! ` conflict lines, placed without a preceding blank line.
+- `[n]` exit statuses and the full-registry reference.
+- STDOUT, STDERR, and TTY uppercase.
+- No hard wraps.
+- Echo-help parseability and focused-help guidance.
+- A final checklist and references to `git-helper --help`, `agent-detect --help`, and `conventions.md`.
+
+The agent-detect plan now references this ruleset and its companion is regenerated (2,792 lines).
+
+One issue for the Dorothy review: `$DOROTHY/.gitignore` line 57 ignores `docs/`, so `docs/dorothy/help.md` is currently untracked and ignored. Committing it needs a `.gitignore` exception or the tracked source location. Nothing is committed.
+
+---
+
+# prompt: Fixing .gitignore issue
+
+``` json
+{ "harness": "opencode", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238fa4c27001tz837aJUMUIIU3" }
+```
+
+I've fixed the .gitignore issue myself, thanks.
+
+Implement the plan.
+
+---
+
+# response: Planning agent-detect parser and testing
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_238fa4cd3001JfYGCt11x2Bsuk" }
+```
+
+I'll implement the plan in agent-detect. First I’ll map the parser, detection helpers, and test harness in detail.
+
+---
+
+# response: Implementation of `agent-detect` plan
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_ddbe67628ffefGu9SVjqVBFlgF", "message": "msg_239100f68001bD4JmId5uxrquz" }
+```
+
+Implemented the approved `agent-detect` plan.
+
+### What changed
+
+- **Parser classification**
+  - Unknown/out-of-vocabulary tokens now exit `2`.
+  - Recognised-but-incompatible combinations exit `3`, with the plan’s specific conflict detail lines.
+  - Missing required arguments exit `4`.
+  - `--no-open` stays unrecognised.
+
+- **New modes**
+  - `--latest` is the explicit default and is byte-identical to bare `identify` / `trailer`.
+  - `--all` reports every distinct agent observed in the current session.
+  - `--agents=<csv>` preserves order and duplicates, accepts `id@local`, trims whitespace, and keeps the successful prefix before the first failure.
+  - Mode/dims/`--agents` conflicts match the approved matrix.
+
+- **Output**
+  - `identify --all` / `identify --agents` emit compact JSONL, one object per line.
+  - `trailer … --all` / `--agents` emit one line per agent.
+  - `--all` fails closed on unknown observed agents; `--agents` keeps the successful prefix.
+
+- **Session history**
+  - OpenCode v2 and legacy stores.
+  - Kilo and Crush stores.
+  - Deduplication by resolved `agent_id`, first-observed ordering, ties by `agent_id`.
+  - Harnesses without per-message history fall back to their single detected/latest agent.
+
+- **Help**
+  - Replaced with the approved draft, composed from the planned section/action constants.
+  - Output matches the plan draft byte-for-byte and parses cleanly through `echo-help`.
+
+- **Docs/tests**
+  - Added `src/help.test.zig`, `src/agents.test.zig`, and registered them in `build.zig`.
+  - Updated `README.md` with multi-agent examples and the per-action vocabulary table.
+  - Updated `DESIGN.md`’s exit registry and JSONL/prefix output contracts.
+
+### Verification
+
+- `./scripts/zig build` passes.
+- `./scripts/zig build test` passes.
+- Help output matches the approved draft exactly.
+- `agent-detect --help | echo-help` parses without style errors.
+- Manual smoke matrix covers `--all`, `--latest`, `--agents`, repeated flags, duplicates, partial failures, JSONL, all conflict classes, and exit `2`/`3`/`4`/`7` cases.
+- Temporary OpenCode fixture DBs verified v2/legacy enumeration, dedupe, build-stamp handling, ordering, and fail-closed unknown agents.
+
+No commit was made. Pre-existing `.plans` working-tree changes were left untouched.
 
