@@ -6131,6 +6131,19 @@
       ]
     },
     {
+      "label": "MiniMax M4",
+      "short_title": null,
+      "name": "minimax-m4",
+      "id": "minimaxm4",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Mistral Large 3",
       "short_title": null,
       "name": "mistral-large-3",

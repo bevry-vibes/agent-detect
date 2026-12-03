@@ -1179,6 +1179,8 @@ test "coverage: every harness/provider/model rule appears in ≥1 fixture stem" 
         "qwen-audio-3-1-jev",     "ocr-decision",               "iris-content-guard",
         "iris-cyber-probe",       "mistral-multimodal-embed-1b", "step-5",
         "seaglass-alpha",         "jev-1.14",
+        // the 2026-12-04 MiniMax M4 announcement — hosted-only for now; weights are promised, so the rule is rule-only.
+        "minimax-m4",
     };
     for (main.rulesForProviders) |rr| {
         var exempt = false;

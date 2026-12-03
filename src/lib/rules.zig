@@ -481,6 +481,9 @@ pub const rulesForModels = [_]ModelRule{
     // midm-k-3.0-pro: unverified — KT's Mi:dm K 3.0 Pro, served on OpenRouter; no public weight repository was found → openness/license null (never-guess).
     .{ .name = "midm-k-3.0-pro", .label = "Mi:dm K 3.0 Pro", .openness = null, .license = null, .sources = &.{"https://openrouter.ai/kt/midm-k-3.0-pro"} },
 
+    // minimax-m4: weights promised, not released — MiniMax's 2.74T-parameter (66B active) M4, announced 2026-12-03 with a 1M context; hosted on MiniMax, OpenRouter, OpenCode Go, Kilo, and Vercel. The announcement says "Open weights to follow", so openness/license stay null (never-guess; not `closed`, since the release is announced).
+    .{ .name = "minimax-m4", .label = "MiniMax M4", .openness = null, .license = null, .sources = &.{ "https://x.com/MiniMax_AI/status/2128508504067436763", "https://openrouter.ai/minimax/minimax-m4" } },
+
     // 2026-12-03 sweep — open-weight releases verified from Hugging Face cards and licences.
     // amazon-ergo: open-weight — Amazon FMR's 1.1T-parameter (55B active) MoE for software engineering; the Amazon Ergo Open-Weights License is custom (not SPDX → NOASSERTION), with a $20M model-as-a-service threshold and an acceptable-use policy.
     .{ .name = "amazon-ergo", .label = "Amazon Ergo", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/Amazon-FMR/Ergo", "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md" }, .variations = &.{"ergo"} },
