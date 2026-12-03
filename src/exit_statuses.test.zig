@@ -482,6 +482,17 @@ test "canonicalIdFor: minimax-m3 aliases; deepseek-v4-flash free tier folds to t
     try testing.expectEqualStrings("glm-4.7", got5);
 }
 
+test "canonicalIdFor: zcode provider variations resolve every raw store key" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const forms = [_][]const u8{ "builtin:zai-start-plan", "builtin:zai-coding-plan", "coding-plan:builtin:zai-coding-plan", "account:zai-individual-coding-plan" };
+    for (forms) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("zcode", got);
+    }
+}
+
 test "canonicalIdFor: empty/unknown input resolves null" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();

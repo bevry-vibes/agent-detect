@@ -2891,7 +2891,10 @@
       "closed_training": "opt-in",
       "reciprocity_scandal": false,
       "variations": [
-        "builtin:zai-start-plan"
+        "builtin:zai-start-plan",
+        "builtin:zai-coding-plan",
+        "coding-plan:builtin:zai-coding-plan",
+        "account:zai-individual-coding-plan"
       ],
       "models": [
         "glm53",
