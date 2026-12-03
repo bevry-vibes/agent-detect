@@ -2281,30 +2281,144 @@ fn hermesSqliteJson(a: std.mem.Allocator, io: std.Io, db: []const u8, sql: []con
 }
 
 fn detectVibe(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
-    _ = io;
     // vibe's documented override: VIBE_ACTIVE_MODEL=<name> sets the active model without going through the config.
     // Launcher uses this to capture whatever model the user is currently running.
     // Mistral Vibe is a Mistral product, so the underlying provider is Mistral unless the launcher overrides it (VIBE_ACTIVE_PROVIDER).
-    const model_name = env.get("VIBE_ACTIVE_MODEL") orelse return;
-    if (model_name.len == 0) return;
+    if (env.get("VIBE_ACTIVE_MODEL")) |model_name| {
+        if (model_name.len > 0) {
+            const provider_id = env.get("VIBE_ACTIVE_PROVIDER") orelse "mistral";
+            d.provider_name = provider_id;
+            d.provider_label = providerForName(provider_id) orelse "Mistral";
+            try applyProviderMeta(a, d, provider_id);
+            try applyModel(a, d, model_name, model_name);
+
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = provider_id });
+            try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "VIBE_ACTIVE_MODEL", .value = model_name });
+
+            var fields = std.ArrayList(FieldObservation).empty;
+            defer fields.deinit(a);
+            try fields.append(a, .{ .dotted_path = "VIBE_ACTIVE_MODEL", .value = model_name });
+            if (home.len > 0) {
+                const path = try std.fs.path.join(a, &.{ home, ".vibe/config.toml" });
+                const obs = try a.alloc(FileObservation, 1);
+                obs[0] = .{ .path = path, .fields = try fields.toOwnedSlice(a) };
+                d.raw.config_files = obs;
+            }
+            return;
+        }
+    }
+    // Desktop sessions carry no launcher vars (VIBE_SESSION is just an in-Vibe flag): resolve from the live desktop session store instead.
+    try detectVibeFromSessions(a, io, env, home, d);
+}
+
+/// A Vibe Desktop session resolved from the live session store.
+const VibeSessionModel = struct {
+    model: []const u8,
+    /// the meta.json path the model was read from — the evidence claim's source.
+    meta_path: []const u8,
+    cwd_match: bool,
+    mtime: i128,
+};
+
+/// The active model from a unified session meta.json: `config.active_model`, falling back to `config.model_name`; absent/non-string/empty → null.
+fn vibeModelFromMeta(root: std.json.Value) ?[]const u8 {
+    if (root != .object) return null;
+    const config = root.object.get("config") orelse return null;
+    if (config != .object) return null;
+    for ([_][]const u8{ "active_model", "model_name" }) |key| {
+        const v = config.object.get(key) orelse continue;
+        if (v != .string) continue;
+        if (v.string.len == 0) continue;
+        return v.string;
+    }
+    return null;
+}
+
+/// The session's working directory from a unified session meta.json: `environment.working_directory`, falling back to `origin_directory`; absent/non-string/empty → null.
+fn vibeWorkingDirFromMeta(root: std.json.Value) ?[]const u8 {
+    if (root != .object) return null;
+    for ([_][]const u8{ "environment.working_directory", "origin_directory" }) |dotted| {
+        var node = root;
+        var found = true;
+        var it = std.mem.splitScalar(u8, dotted, '.');
+        while (it.next()) |key| {
+            if (node != .object or node.object.get(key) == null) {
+                found = false;
+                break;
+            }
+            node = node.object.get(key).?;
+        }
+        if (found and node == .string and node.string.len > 0) return node.string;
+    }
+    return null;
+}
+
+/// `<session-id>.lock.json` → the session id; anything else (directories like `left-turns`, bare locks, foreign names) → null.
+fn vibeSessionIdFromLockName(name: []const u8) ?[]const u8 {
+    if (!std.mem.endsWith(u8, name, ".lock.json")) return null;
+    const id = name[0 .. name.len - ".lock.json".len];
+    if (id.len == 0) return null;
+    if (std.mem.indexOfAny(u8, id, "/\\") != null) return null;
+    return id;
+}
+
+/// Resolve the model from Vibe Desktop's live session store, read-only.
+/// Ladder (per active-session lock at `~/.vibe/logs/session/active/<id>.lock.json`):
+/// 1. the session whose meta.json working directory matches the current cwd — several desktop windows can be active at once, and the newest message elsewhere may belong to a different model;
+/// 2. otherwise the newest lock by mtime (same convention as the dsh resolver).
+/// The meta.json `config.active_model` is the session's model (falling back to `config.model_name`).
+/// Mistral Vibe is a Mistral product, so the underlying provider is Mistral unless the launcher override (VIBE_ACTIVE_PROVIDER) pins another.
+/// Partial/absent → the caller leaves the dims unresolved (never-guess).
+fn detectVibeFromSessions(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    if (home.len == 0) return;
+    const active_dir = try std.fs.path.join(a, &.{ home, ".vibe/logs/session/active" });
+    const cwd_dir = std.Io.Dir.cwd();
+    var dir = cwd_dir.openDir(io, active_dir, .{ .iterate = true }) catch return;
+    defer dir.close(io);
+
+    const cwd = currentDir(a, io, env);
+    var best: ?VibeSessionModel = null;
+    var it = dir.iterate();
+    while (it.next(io) catch null) |ent| {
+        if (ent.kind != .file) continue;
+        const session_id = vibeSessionIdFromLockName(ent.name) orelse continue;
+        const meta_path = try std.fmt.allocPrint(a, "{s}/.vibe/logs/session/unified/{s}/meta.json", .{ home, session_id });
+        const data = cwd_dir.readFileAlloc(io, meta_path, a, @fromBackingInt(@intCast(1 << 20))) catch continue;
+        defer a.free(data);
+        const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch continue;
+        defer parsed.deinit();
+        const model = vibeModelFromMeta(parsed.value) orelse continue;
+        const working = vibeWorkingDirFromMeta(parsed.value);
+        const cwd_match = cwd != null and working != null and std.mem.eql(u8, cwd.?, working.?);
+        const lock_path = try std.fmt.allocPrint(a, "{s}/{s}", .{ active_dir, ent.name });
+        const mtime: i128 = if (cwd_dir.statFile(io, lock_path, .{})) |st| st.mtime.nanoseconds else |_| 0;
+        const wins = best == null or
+            (cwd_match and !best.?.cwd_match) or
+            (cwd_match == best.?.cwd_match and mtime > best.?.mtime);
+        if (wins) {
+            best = .{ .model = model, .meta_path = meta_path, .cwd_match = cwd_match, .mtime = mtime };
+        }
+    }
+    const session = best orelse return;
+
     const provider_id = env.get("VIBE_ACTIVE_PROVIDER") orelse "mistral";
     d.provider_name = provider_id;
     d.provider_label = providerForName(provider_id) orelse "Mistral";
     try applyProviderMeta(a, d, provider_id);
-    try applyModel(a, d, model_name, model_name);
+    try applyModel(a, d, session.model, session.model);
 
-    try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = provider_id });
-    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "VIBE_ACTIVE_MODEL", .value = model_name });
-
+    if (env.get("VIBE_ACTIVE_PROVIDER")) |p| {
+        try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = p });
+    }
+    // decision #11: the live session store is the source for both dims — the model is read from meta.json, the provider is the Mistral-product default derived from that same read (the store carries no provider field of its own).
     var fields = std.ArrayList(FieldObservation).empty;
     defer fields.deinit(a);
-    try fields.append(a, .{ .dotted_path = "VIBE_ACTIVE_MODEL", .value = model_name });
-    if (home.len > 0) {
-        const path = try std.fs.path.join(a, &.{ home, ".vibe/config.toml" });
-        const obs = try a.alloc(FileObservation, 1);
-        obs[0] = .{ .path = path, .fields = try fields.toOwnedSlice(a) };
-        d.raw.config_files = obs;
-    }
+    try fields.append(a, .{ .dotted_path = "config.active_model", .value = session.model });
+    const obs = try a.alloc(FileObservation, 1);
+    obs[0] = .{ .path = session.meta_path, .fields = try fields.toOwnedSlice(a) };
+    d.raw.session_files = obs;
+    try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "session", .name = session.meta_path, .field = "config.active_model", .value = provider_id });
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = session.meta_path, .field = "config.active_model", .value = session.model });
 }
 
 fn detectPi(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
@@ -5237,4 +5351,58 @@ test "zedFolderMatches: bare paths and JSON arrays, boundary-aware" {
     try std.testing.expect(!zedFolderMatches(a, "/Users/me/proj", "[\"/Users/me/proj-2\"]"));
     // Windows separators normalize before comparison.
     try std.testing.expect(zedFolderMatches(a, "C:\\Users\\me\\proj", "C:/Users/me/proj"));
+}
+
+test "vibeSessionIdFromLockName: session locks only" {
+    try std.testing.expectEqualStrings("571ba925-a474-61e3-4bbc-9fe8210430df", vibeSessionIdFromLockName("571ba925-a474-61e3-4bbc-9fe8210430df.lock.json").?);
+    // directories, bare locks, and foreign names stay out
+    try std.testing.expect(vibeSessionIdFromLockName("left-turns") == null);
+    try std.testing.expect(vibeSessionIdFromLockName(".lock.json") == null);
+    try std.testing.expect(vibeSessionIdFromLockName("session.lock") == null);
+    try std.testing.expect(vibeSessionIdFromLockName("meta.json") == null);
+    // a path separator inside the id is never a session id
+    try std.testing.expect(vibeSessionIdFromLockName("../escape.lock.json") == null);
+}
+
+test "vibeModelFromMeta: config.active_model with model_name fallback" {
+    const active = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":\"zai-glm-5-3-flash-vibe-free\",\"model_name\":\"other\"}}", .{});
+    defer active.deinit();
+    try std.testing.expectEqualStrings("zai-glm-5-3-flash-vibe-free", vibeModelFromMeta(active.value).?);
+
+    const fallback = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"model_name\":\"glm-5.3-flash\"}}", .{});
+    defer fallback.deinit();
+    try std.testing.expectEqualStrings("glm-5.3-flash", vibeModelFromMeta(fallback.value).?);
+
+    // absent / empty / non-string / non-object shapes all resolve null
+    const absent = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{}}", .{});
+    defer absent.deinit();
+    try std.testing.expect(vibeModelFromMeta(absent.value) == null);
+    const empty = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":\"\"}}", .{});
+    defer empty.deinit();
+    try std.testing.expect(vibeModelFromMeta(empty.value) == null);
+    const non_string = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":7}}", .{});
+    defer non_string.deinit();
+    try std.testing.expect(vibeModelFromMeta(non_string.value) == null);
+    const no_config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
+    defer no_config.deinit();
+    try std.testing.expect(vibeModelFromMeta(no_config.value) == null);
+}
+
+test "vibeWorkingDirFromMeta: environment.working_directory with origin_directory fallback" {
+    const env_dir = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"environment\":{\"working_directory\":\"/Users/me/proj\"},\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer env_dir.deinit();
+    try std.testing.expectEqualStrings("/Users/me/proj", vibeWorkingDirFromMeta(env_dir.value).?);
+
+    const origin = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer origin.deinit();
+    try std.testing.expectEqualStrings("/Users/me/other", vibeWorkingDirFromMeta(origin.value).?);
+
+    // a non-string environment falls through to origin_directory
+    const broken_env = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"environment\":null,\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer broken_env.deinit();
+    try std.testing.expectEqualStrings("/Users/me/other", vibeWorkingDirFromMeta(broken_env.value).?);
+
+    const none = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
+    defer none.deinit();
+    try std.testing.expect(vibeWorkingDirFromMeta(none.value) == null);
 }

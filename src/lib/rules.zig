@@ -309,8 +309,9 @@ pub const rulesForModels = [_]ModelRule{
     // glm-5.3-flash: open-weight — Z.ai GLM 5.3 Flash; HF card + MIT LICENSE.
     // Observed on opencode-go (bare id).
     // variations: AutoClaw's channel spelling (also the app's configured imageModel; observed 2026-09-06).
-    // variations: the opencode zen free-tier spelling `glm-5.3-flash-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid alias it rides).
-    .{ .name = "glm-5.3-flash", .label = "GLM 5.3 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3-Flash", "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE" }, .variations = &.{ "glm-5.3-flash:cloud", "zai_glm-5.3-flash", "glm-5.3-flash-free", "glm-5.3-flashx", "glm-5.3-flashx-legal" } },
+    // variations: the opencode zen free-tier spelling `glm-5.3-flash-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid alias it rides);
+    // `zai_glm-5.3-flash` is AutoClaw's catalog spelling; `zai-glm-5-3-flash-vibe-free` is Vibe Desktop's live session id for its Mistral-hosted free GLM 5.3 Flash tier (observed 2026-12-03 in `~/.vibe/logs/session/unified/<id>/meta.json` `config.active_model`).
+    .{ .name = "glm-5.3-flash", .label = "GLM 5.3 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3-Flash", "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE" }, .variations = &.{ "glm-5.3-flash:cloud", "zai_glm-5.3-flash", "zai-glm-5-3-flash-vibe-free", "glm-5.3-flash-free", "glm-5.3-flashx", "glm-5.3-flashx-legal" } },
     // glm-5.4: weights promised — Z.ai's first Loop Transformer flagship (2026-11-23); it reached the GLM Coding Plan and ZCode on 23 November, but the blog still says the weights will be open-sourced responsibly after completion, so no HF repo exists yet → openness/license null (never-guess; not `closed`, since open weights are announced).
     // variations: the `[1m]` context spelling the coding-plan clients use.
     .{ .name = "glm-5.4", .label = "GLM 5.4", .openness = null, .license = null, .sources = &.{ "https://z.ai/blog/glm-5.4", "https://x.com/Zai_org/status/2124811995912286352" }, .variations = &.{"glm-5.4[1m]"} },
@@ -951,8 +952,10 @@ pub const rulesForHarnesses = [_]HarnessRule{
     else
         &[_][]const u8{"mcode"}, .variations = &.{"mcode"} },
     // vibe: Apache-2.0 — https://github.com/mistralai/mistral-vibe ships an Apache-2.0 LICENSE (the Vibe CLI for Mistral models).
-    // training (the D4 sweep, 2026-09-12): never/never — the CLI telemetry is content-free by construction (the code comments forbid prompts, paths, and error messages in events); Mistral's API training is the mistral provider dim.
-    .{ .name = "vibe", .label = "Vibe", .license = "Apache-2.0", .license_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://github.com/mistralai/mistral-vibe/blob/main/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://legal.mistral.ai/terms/privacy-policy" }, .env_markers = &vibe_env, .binary_names = if (builtin.os.tag == .windows)
+    // training: the CLI's telemetry is content-free by construction (the code comments forbid prompts, paths, and error messages in events), but the harness rule also covers the Desktop app,
+    // whose interactions train Mistral's models unless the user opts out — Mistral's Help Center: "Vibe: users are not opted out by default and can opt out at any time in their settings"
+    // (the desktop toggle "Allow the use of your interactions with Vibe to train Mistral's AI models" defaults on). opt-out/opt-out mirrors the mistral provider row (same policy).
+    .{ .name = "vibe", .label = "Vibe", .license = "Apache-2.0", .license_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://github.com/mistralai/mistral-vibe/blob/main/LICENSE" }, .open_training = "opt-out", .closed_training = "opt-out", .training_sources = &.{ "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training", "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models" }, .env_markers = &vibe_env, .binary_names = if (builtin.os.tag == .windows)
         &[_][]const u8{ "vibe", "vibe.exe" }
     else
         &[_][]const u8{"vibe"} },

@@ -1289,8 +1289,8 @@
       "name": "vibe",
       "id": "vibe",
       "license": "Apache-2.0",
-      "open_training": "never",
-      "closed_training": "never",
+      "open_training": "opt-out",
+      "closed_training": "opt-out",
       "reciprocity_scandal": false,
       "variations": [],
       "providers": [
@@ -4230,6 +4230,7 @@
       "variations": [
         "glm-5.3-flash:cloud",
         "zai_glm-5.3-flash",
+        "zai-glm-5-3-flash-vibe-free",
         "glm-5.3-flash-free",
         "glm-5.3-flashx",
         "glm-5.3-flashx-legal"
