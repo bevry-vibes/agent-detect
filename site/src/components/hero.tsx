@@ -486,7 +486,8 @@ function SkillSnippet(spec: SnippetSpec) {
   useEffect(() => {
     if (!open || meta || failed) return;
     let alive = true;
-    fetch(`https://raw.githubusercontent.com/bevry-vibes/skills/main/${spec.file}`)
+    // cache-bust the raw CDN: a skills edit must appear on the next expand
+    fetch(`https://raw.githubusercontent.com/bevry-vibes/skills/main/${spec.file}?v=${Date.now()}`, { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.text();
