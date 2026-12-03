@@ -7,7 +7,8 @@ agent-detect — install the test-matrix harnesses (macOS, Linux, Windows).
 
 .DESCRIPTION
 Interactive on a user machine: pick harnesses and actions from the multiselect. Each row's radios sit beneath its title and description — a missing harness offers `○ install`; an installed harness offers `○ upgrade    ○ uninstall`. The radios are a hybrid: at most one set per row, none required — space sets the focused action (clearing its sibling), space again unsets, left/right or h/l move between a row's actions. After Enter, each chosen action walks a method menu before anything runs.
-Non-interactive on CI: pass -Yes (or run under CI=true) and every harness installs through its first available method — the flow the daemon runner uses.
+Non-interactive on CI: pass -Yes (or run under CI=true) and every missing harness installs through its first available method — the flow the daemon runner uses.
+Pass -Upgrade to upgrade only the harnesses already installed, through each one's first available method; missing harnesses are reported and skipped.
 
 Method preference (policy — see CONTRIBUTING.md "per-harness install"):
 
@@ -25,11 +26,15 @@ pwsh -File ./scripts/install-harnesses.ps1
 pwsh -File ./scripts/install-harnesses.ps1 -Yes
 
 .EXAMPLE
+pwsh -File ./scripts/install-harnesses.ps1 -Upgrade
+
+.EXAMPLE
 pwsh -File ./scripts/install-harnesses.ps1 -Check
 #>
 [CmdletBinding()]
 param(
 	[switch]$Yes,
+	[switch]$Upgrade,
 	[switch]$Check,
 	[switch]$List,
 	[string[]]$Harness,
@@ -42,21 +47,23 @@ $PSNativeCommandUseErrorActionPreference = $false
 
 if ($Help) {
 	@'
-usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Check] [-List] [-Harness <id>[,<id>]]
+usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Upgrade] [-Check] [-List] [-Harness <id>[,<id>]]
 
   (no flags)  interactive: pick harnesses and actions from the radios, then a method per action
   -Yes        non-interactive: install every harness through its first available method
+  -Upgrade    non-interactive: upgrade every installed harness through its first available method; install nothing
   -Check      probe every harness binary and print the state; install nothing
   -List       print the registry (id, probe, methods for this platform) and exit
   -Harness    restrict to the named harness ids (comma separated)
 
-CI=true or GITHUB_ACTIONS=true in the environment implies -Yes.
+CI=true or GITHUB_ACTIONS=true in the environment implies -Yes (ignored by -Upgrade).
 '@ | Write-Host
 	exit 0
 }
 if ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') { $Yes = $true }
 # -File passes "a,b" as one argument (pwsh -Command is what splits commas), so split it here
 if ($Harness) { $Harness = @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+if ($Upgrade -and ($Check -or $List)) { throw '-Upgrade cannot be combined with -Check or -List' }
 
 # --- platform ----------------------------------------------------------------
 
@@ -121,7 +128,7 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'vibe'; Label = 'Mistral Vibe'; Probe = 'vibe'; Methods = @{ Darwin = @('uv'); Linux = @('uv'); Windows = @('uv') } }
 	# scoop cursor-cli redirects CURSOR_CONFIG_DIR/DATA_DIR to its persist dir, so migrating an existing custom install needs a fresh login (the auth state stays in the old profile).
 	[pscustomobject]@{ Id = 'cursor'; Label = 'Cursor CLI (cursor-agent)'; Probe = 'cursor-agent'; Methods = @{ Darwin = @('brew', 'custom'); Linux = @('custom'); Windows = @('scoop', 'custom') } }
-	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @(); Windows = @('scoop') } }
+	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @('npm'); Windows = @('scoop') } }
 	# Codex CLI is install-only until its rule lands (CONTRIBUTING pending list). Homebrew ships it as the `codex` cask, not a formula.
 	# The desktop app is retired standalone and now ships in the ChatGPT app; the `chatgpt` row below is install-only with real app detection.
 	# On Windows the CLI is scoop `codex` / winget `OpenAI.Codex`; the app is winget `OpenAI.ChatGPT` — do not swap the two package ids.
@@ -154,6 +161,7 @@ $NpmPackage = @{
 	codewhale = 'codewhale'
 	'minimax-code' = '@minimax-ai/code'
 	codex = '@openai/codex'
+	copilot = '@github/copilot'
 }
 # npm install/upgrade specs that must name a dist-tag: dsh publishes prereleases only, and npm resolves a bare name as "*",
 # which semver excludes (ETARGET). Uninstall keeps the bare package name.
@@ -739,6 +747,41 @@ if ($Check) {
 		}
 	}
 	Write-Host "$installed installed, $missing missing"
+	exit 0
+}
+
+# --- -Upgrade --------------------------------------------------------------------
+
+if ($Upgrade) {
+	$upgraded = 0
+	$skipped = 0
+	$failures = 0
+	foreach ($entry in $Selected) {
+		if (-not (Test-HarnessInstalled $entry)) {
+			Write-Info ("[skip]      {0} — not installed" -f $entry.Id)
+			$skipped++
+			continue
+		}
+		$methods = Get-AvailableMethod $entry
+		if ($methods.Count -eq 0) {
+			$planned = @($entry.Methods[$Platform])
+			if ($planned.Count -eq 0) {
+				Write-Info ("[skip]      {0} — no upgrade method on {1}" -f $entry.Id, $Platform)
+			} else {
+				Write-Info ("[skip]      {0} — method tools missing on this host: {1}" -f $entry.Id, ($planned -join ' '))
+			}
+			$skipped++
+			continue
+		}
+		$beforeFailures = $failures
+		Invoke-Entry -Entry $entry -Methods $methods -Action upgrade
+		if ($failures -eq $beforeFailures) { $upgraded++ }
+	}
+	Write-Host "$upgraded upgraded, $skipped skipped"
+	if ($failures -gt 0) {
+		Write-Fail "$failures upgrade command(s) failed"
+		exit 1
+	}
 	exit 0
 }
 
