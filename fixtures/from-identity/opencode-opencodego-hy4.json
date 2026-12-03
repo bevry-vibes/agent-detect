@@ -21,13 +21,13 @@
       "model_short_title": null,
       "model_name": "hy4",
       "model_id": "hy4",
-      "model_openness": null,
+      "model_openness": "open-weight",
       "model_open_training": null,
       "model_closed_training": null,
-      "model_license": null,
-      "model_reciprocity": null,
+      "model_license": "NOASSERTION",
+      "model_reciprocity": true,
       "agent_id": "opencode-opencodego-hy4",
-      "reciprocal": false
+      "reciprocal": true
     },
     "trailer co-author": "Co-authored-by: OpenCode · Hy4 <opencode-opencodego-hy4@local>",
     "trailer assisted-by": "Assisted-by: OpenCode · Hy4 <opencode-opencodego-hy4@local>",
@@ -50,56 +50,24 @@
         "https://opencode.ai/docs/zen"
       ],
       "model-urls": [
-        "https://hy.tencent.ai/research/hy4",
-        "https://openrouter.ai/tencent/hy4"
+        "https://huggingface.co/tencent/Hy4",
+        "https://huggingface.co/tencent/Hy4/blob/main/LICENSE",
+        "https://hy.tencent.ai/research/hy4"
       ],
       "scandal-urls": []
     },
     "explain": {
-      "state": "unknown",
+      "state": "reciprocal",
       "identity": {
         "harness": "opencode",
         "provider": "opencodego",
         "model": "hy4"
       },
-      "reasons": [
-        {
-          "entity": "model",
-          "code": "model-openness-unknown",
-          "summary": "the Hy4 model's openness is unknown (its rule does not assert an openness)",
-          "sources": [
-            "https://hy.tencent.ai/research/hy4",
-            "https://openrouter.ai/tencent/hy4"
-          ],
-          "actions": [
-            {
-              "kind": "contribute-data",
-              "instruction": "the Hy4 model rule does not assert an openness — gather evidence with `agent-detect found`, then open an issue or PR adding the sourced value",
-              "command": "agent-detect found",
-              "url": "https://github.com/bevry-vibes/agent-detect/blob/main/CONTRIBUTING.md"
-            },
-            {
-              "kind": "preflight-combo",
-              "instruction": "verify a candidate combo resolves reciprocal before switching",
-              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
-            }
-          ]
-        }
-      ]
+      "reasons": []
     },
-    "identify.stderr": [
-      "agent (harness, provider, model) data incomplete to make a determination",
-      "  - model: the Hy4 model's openness is unknown (its rule does not assert an openness) (see: agent-detect explain)"
-    ],
-    "explain.stderr": [
-      "agent (harness, provider, model) data incomplete to make a determination"
-    ],
-    "check-reciprocal.stderr": [
-      "agent (harness, provider, model) data incomplete to make a determination",
-      "  - model: the Hy4 model's openness is unknown (its rule does not assert an openness) (see: agent-detect explain)"
-    ]
+    "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795677382
+    "updated_at": 1796290091
   }
 }

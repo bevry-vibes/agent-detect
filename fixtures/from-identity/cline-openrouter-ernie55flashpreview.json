@@ -24,7 +24,7 @@
       "model_openness": "open-weight",
       "model_open_training": "opt-in",
       "model_closed_training": "never",
-      "model_license": "NOASSERTION",
+      "model_license": "Apache-2.0",
       "model_reciprocity": true,
       "agent_id": "cline-openrouter-ernie55flashpreview",
       "reciprocal": true
@@ -51,6 +51,8 @@
         "https://openrouter.ai/terms"
       ],
       "model-urls": [
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/blob/main/LICENSE",
         "https://ernie.baidu.com/privacy/en"
       ],
       "scandal-urls": []
@@ -67,6 +69,6 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795677341
+    "updated_at": 1796290128
   }
 }

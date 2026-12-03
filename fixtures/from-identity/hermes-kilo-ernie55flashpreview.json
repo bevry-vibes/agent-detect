@@ -1,0 +1,105 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Hermes Agent",
+      "harness_short_title": "Hermes",
+      "harness_name": "hermes",
+      "harness_id": "hermes",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "Kilo Gateway",
+      "provider_name": "kilo",
+      "provider_id": "kilo",
+      "provider_closed_training": null,
+      "provider_open_training": null,
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": null,
+      "model_label": "ERNIE 5.5 Flash Preview",
+      "model_short_title": null,
+      "model_name": "ernie-5.5-flash-preview",
+      "model_id": "ernie55flashpreview",
+      "model_openness": "open-weight",
+      "model_open_training": "opt-in",
+      "model_closed_training": "never",
+      "model_license": "Apache-2.0",
+      "model_reciprocity": true,
+      "agent_id": "hermes-kilo-ernie55flashpreview",
+      "reciprocal": false
+    },
+    "trailer co-author": "Co-authored-by: Hermes Agent · ERNIE 5.5 Flash Preview <hermes-kilo-ernie55flashpreview@local>",
+    "trailer assisted-by": "Assisted-by: Hermes Agent · ERNIE 5.5 Flash Preview <hermes-kilo-ernie55flashpreview@local>",
+    "found": {
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "harness-urls": [
+        "https://github.com/NousResearch/hermes-agent",
+        "https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://github.com/Kilo-Org/kilocode"
+      ],
+      "model-urls": [
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/blob/main/LICENSE",
+        "https://ernie.baidu.com/privacy/en"
+      ],
+      "scandal-urls": []
+    },
+    "explain": {
+      "state": "unknown",
+      "identity": {
+        "harness": "hermes",
+        "provider": "kilo",
+        "model": "ernie55flashpreview"
+      },
+      "reasons": [
+        {
+          "entity": "provider",
+          "code": "provider-training-unsourced",
+          "summary": "the Kilo Gateway provider's training posture is unsourced — the determination cannot be made",
+          "sources": [
+            "https://github.com/Kilo-Org/kilocode"
+          ],
+          "actions": [
+            {
+              "kind": "contribute-data",
+              "instruction": "the Kilo Gateway provider rule lacks a sourced training posture — gather evidence with `agent-detect found`, then open an issue or PR adding the sourced value",
+              "command": "agent-detect found",
+              "url": "https://github.com/bevry-vibes/agent-detect/blob/main/CONTRIBUTING.md"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        }
+      ]
+    },
+    "identify.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination",
+      "  - provider: the Kilo Gateway provider's training posture is unsourced — the determination cannot be made (see: agent-detect explain)"
+    ],
+    "explain.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination"
+    ],
+    "check-reciprocal.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination",
+      "  - provider: the Kilo Gateway provider's training posture is unsourced — the determination cannot be made (see: agent-detect explain)"
+    ]
+  },
+  "meta": {
+    "updated_at": 1796290005
+  }
+}

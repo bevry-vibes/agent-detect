@@ -6,10 +6,10 @@
       "harness_name": "vibe",
       "harness_id": "vibe",
       "harness_license": "Apache-2.0",
-      "harness_open_training": "never",
-      "harness_closed_training": "never",
+      "harness_open_training": "opt-out",
+      "harness_closed_training": "opt-out",
       "harness_reciprocity_scandal": false,
-      "harness_reciprocity": true,
+      "harness_reciprocity": false,
       "provider_label": "Mistral",
       "provider_name": "mistral",
       "provider_id": "mistral",
@@ -65,6 +65,32 @@
       },
       "reasons": [
         {
+          "entity": "harness",
+          "code": "harness-closed-opt",
+          "values": [
+            {
+              "name": "closed_training",
+              "value": "opt-out"
+            }
+          ],
+          "summary": "the Vibe harness may train on user data (closed_training = opt-out) with no readable opt-out",
+          "sources": [
+            "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+            "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models"
+          ],
+          "actions": [
+            {
+              "kind": "switch-entity",
+              "instruction": "switch the harness to a reciprocal one to comply with the policy (e.g. cline, goose, kimi-code, mmx, pi)"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        },
+        {
           "entity": "provider",
           "code": "provider-closed-opt",
           "values": [
@@ -98,10 +124,11 @@
     "check-reciprocal": "not reciprocal",
     "check-reciprocal.stderr": [
       "agent (harness, provider, model) data complete and requirement failed",
+      "  - harness: the Vibe harness may train on user data (closed_training = opt-out) with no readable opt-out (see: agent-detect explain)",
       "  - provider: the Mistral provider may train on user data (closed_training = opt-out) with no readable opt-out (see: agent-detect explain)"
     ]
   },
   "meta": {
-    "updated_at": 1795677385
+    "updated_at": 1796289895
   }
 }

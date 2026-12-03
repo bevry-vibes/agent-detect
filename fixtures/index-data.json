@@ -7933,7 +7933,7 @@
     },
     "cline-opencodego-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "cline-opencodego-hy4flash": {
       "platforms": [],
@@ -8171,7 +8171,7 @@
     },
     "cline-openrouter-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "cline-openrouter-hy4flash": {
       "platforms": [],
@@ -8716,7 +8716,7 @@
     },
     "goose-opencodego-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "goose-opencodego-hy4flash": {
       "platforms": [],
@@ -8829,6 +8829,10 @@
     "hermes-alibaba-qwen3coder": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-glm47": {
       "platforms": [],
@@ -9062,6 +9066,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-deepseek-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -9075,6 +9083,10 @@
       "reciprocal": true
     },
     "hermes-githubcopilot-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-githubcopilot-copilotfusion": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9222,11 +9234,27 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-dots3notepreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-flint40b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-gemini25pro": {
       "platforms": [],
       "reciprocal": false
     },
     "hermes-kilo-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-gemma426ba4b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9259,6 +9287,10 @@
       "reciprocal": false
     },
     "hermes-kilo-glm53flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-glyphcluster": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9310,7 +9342,39 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-hy4preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautobalanced": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautoefficient": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautofree": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautofrontier": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautosmall": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9339,6 +9403,10 @@
       "reciprocal": false
     },
     "hermes-kilo-lagunaxs21": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-lfm317b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9371,6 +9439,26 @@
       "reciprocal": false
     },
     "hermes-kilo-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nexn26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-northminicode": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9414,6 +9502,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-step37flash": {
       "platforms": [],
       "reciprocal": false
@@ -9435,6 +9527,10 @@
       "reciprocal": false
     },
     "hermes-minimax-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-minimax-minimaxm31flash": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9956,6 +10052,14 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-opencodego-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -9963,6 +10067,10 @@
     "hermes-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-opencodego-glm5": {
       "platforms": [],
@@ -9988,6 +10096,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -9996,7 +10108,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -10019,6 +10143,14 @@
     "hermes-opencodego-kimik3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-opencodego-mimov25": {
       "platforms": [],
@@ -10044,6 +10176,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-musespark13": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-qwen37plus": {
       "platforms": [],
       "reciprocal": false
@@ -10053,6 +10189,18 @@
       "reciprocal": true
     },
     "hermes-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-step5preview": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10096,6 +10244,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -10103,6 +10259,10 @@
     "hermes-openrouter-gemini35flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "hermes-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "hermes-openrouter-gemma431b": {
       "platforms": [],
@@ -10188,6 +10348,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": true
@@ -10195,6 +10363,10 @@
     "hermes-openrouter-inkling": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-inklingsmall": {
       "platforms": [],
@@ -10228,6 +10400,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": true
@@ -10235,6 +10411,10 @@
     "hermes-openrouter-ling30flashvl": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-llama4maverick": {
       "platforms": [],
@@ -10288,9 +10468,17 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-northminicode": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-qwen3235ba22b": {
       "platforms": [],
@@ -10324,6 +10512,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
@@ -10333,6 +10525,10 @@
       "reciprocal": false
     },
     "hermes-qwen-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-qwen-qwen4max": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10380,6 +10576,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-vercel-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-vercel-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -10391,6 +10591,10 @@
     "hermes-vercel-gemini3flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "hermes-vercel-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "hermes-vercel-glm46": {
       "platforms": [],
@@ -10468,9 +10672,21 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-vercel-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-vercel-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-vercel-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-vercel-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-vercel-kimik2": {
       "platforms": [],
@@ -10536,6 +10752,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-vercel-particle1": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-vercel-qwen332b": {
       "platforms": [],
       "reciprocal": true
@@ -10567,6 +10787,10 @@
     "hermes-vercel-qwen3coder": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-vercel-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-vercel-step37flash": {
       "platforms": [],
@@ -11740,7 +11964,7 @@
     },
     "kimicode-opencodego-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "kimicode-opencodego-hy4flash": {
       "platforms": [],
@@ -11976,7 +12200,7 @@
     },
     "kimicode-openrouter-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "kimicode-openrouter-hy4flash": {
       "platforms": [],
@@ -13768,7 +13992,7 @@
     },
     "opencode-opencodego-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "opencode-opencodego-hy4flash": {
       "platforms": [
@@ -14099,7 +14323,7 @@
     },
     "pi-opencodego-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "pi-opencodego-hy4flash": {
       "platforms": [],
@@ -14337,7 +14561,7 @@
     },
     "pi-openrouter-hy4": {
       "platforms": [],
-      "reciprocal": false
+      "reciprocal": true
     },
     "pi-openrouter-hy4flash": {
       "platforms": [],
@@ -14850,6 +15074,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "zed-deepseek-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "zed-deepseek-deepseekv4pro": {
+      "platforms": [],
       "reciprocal": false
     }
   }

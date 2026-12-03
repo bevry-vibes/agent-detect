@@ -24,7 +24,7 @@
       "model_openness": "open-weight",
       "model_open_training": "opt-in",
       "model_closed_training": "never",
-      "model_license": "NOASSERTION",
+      "model_license": "Apache-2.0",
       "model_reciprocity": true,
       "agent_id": "kilo-kilo-ernie55flashpreview",
       "reciprocal": false
@@ -50,6 +50,8 @@
         "https://github.com/Kilo-Org/kilocode"
       ],
       "model-urls": [
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/blob/main/LICENSE",
         "https://ernie.baidu.com/privacy/en"
       ],
       "scandal-urls": []
@@ -128,6 +130,6 @@
     ]
   },
   "meta": {
-    "updated_at": 1795677362
+    "updated_at": 1796290026
   }
 }
