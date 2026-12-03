@@ -112,6 +112,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
@@ -229,6 +230,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "qwen36max",
         "qwen37flash",
         "qwen37plus",
@@ -361,6 +363,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "musespark13",
         "qwen37plus",
@@ -518,6 +521,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "museember10",
         "musespark12",
         "musespark13",
@@ -648,6 +652,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "musespark12",
         "nemotron35lightning",
         "nemotron35supervl",
@@ -763,6 +768,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistralnemoinstruct2407",
         "musespark12",
         "musespark13",
@@ -811,7 +817,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -831,7 +838,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -935,6 +943,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "mistralsmall3",
         "musespark12",
         "nemotron35lightning",
@@ -1060,6 +1069,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
@@ -1191,6 +1201,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
@@ -1254,6 +1265,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "qwen38max",
         "qwen4max"
       ]
@@ -1280,7 +1292,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -1302,6 +1315,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralsmall3"
@@ -2044,6 +2058,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "nemotron35lightning",
         "nemotron35supervl",
@@ -2117,7 +2132,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ],
       "harnesses": [
         "cline",
@@ -2525,6 +2541,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "musespark13",
         "qwen37plus",
@@ -2611,6 +2628,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "nemotron35lightning",
         "nemotron3nano",
@@ -2813,6 +2831,7 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "particle1",
         "qwen332b",
@@ -6140,8 +6159,29 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "kilo",
+        "minimax",
+        "opencodego",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "crush",
+        "goose",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "minimaxcode",
+        "mmx",
+        "omp",
+        "opencode",
+        "pi",
+        "qwen",
+        "reasonix",
+        "vibe"
+      ]
     },
     {
       "label": "Mistral Large 3",
