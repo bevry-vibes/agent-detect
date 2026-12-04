@@ -407,6 +407,9 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "longcat-2.5", .label = "LongCat 2.5", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/meituan-longcat/LongCat-2.5", "https://huggingface.co/meituan-longcat/LongCat-2.5/blob/main/LICENSE" }, .variations = &.{"longcat-2.5-free"} },
     // qwen4-max: closed — Alibaba's Qwen4 flagship (2026-11-16, 2.4T total / 71B active, 1M context); API-only on QwenCloud and Alibaba products. Alibaba says smaller Qwen4 models will get open weights, but Qwen4-Max itself will not → NONE.
     .{ .name = "qwen4-max", .label = "Qwen4-Max", .openness = "closed", .license = "NONE", .sources = &.{ "https://qwen.ai/blog?id=qwen4-max", "https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max" } },
+
+    // qwen4-35b-a3b: open-weight — Qwen4-35B-A3B (35B total / 3B active, native 1M context, multimodal) under Apache-2.0 on HF; the Ollama catalog serves it as `qwen4`.
+    .{ .name = "qwen4-35b-a3b", .label = "Qwen4-35B-A3B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/Qwen/Qwen4-35B-A3B", "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE" }, .variations = &.{"qwen4"} },
     // hy4: open-weight — Tencent published the Hy4 weights on 2026-10-29 (770B total / 49B active, 1M context) under the custom Tencent Hy License, which is not SPDX → NOASSERTION.
     .{ .name = "hy4", .label = "Hy4", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/tencent/Hy4", "https://huggingface.co/tencent/Hy4/blob/main/LICENSE", "https://hy.tencent.ai/research/hy4" } },
     // hy4-flash: open-weight — Tencent published the weights on 2026-11-17 (220B total, 64B Engram, 12B active, 1M context, text+image input) under the Tencent Hy License, a custom non-SPDX licence → NOASSERTION.

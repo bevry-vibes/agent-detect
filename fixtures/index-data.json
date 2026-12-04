@@ -1365,7 +1365,8 @@
         "qwen3",
         "qwen35397ba17b",
         "qwen3827b",
-        "qwen3coder"
+        "qwen3coder",
+        "qwen435ba3b"
       ]
     },
     {
@@ -2346,7 +2347,8 @@
       "models": [
         "granite332b",
         "nemotron3nano",
-        "qwen3"
+        "qwen3",
+        "qwen435ba3b"
       ],
       "harnesses": [
         "zcode"
@@ -7225,6 +7227,25 @@
         "opencode",
         "pi",
         "qwen"
+      ]
+    },
+    {
+      "label": "Qwen4-35B-A3B",
+      "short_title": null,
+      "name": "qwen4-35b-a3b",
+      "id": "qwen435ba3b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "qwen4"
+      ],
+      "providers": [
+        "ollama"
+      ],
+      "harnesses": [
+        "zcode"
       ]
     },
     {
