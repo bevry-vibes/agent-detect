@@ -410,6 +410,12 @@ pub const rulesForModels = [_]ModelRule{
 
     // qwen4-35b-a3b: open-weight — Qwen4-35B-A3B (35B total / 3B active, native 1M context, multimodal) under Apache-2.0 on HF; the Ollama catalog serves it as `qwen4`.
     .{ .name = "qwen4-35b-a3b", .label = "Qwen4-35B-A3B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/Qwen/Qwen4-35B-A3B", "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE" }, .variations = &.{"qwen4"} },
+
+    // minicpm5-15b-a2.5b: open-weight — OpenBMB's MiniCPM5 15B-parameter (2.5B active) on-device agent MoE; Apache-2.0.
+    .{ .name = "minicpm5-15b-a2.5b", .label = "MiniCPM5 15B-A2.5B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B", "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B/blob/main/LICENSE" }, .variations = &.{"minicpm5"} },
+    // medgemma-2-e4b-it / medgemma-2-26b-a4b-it: open-weight — Google's MedGemma 2 medical multimodal models under the custom Health AI Developer Foundations licence (not SPDX → NOASSERTION); gated on Hugging Face.
+    .{ .name = "medgemma-2-e4b-it", .label = "MedGemma 2 E4B", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/google/medgemma-2-E4B-it" }, .variations = &.{"medgemma-2-4b-it"} },
+    .{ .name = "medgemma-2-26b-a4b-it", .label = "MedGemma 2 26B-A4B", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/google/medgemma-2-26B-A4B-it" } },
     // hy4: open-weight — Tencent published the Hy4 weights on 2026-10-29 (770B total / 49B active, 1M context) under the custom Tencent Hy License, which is not SPDX → NOASSERTION.
     .{ .name = "hy4", .label = "Hy4", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/tencent/Hy4", "https://huggingface.co/tencent/Hy4/blob/main/LICENSE", "https://hy.tencent.ai/research/hy4" } },
     // hy4-flash: open-weight — Tencent published the weights on 2026-11-17 (220B total, 64B Engram, 12B active, 1M context, text+image input) under the Tencent Hy License, a custom non-SPDX licence → NOASSERTION.

@@ -5858,6 +5858,34 @@
       ]
     },
     {
+      "label": "MedGemma 2 26B-A4B",
+      "short_title": null,
+      "name": "medgemma-2-26b-a4b-it",
+      "id": "medgemma226ba4bit",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "MedGemma 2 E4B",
+      "short_title": null,
+      "name": "medgemma-2-e4b-it",
+      "id": "medgemma2e4bit",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "medgemma-2-4b-it"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Mi:dm K 3.0 Pro",
       "short_title": null,
       "name": "midm-k-3.0-pro",
@@ -5993,6 +6021,21 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "MiniCPM5 15B-A2.5B",
+      "short_title": null,
+      "name": "minicpm5-15b-a2.5b",
+      "id": "minicpm515ba25b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "minicpm5"
+      ],
       "providers": [],
       "harnesses": []
     },
