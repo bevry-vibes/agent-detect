@@ -480,8 +480,8 @@ export default function App() {
       )}
 
       <footer className="text-muted-foreground border-t">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 text-xs sm:grid-cols-3 sm:items-center">
+          <span className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
             <GithubIcon className="size-3.5" />
             <a className="underline underline-offset-4" href="https://github.com/bevry-vibes/agent-detect" target="_blank" rel="noreferrer">
               bevry-vibes/agent-detect
@@ -492,7 +492,15 @@ export default function App() {
                 only route to the changelog. */}
             {__RELEASE_TAG__ && <> · <span title={`this build is ${__RELEASE_TAG__} (${__RELEASE_DATE__})`}>{__RELEASE_TAG__}</span></>}
           </span>
-          <span className="flex gap-3">
+          <span className="flex flex-wrap items-center justify-center gap-3">
+            <a className="underline underline-offset-4" href="https://democratic-ai.bevry.me" target="_blank" rel="noreferrer">
+              democratic ai
+            </a>
+            <a className="underline underline-offset-4" href="https://github.com/bevry-vibes/ai-export" target="_blank" rel="noreferrer">
+              ai-export
+            </a>
+          </span>
+          <span className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
             <a className="underline underline-offset-4" href="/registry.json">registry.json</a>
             <a className="underline underline-offset-4" href="/data/index.json">index.json</a>
             <a className="underline underline-offset-4" href="/llms.txt">llms.txt</a>
