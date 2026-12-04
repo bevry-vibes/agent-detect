@@ -4468,7 +4468,7 @@ pub const checkReciprocalAction =
 ;
 
 pub const indexAction =
-    \\& index|registry|web [...dims]
+    \\& index|registry|web [...dims] [...arguments]
     \\    Output the rule index, or the rule for the selected entity and the ids of its associated dims.
     \\
     \\    agent <agent> | --agent=<agent> | harness <harness> | provider <provider> | model <model>

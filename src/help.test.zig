@@ -35,7 +35,7 @@ test "main help uses action markers and aliases" {
     try testing.expect(std.mem.indexOf(u8, usage, "& explain [...dims]") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "& trailer <type:co-author|assisted-by> [...dims] [...modes]") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "& check-reciprocal [...dims]") != null);
-    try testing.expect(std.mem.indexOf(u8, usage, "& index|registry|web [...dims]") != null);
+    try testing.expect(std.mem.indexOf(u8, usage, "& index|registry|web [...dims] [...arguments]") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "& help") == null);
     try testing.expect(std.mem.indexOf(u8, usage, "& version") == null);
 }
@@ -70,7 +70,7 @@ test "main help backticks literals, commands, and exit statuses" {
 test "main help keeps the shared-group and option grammar" {
     const usage = core.usage;
     try testing.expect(std.mem.indexOf(u8, usage, "& trailer <type:co-author|assisted-by> [...dims] [...modes]") != null);
-    try testing.expect(std.mem.indexOf(u8, usage, "& index|registry|web [...dims]") != null);
+    try testing.expect(std.mem.indexOf(u8, usage, "& index|registry|web [...dims] [...arguments]") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "--platform=<platform:darwin|macos|linux|windows>") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "--agents=...<agent-id>") != null);
     try testing.expect(std.mem.indexOf(u8, usage, "--[no-]free") != null);
