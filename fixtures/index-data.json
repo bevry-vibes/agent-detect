@@ -146,7 +146,8 @@
         "reflectionbeam",
         "solarmini4",
         "step37flash",
-        "step5preview"
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -371,7 +372,8 @@
         "qwen38max",
         "qwen4max",
         "reflectionbeam",
-        "step5preview"
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -555,7 +557,9 @@
         "reflectionbeam",
         "step37flash",
         "step5preview",
-        "tidepoolalpha"
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ]
     },
     {
@@ -795,7 +799,8 @@
         "qwen4max",
         "reflectionbeam",
         "step37flash",
-        "step5preview"
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -1102,7 +1107,9 @@
         "solarmini4",
         "step37flash",
         "step5preview",
-        "tidepoolalpha"
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ]
     },
     {
@@ -1232,7 +1239,8 @@
         "qwen4max",
         "reflectionbeam",
         "step37flash",
-        "step5preview"
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -2497,7 +2505,9 @@
         "qwen36plus",
         "qwen3coder",
         "reflectionbeam",
-        "tidepoolalpha"
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ],
       "harnesses": [
         "hermes",
@@ -2551,7 +2561,8 @@
         "qwen38max",
         "qwen4max",
         "reflectionbeam",
-        "step5preview"
+        "step5preview",
+        "subqsavant14"
       ],
       "harnesses": [
         "cline",
@@ -3246,6 +3257,36 @@
         "hermes",
         "omp"
       ]
+    },
+    {
+      "label": "Cohere Transcribe 2.0",
+      "short_title": null,
+      "name": "cohere-transcribe-2.0",
+      "id": "coheretranscribe20",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "cohere-transcribe-2"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Cohere Transcribe 2.0 Nano",
+      "short_title": null,
+      "name": "cohere-transcribe-2.0-nano",
+      "id": "coheretranscribe20nano",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "cohere-transcribe-nano"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Command A",
@@ -5680,6 +5721,21 @@
       ]
     },
     {
+      "label": "LingDT Decision Fast 1.0",
+      "short_title": null,
+      "name": "lingdt-decision-fast-1.0",
+      "id": "lingdtdecisionfast10",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "lingdt-decision-fast"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "LingSante 3.1 Air VL",
       "short_title": null,
       "name": "lingsante-3.1-air-vl",
@@ -7379,6 +7435,19 @@
       "harnesses": []
     },
     {
+      "label": "Search-ASR",
+      "short_title": null,
+      "name": "search-asr",
+      "id": "searchasr",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "SingVL S1 27B",
       "short_title": null,
       "name": "singvl-s1-27b",
@@ -7510,6 +7579,31 @@
       ]
     },
     {
+      "label": "SubQ Savant 1.4",
+      "short_title": null,
+      "name": "subq-savant-1.4",
+      "id": "subqsavant14",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": "NOASSERTION",
+      "variations": [
+        "subq-savant-1.4-free"
+      ],
+      "providers": [
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
       "label": "Tidepool Alpha",
       "short_title": null,
       "name": "tidepool-alpha",
@@ -7520,6 +7614,26 @@
       "closed_training": null,
       "variations": [
         "tidepool-alpha-free"
+      ],
+      "providers": [
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Tinsel Alpha",
+      "short_title": null,
+      "name": "tinsel-alpha",
+      "id": "tinselalpha",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": "never",
+      "variations": [
+        "tinsel-alpha-free"
       ],
       "providers": [
         "opencode"
@@ -7649,11 +7763,14 @@
       "mimov26flash",
       "nemotron35lightning",
       "nemotron35supervl",
-      "seaglassalpha"
+      "seaglassalpha",
+      "subqsavant14",
+      "tinselalpha"
     ],
     "opencodego": [
+      "iceman",
       "reflectionbeam",
-      "iceman"
+      "subqsavant14"
     ],
     "openrouter": [
       "dots3notepreview",

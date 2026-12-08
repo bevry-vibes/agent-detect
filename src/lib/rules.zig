@@ -543,6 +543,19 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "step-5", .label = "Step 5", .openness = null, .license = null, .sources = &.{ "https://platform.stepfun.ai/", "https://opencode.ai/docs/zen" }, .variations = &.{ "hungerg", "hungerg-free" } },
     // seaglass-alpha: OpenCode Console's newest free-tier stealth model; openness/license unverified → null (never-guess). The zen zero-retention policy applies (it is not one of the named training free periods), so no model-intrinsic training pair.
     .{ .name = "seaglass-alpha", .label = "Seaglass Alpha", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"seaglass-alpha-free"} },
+
+    // subq-savant-1.4: OpenCode Console/Go free-tier stealth model (listed 2026-12-04); openness/license unverified → null (never-guess). No training statement was found, so the closed axis records NOASSERTION rather than a guess.
+    .{ .name = "subq-savant-1.4", .label = "SubQ Savant 1.4", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .closed_training = "NOASSERTION", .variations = &.{"subq-savant-1.4-free"} },
+    // tinsel-alpha: OpenCode Console's free-tier stealth model (listed 2026-12-04); Stealth Models says the maker is unknown → openness/license null (never-guess). No training statement was found, so the closed axis records NOASSERTION.
+    .{ .name = "tinsel-alpha", .label = "Tinsel Alpha", .openness = null, .sources = &.{ "https://opencode.ai/docs/zen", "https://stealthmodels.com/benchmarks/models/tinsel-alpha" }, .closed_training = "never", .variations = &.{"tinsel-alpha-free"} },
+    // cohere-transcribe-2.0 / -nano: open-weight — Cohere's Apache-2.0 speech-recognition releases (2B and sub-1B) with word-level timestamps and language detection.
+    .{ .name = "cohere-transcribe-2.0", .label = "Cohere Transcribe 2.0", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/cohere-transcribe-2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0/blob/main/LICENSE" }, .variations = &.{"cohere-transcribe-2"} },
+    .{ .name = "cohere-transcribe-2.0-nano", .label = "Cohere Transcribe 2.0 Nano", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano/blob/main/LICENSE" }, .variations = &.{"cohere-transcribe-nano"} },
+
+    // search-asr: open-weight — Qwen Audio's 31.7B entity-aware speech agent (built on Qwen3-Omni-30B-A3B-Instruct) that searches the web to verify names; Apache-2.0.
+    .{ .name = "search-asr", .label = "Search-ASR", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/FunAudioLLM/Search-ASR", "https://huggingface.co/FunAudioLLM/Search-ASR/blob/main/LICENSE" } },
+    // lingdt-decision-fast-1.0: open-weight — Ant Digital's non-autoregressive decision model on Ling-3.0-tiny; the weights are downloadable but the repository declares no licence → null (never-guess).
+    .{ .name = "lingdt-decision-fast-1.0", .label = "LingDT Decision Fast 1.0", .openness = "open-weight", .sources = &.{ "https://huggingface.co/antdigital-ai/LingDT-Decision-Fast-1.0", "https://openrouter.ai/antdigital/lingdt-decision-fast-1.0:free" }, .variations = &.{"lingdt-decision-fast"} },
     // jev-1.14: closed — TypeSafe AI's System One decision model (API-only, no public weights) → NONE; TypeSafe does not train on customer requests or responses.
     .{ .name = "jev-1.14", .label = "Jev 1.14", .openness = "closed", .license = "NONE", .closed_training = "never", .sources = &.{ "https://docs.typesafe.ai/models", "https://typesafe.ai/legal/privacy-policy" } },
 };
