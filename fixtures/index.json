@@ -6,6 +6,13 @@
       "stale": true,
       "started_at": 1796295329,
       "runner": 11216
+    },
+    {
+      "harness": "freehand",
+      "mode": "from-capture",
+      "stale": true,
+      "free": true,
+      "runner": 12380
     }
   ],
   "backlog": {
@@ -1661,6 +1668,261 @@
       ],
       "version_invocation": [
         "cursor-agent.cmd",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-dots3notepreview-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "dots-studio/dots-3-note-preview:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-ernie55flashpreview-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "baidu/ernie-5.5-flash-preview:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-flint40b-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "recursive/flint-v1.0:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-gemma426ba4b-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "google/gemma-4-26b-a4b-it:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-gemma431b-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "google/gemma-4-31b-it:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-inkling2small-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "thinkingmachines/inkling-2-small",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-lfm317b-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "liquid/lfm-3-1.7b:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-ling32flash-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "inclusionai/ling-3.2-flash:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-museember11-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "meta/muse-ember-1.1:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-nemotron35lightning-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "nvidia/nemotron-3.5-lightning:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-nemotron35supervl-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-nemotron3nanoomni-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-nemotron3ultra-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-northminicode-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "cohere/north-mini-code:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
+        "--version"
+      ]
+    },
+    "freehand-openrouter-particle1-darwin": {
+      "prompt_invocation": [
+        "freehand",
+        "--provider",
+        "openai-chat",
+        "--api-base",
+        "https://openrouter.ai/api/v1",
+        "--model",
+        "particle-ai/particle-1:free",
+        "-p",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "freehand",
         "--version"
       ]
     },

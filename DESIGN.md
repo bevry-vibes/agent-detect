@@ -392,7 +392,7 @@ Recorded so a future maintainer doesn't re-litigate them. Each item names the sh
 The committed fixture suite doubles as the integration test of the detection ladder.
 This section pins the matrix policy — what gets a rule, a recipe, and a fixture — so contributors extend it without re-litigating scope.
 
-- **Harness scope (coding harnesses only):** `cline`, `kimi`, `mmx`, `pi`, `qwen`, `kilo`, `omp`, `reasonix`, `crush`, `opencode`, `vibe`, `cursor`, `copilot`, `github-copilot`, `dsh`, `codewhale`, `minimax-code`.
+- **Harness scope (coding harnesses only):** `cline`, `kimi`, `mmx`, `pi`, `qwen`, `kilo`, `omp`, `reasonix`, `crush`, `opencode`, `vibe`, `cursor`, `copilot`, `github-copilot`, `dsh`, `codewhale`, `minimax-code`, `freehand`.
   OpenCode is v2 only; the retired v1/`opencode2` surface is not part of the matrix.
   Claw / machine-control agents are out of scope.
   The Cline, Kilo, MiniMax Code, and Codex desktop clients are install-only; they join this list only when their own rules, detectors, and fixtures land.

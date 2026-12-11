@@ -473,6 +473,9 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "muse-spark-1.3", .label = "Muse Spark 1.3", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"muse-spark-1.3-contributor"} },
     // muse-ember-1.0 / muse-wonder-1.0: newer Muse families; openness/license unverified → null (never-guess).
     .{ .name = "muse-ember-1.0", .label = "Muse Ember 1.0", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"muse-ember"} },
+    // muse-ember-1.1: openness/license unverified → null (never-guess), same posture as the 1.0 sibling.
+    // variations: OpenRouter's free-tier spelling `meta/muse-ember-1.1:free` (observed 2026-12-11 in a live Freehand session config; the namespace sheds in applyModel, the `:free` stamp folds here).
+    .{ .name = "muse-ember-1.1", .label = "Muse Ember 1.1", .openness = null, .sources = &.{"https://openrouter.ai/meta/muse-ember-1.1:free"}, .variations = &.{"muse-ember-1.1:free"} },
     .{ .name = "muse-wonder-1.0", .label = "Muse Wonder", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
     // step-5-preview: StepFun's preview tier; no public weights-license doc sourced → null (never-guess), not folded into step-3.7-flash.
     .{ .name = "step-5-preview", .label = "Step 5 Preview", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
@@ -885,6 +888,10 @@ const autoclaw_env = [_][]const u8{ "AUTOCLAW_MODEL_BROKER_OPENAI_BASE_URL", "AU
 // Zed desktop editor — its integrated terminal exports ZED_TERM (the terminal marker) and ZED_ENVIRONMENT (the shell's environment kind, e.g. `worktree-shell`; observed 2026-11-11).
 // TERM_PROGRAM=zed is deliberately NOT a marker: every terminal emulator sets TERM_PROGRAM, so presence alone cannot identify this harness (the same reasoning as AI_AGENT for hermes).
 const zed_env = [_][]const u8{ "ZED_TERM", "ZED_ENVIRONMENT" };
+// Freehand — the runtime writes FREEHAND_SESSION=<session dir> into every bash tool's env (runtime/agent.py tool_bash) and both
+// variables are in shellenv CORE_ENV, so they reach every child process of a session even under a "core" shell-environment policy.
+// Values are local paths (not secrets) but stay unallowlisted: the raw block records presence, not the path.
+const freehand_env = [_][]const u8{ "FREEHAND_SESSION", "FREEHAND_HOME" };
 
 pub const rulesForHarnesses = [_]HarnessRule{
     // cline: Apache-2.0 — https://github.com/cline/cline ships an Apache-2.0 LICENSE (Cline Bot Inc.'s open-source VS Code / JetBrains agent).
@@ -1049,6 +1056,18 @@ pub const rulesForHarnesses = [_]HarnessRule{
         &[_][]const u8{ "zed", "zed.exe" }
     else
         &[_][]const u8{"zed"} },
+    // freehand: MIT — https://github.com/microsoft/FreeHand ships an MIT LICENSE (Microsoft Corporation; the PyPI package is `freehand-ai`).
+    // training: never/never — the security doc states "No telemetry. Freehand sends no analytics or usage reports." and the only external
+    // request beyond the model service the user configured (the provider dim) is interface favicons; there is no data-sharing toggle to read.
+    // Declared late (after zed) for the same leak reason as the other late rules: FREEHAND_SESSION rides every tool shell of a Freehand
+    // session, so a cline or goose session started inside Freehand still matches its own rule first.
+    // The CLI is a uv-tool Python entry point (`freehand` → python + script path), so on POSIX the ancestry name is `python` and the env
+    // markers above are the live signal; binary_names still names the concrete executable for the daemon guard and invocation validation
+    // (and matches the `.exe` shim ancestry on Windows).
+    .{ .name = "freehand", .label = "Freehand", .license = "MIT", .license_sources = &.{ "https://github.com/microsoft/FreeHand", "https://github.com/microsoft/FreeHand/blob/main/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{ "https://github.com/microsoft/FreeHand/blob/main/docs/security.md", "https://github.com/microsoft/FreeHand" }, .env_markers = &freehand_env, .binary_names = if (builtin.os.tag == .windows)
+        &[_][]const u8{ "freehand", "freehand.exe" }
+    else
+        &[_][]const u8{"freehand"} },
     // github-copilot: NONE — GitHub Copilot (the desktop app) is closed-source; the product page and Terms of Service establish the product and its terms.
     // Its runtime has no headless launcher, so captures are manual.
     // Declared last (after zed) for the same leak reason as the other desktop apps: COPILOT_AGENT_SESSION_ID is exported into every child session of the app,

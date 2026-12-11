@@ -126,6 +126,7 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'codewhale'; Label = 'CodeWhale'; Probe = 'codewhale'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('brew', 'npm'); Windows = @('scoop', 'npm') } }
 	[pscustomobject]@{ Id = 'minimax-code'; Label = 'MiniMax Code (mcode)'; Probe = 'mcode'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('npm') } }
 	[pscustomobject]@{ Id = 'vibe'; Label = 'Mistral Vibe'; Probe = 'vibe'; Methods = @{ Darwin = @('uv'); Linux = @('uv'); Windows = @('uv') } }
+	[pscustomobject]@{ Id = 'freehand'; Label = 'Freehand'; Probe = 'freehand'; Methods = @{ Darwin = @('uv'); Linux = @('uv'); Windows = @('uv') } }
 	# scoop cursor-cli redirects CURSOR_CONFIG_DIR/DATA_DIR to its persist dir, so migrating an existing custom install needs a fresh login (the auth state stays in the old profile).
 	[pscustomobject]@{ Id = 'cursor'; Label = 'Cursor CLI (cursor-agent)'; Probe = 'cursor-agent'; Methods = @{ Darwin = @('brew', 'custom'); Linux = @('custom'); Windows = @('scoop', 'custom') } }
 	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @('npm'); Windows = @('scoop') } }
@@ -211,7 +212,7 @@ $WingetPackage = @{
 	codex = 'OpenAI.Codex'
 	chatgpt = 'OpenAI.ChatGPT'
 }
-$UvPackage = @{ vibe = 'mistral-vibe' }
+$UvPackage = @{ vibe = 'mistral-vibe'; freehand = 'freehand-ai' }
 # soar and flatpak ids stay empty until verified against the package indexes; the methods are wired so a verified id only needs one entry here.
 $SoarPackage = @{}
 $FlatpakPackage = @{}

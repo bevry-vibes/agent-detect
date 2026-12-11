@@ -3440,6 +3440,95 @@ fn appendZedConfigObservation(a: std.mem.Allocator, d: *Detection, path: []const
     d.raw.config_files = try obs_list.toOwnedSlice(a);
 }
 
+/// fold a Freehand session config's transport field + `api_base` onto the canonical provider id it actually names.
+/// `provider` is the transport (`openai-responses` | `openai-chat` | `anthropic` | `copilot`), not the provider: the endpoint
+/// host is the identity (the providerForBaseUrl precedent — an OpenRouter preset records provider `openai-chat` with an
+/// `openrouter.ai` base, a Gemini preset the same transport with `generativelanguage.googleapis.com`), so a known host wins.
+/// A host no fold names falls back to the transport's own provider (`anthropic` → anthropic, `openai-responses` → openai,
+/// `copilot` → github-copilot); `openai-chat` alone names no provider and resolves null (never-guess).
+fn freehandProviderId(provider_field: []const u8, api_base: []const u8) ?[]const u8 {
+    if (api_base.len > 0) {
+        if (providerForBaseUrl(api_base)) |found| return found;
+        if (std.mem.indexOf(u8, api_base, "generativelanguage.googleapis.com") != null) return "google";
+        if (std.mem.indexOf(u8, api_base, "aiplatform.googleapis.com") != null) return "google-vertex";
+        if (std.mem.indexOf(u8, api_base, "amazonaws.com") != null) return "amazon-bedrock";
+        if (std.mem.indexOf(u8, api_base, ".ai.azure.com") != null) return "azure-foundry";
+    }
+    if (std.mem.eql(u8, provider_field, "anthropic")) return "anthropic";
+    if (std.mem.eql(u8, provider_field, "openai-responses")) return "openai";
+    if (std.mem.eql(u8, provider_field, "copilot")) return "github-copilot";
+    return null;
+}
+
+/// Freehand detection (read-only). Ladder, most-specific first:
+/// 1. `$FREEHAND_SESSION/config.json` — the running session's own config (`provider` transport, `model`, `api_base`), written
+///    into the session directory at creation and reloaded per turn; FREEHAND_SESSION is set into every bash tool's env by the
+///    runtime, so a live `identify` always finds it. The service-facing keys (`auth`, `api_key_env`) are never read or recorded.
+/// 2. `$FREEHAND_HOME/config.json` (or `~/.freehand/config.json`) — the top-level `provider`/`model`/`api_base` mirror the
+///    defaults new sessions copy, so an ancestry-only match (env stripped) still resolves the configured pair.
+/// The provider dim folds via `freehandProviderId` (endpoint host first, then the transport); the Copilot transport's generic
+/// `auto` selector folds to copilotfusion inside this session only (the detectCopilot precedent).
+/// A missing/unreadable file or a null model leaves the dims unresolved (never-guess) — detection stays honest partial.
+fn detectFreehand(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    const cwd_dir = std.Io.Dir.cwd();
+    var path: ?[]const u8 = null;
+    var from_session = false;
+    if (env.get("FREEHAND_SESSION")) |sd| {
+        if (sd.len > 0) {
+            path = try std.fs.path.join(a, &.{ sd, "config.json" });
+            from_session = true;
+        }
+    }
+    if (path == null) {
+        const fh_home = env.get("FREEHAND_HOME") orelse (if (home.len > 0) try std.fmt.allocPrint(a, "{s}/.freehand", .{home}) else return);
+        if (fh_home.len == 0) return;
+        path = try std.fs.path.join(a, &.{ fh_home, "config.json" });
+    }
+    const cfg_path = path.?;
+    const data = cwd_dir.readFileAlloc(io, cfg_path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
+    defer a.free(data);
+    const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return;
+    defer parsed.deinit();
+    if (parsed.value != .object) return;
+    const root = parsed.value.object;
+
+    const model = jstr(root, "model") orelse return;
+    if (model.len == 0) return;
+    const provider_field = jstr(root, "provider") orelse "";
+    const api_base = jstr(root, "api_base") orelse "";
+
+    var fields = std.ArrayList(FieldObservation).empty;
+    defer fields.deinit(a);
+    try fields.append(a, .{ .dotted_path = "model", .value = model });
+    if (provider_field.len > 0) try fields.append(a, .{ .dotted_path = "provider", .value = provider_field });
+    if (api_base.len > 0) try fields.append(a, .{ .dotted_path = "api_base", .value = api_base });
+    const fields_slice = try fields.toOwnedSlice(a);
+    if (from_session) {
+        const obs = try a.alloc(FileObservation, 1);
+        obs[0] = .{ .path = cfg_path, .fields = fields_slice };
+        d.raw.session_files = obs;
+    } else {
+        const obs = try a.alloc(FileObservation, 1);
+        obs[0] = .{ .path = cfg_path, .fields = fields_slice };
+        d.raw.config_files = obs;
+    }
+
+    const prov = freehandProviderId(provider_field, api_base);
+    if (prov) |pn| {
+        try setProvider(a, d, pn);
+        // the evidence value is the endpoint the provider was folded from when the host decided it, else the transport field itself.
+        const host_decided = freehandProviderId("", api_base) != null;
+        const ev_field: []const u8 = if (host_decided) "api_base" else "provider";
+        const ev_value: []const u8 = if (host_decided) api_base else provider_field;
+        if (ev_value.len > 0) {
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = if (from_session) "session" else "config", .name = cfg_path, .field = ev_field, .value = ev_value });
+        }
+    }
+    const model_id = if (prov != null and std.mem.eql(u8, prov.?, "github-copilot")) copilotFusionModelId(model) else model;
+    try applyModel(a, d, model_id, model);
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = if (from_session) "session" else "config", .name = cfg_path, .field = "model", .value = model });
+}
+
 /// the ladder: resolve one closed axis from its training value and its setting value.
 /// Returns true (inactive — the conjunct passes), false (active — the conjunct fails), or null (undeterminable → the exit-9 nudge).
 /// The worst case wins (maintainer rulings, 2026-09-09 and 2026-09-10): enforced outranks the setting (a settings artifact may only steer telemetry, so it cannot prove the training stopped); an enabled setting outranks every remaining training value (hard evidence beats a claim, including a false never); disabled passes below enforced; opt-in/opt-out with nothing readable resolve active (assume the toggle sits in the training branch); NOASSERTION or null resolve undeterminable.
@@ -5234,6 +5323,8 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
             try detectAutoClaw(a, io, env, home, d);
         } else if (std.mem.eql(u8, r.name, "zed")) {
             try detectZed(a, io, env, home, d);
+        } else if (std.mem.eql(u8, r.name, "freehand")) {
+            try detectFreehand(a, io, env, home, d);
         }
         // detectors may set provider after model (e.g. a config file whose default_text_model line precedes its provider line), so compose the agent id once both dims are known rather than only inside applyModel.
         try setAgentId(a, d);
@@ -5265,6 +5356,21 @@ test "copilotFusionModelId: folds only Copilot's generic auto selector" {
     // the fold is exact — never a prefix match — so other selectors keep their own identity
     try std.testing.expectEqualStrings("autopilot", copilotFusionModelId("autopilot"));
     try std.testing.expectEqualStrings("gpt-5.2", copilotFusionModelId("gpt-5.2"));
+}
+
+test "freehandProviderId: endpoint host outranks the transport" {
+    // the observed live shape: openai-chat transport over the OpenRouter endpoint
+    try std.testing.expectEqualStrings("openrouter", freehandProviderId("openai-chat", "https://openrouter.ai/api/v1").?);
+    try std.testing.expectEqualStrings("google", freehandProviderId("openai-chat", "https://generativelanguage.googleapis.com/v1beta/openai").?);
+    try std.testing.expectEqualStrings("deepseek", freehandProviderId("openai-chat", "https://api.deepseek.com/v1").?);
+    try std.testing.expectEqualStrings("amazon-bedrock", freehandProviderId("anthropic", "https://bedrock-runtime.us-east-1.amazonaws.com/anthropic").?);
+    try std.testing.expectEqualStrings("azure-foundry", freehandProviderId("anthropic", "https://my-resource.services.ai.azure.com/anthropic").?);
+    // no known host: the transport's own provider, and openai-chat alone names none (never-guess)
+    try std.testing.expectEqualStrings("anthropic", freehandProviderId("anthropic", "").?);
+    try std.testing.expectEqualStrings("openai", freehandProviderId("openai-responses", "https://unknown.example/v1").?);
+    try std.testing.expectEqualStrings("github-copilot", freehandProviderId("copilot", "").?);
+    try std.testing.expect(freehandProviderId("openai-chat", "https://unknown.example/v1") == null);
+    try std.testing.expect(freehandProviderId("", "") == null);
 }
 
 test "tomlStringValue: top-level scalar only" {

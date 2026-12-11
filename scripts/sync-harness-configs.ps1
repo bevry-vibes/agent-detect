@@ -109,6 +109,7 @@ $HarnessPaths = @{
 	hermes      = @('.hermes/')
 	goose       = @('.config/goose/', '$APPDATA/Block/goose/')
 	zcode       = @('.zcode/')
+	freehand    = @('.freehand/')
 }
 
 $Selected = if ($Harness) {

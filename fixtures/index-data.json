@@ -117,6 +117,7 @@
         "mistrallarge4",
         "mistralnemoinstruct2407",
         "mistralsmall3",
+        "museember11",
         "musespark12",
         "musespark13",
         "nemotron35lightning",
@@ -287,6 +288,131 @@
         "deepseekv41flash",
         "deepseekv4flash",
         "deepseekv4pro"
+      ]
+    },
+    {
+      "label": "Freehand",
+      "short_title": null,
+      "name": "freehand",
+      "id": "freehand",
+      "license": "MIT",
+      "open_training": "never",
+      "closed_training": "never",
+      "reciprocity_scandal": false,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "amazonbedrock",
+        "anthropic",
+        "azurefoundry",
+        "deepseek",
+        "githubcopilot",
+        "google",
+        "googlevertex",
+        "groq",
+        "minimax",
+        "mistral",
+        "moonshotai",
+        "openai",
+        "openrouter",
+        "xai",
+        "zai"
+      ],
+      "models": [
+        "claudefable5",
+        "claudeopus4",
+        "claudeopus5",
+        "claudesonnet4",
+        "claudesonnet5",
+        "copilotfusion",
+        "deepseekr1",
+        "deepseekv32",
+        "deepseekv41flash",
+        "deepseekv4flash",
+        "deepseekv4pro",
+        "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
+        "gemini25pro",
+        "gemini35flash",
+        "gemini3pro",
+        "gemma426ba4b",
+        "gemma431b",
+        "glm46",
+        "glm47",
+        "glm47flash",
+        "glm5",
+        "glm51",
+        "glm52",
+        "glm53",
+        "glm53flash",
+        "gpt4o",
+        "gpt52",
+        "gpt55",
+        "gpt56luna",
+        "gpt56sol",
+        "gpt5mini",
+        "gptoss120b",
+        "gptoss20b",
+        "grok4",
+        "grok420",
+        "grok45",
+        "grok46",
+        "hy3",
+        "hy4",
+        "hy4flash",
+        "hy4preview",
+        "inkling",
+        "inkling2small",
+        "inklingsmall",
+        "kimik2",
+        "kimik25",
+        "kimik26",
+        "kimik27code",
+        "kimik3",
+        "lagunas21",
+        "lagunaxs21",
+        "lfm317b",
+        "ling30flash",
+        "ling30flashvl",
+        "ling32flash",
+        "llama318b",
+        "llama3370b",
+        "llama4",
+        "llama4maverick",
+        "mimov25",
+        "mimov25pro",
+        "minimaxm25",
+        "minimaxm27",
+        "minimaxm3",
+        "minimaxm31flash",
+        "minimaxm4",
+        "mistrallarge3",
+        "mistrallarge4",
+        "mistralsmall3",
+        "museember11",
+        "musespark12",
+        "nemotron35lightning",
+        "nemotron3nano",
+        "nemotron3super",
+        "nemotron3ultra",
+        "nexn25mini",
+        "nexn25pro",
+        "nexn26",
+        "northminicode",
+        "particle1",
+        "phi4",
+        "phi4mini",
+        "qwen3235ba22b",
+        "qwen35397ba17b",
+        "qwen37flash",
+        "qwen37plus",
+        "qwen3827b",
+        "qwen38flash",
+        "qwen38max",
+        "qwen3coder",
+        "qwen4max",
+        "step37flash"
       ]
     },
     {
@@ -525,6 +651,7 @@
         "minimaxm31flash",
         "minimaxm4",
         "museember10",
+        "museember11",
         "musespark12",
         "musespark13",
         "musewonder10",
@@ -657,6 +784,7 @@
         "minimaxm3",
         "minimaxm31flash",
         "minimaxm4",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron35supervl",
@@ -774,6 +902,7 @@
         "minimaxm31flash",
         "minimaxm4",
         "mistralnemoinstruct2407",
+        "museember11",
         "musespark12",
         "musespark13",
         "nemotron35lightning",
@@ -950,6 +1079,7 @@
         "minimaxm3",
         "minimaxm4",
         "mistralsmall3",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron3nano",
@@ -1213,6 +1343,7 @@
         "mistrallarge4",
         "mistralnemoinstruct2407",
         "mistralsmall3",
+        "museember11",
         "musespark12",
         "musespark13",
         "nemotron35lightning",
@@ -1419,6 +1550,7 @@
         "qwen4max"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "opencode"
       ]
@@ -1457,6 +1589,7 @@
         "deepseekv32"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1472,6 +1605,7 @@
         "claudesonnet4"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "kilo",
         "pi"
@@ -1545,6 +1679,7 @@
         "phi4mini"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1751,6 +1886,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -1819,6 +1955,7 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp"
@@ -1864,6 +2001,7 @@
         "gemini35flash"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1897,6 +2035,7 @@
         "gemini35flash"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1930,6 +2069,7 @@
         "llama4"
       ],
       "harnesses": [
+        "freehand",
         "opencode",
         "pi"
       ]
@@ -2147,6 +2287,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2189,6 +2330,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "opencode",
         "pi",
         "vibe"
@@ -2212,6 +2354,7 @@
         "kimik3"
       ],
       "harnesses": [
+        "freehand",
         "kimicode",
         "pi"
       ]
@@ -2411,6 +2554,7 @@
         "gpt4o"
       ],
       "harnesses": [
+        "freehand",
         "qwen"
       ]
     },
@@ -2642,6 +2786,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm4",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron3nano",
@@ -2665,6 +2810,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2877,6 +3023,7 @@
         "grok46"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "pi",
         "qwen"
@@ -2911,6 +3058,7 @@
         "glm52"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "kilo"
       ]
@@ -3028,6 +3176,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3107,6 +3256,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3135,6 +3285,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3181,6 +3332,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3213,6 +3365,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3324,6 +3477,7 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp"
@@ -3362,6 +3516,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3395,6 +3550,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3447,6 +3603,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3497,6 +3654,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3534,6 +3692,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3580,6 +3739,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3670,6 +3830,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3713,6 +3874,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3759,6 +3921,7 @@
       "harnesses": [
         "cline",
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3806,6 +3969,7 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp",
@@ -3846,6 +4010,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3981,6 +4146,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4011,6 +4177,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4040,6 +4207,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4072,6 +4240,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4101,6 +4270,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4132,6 +4302,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4188,6 +4359,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4235,6 +4407,7 @@
         "cline",
         "crush",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4273,6 +4446,7 @@
       "harnesses": [
         "autoclaw",
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4318,6 +4492,7 @@
       "harnesses": [
         "autoclaw",
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4386,6 +4561,7 @@
       "harnesses": [
         "cline",
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -4417,6 +4593,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -4448,6 +4625,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -4476,6 +4654,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4506,6 +4685,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4536,6 +4716,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4689,6 +4870,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4719,6 +4901,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4788,6 +4971,7 @@
         "xai"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "pi",
         "qwen"
@@ -4810,6 +4994,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4844,6 +5029,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "goose",
         "hermes",
@@ -4876,6 +5062,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4980,6 +5167,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5007,6 +5195,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5037,6 +5226,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5064,6 +5254,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5109,6 +5300,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5149,6 +5341,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5172,6 +5365,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5349,6 +5543,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5387,6 +5582,7 @@
         "cline",
         "crush",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5429,6 +5625,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5467,6 +5664,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5514,6 +5712,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5566,6 +5765,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5593,6 +5793,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5619,6 +5820,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5667,6 +5869,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5689,6 +5892,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5713,6 +5917,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5790,6 +5995,7 @@
         "vercel"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "omp",
         "opencode",
@@ -5817,6 +6023,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "opencode",
@@ -5838,6 +6045,7 @@
         "groq"
       ],
       "harnesses": [
+        "freehand",
         "opencode",
         "pi"
       ]
@@ -5863,6 +6071,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5975,6 +6184,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6006,6 +6216,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6120,6 +6331,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6161,6 +6373,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6205,6 +6418,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6238,6 +6452,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6270,6 +6485,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6299,6 +6515,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "opencode",
         "pi",
         "vibe"
@@ -6322,6 +6539,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "opencode",
         "pi",
         "vibe"
@@ -6382,6 +6600,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "omp",
         "opencode",
         "pi",
@@ -6422,6 +6641,31 @@
       ]
     },
     {
+      "label": "Muse Ember 1.1",
+      "short_title": null,
+      "name": "muse-ember-1.1",
+      "id": "museember11",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "muse-ember-1.1:free"
+      ],
+      "providers": [
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
       "label": "Muse Spark 1.2",
       "short_title": null,
       "name": "muse-spark-1.2",
@@ -6445,6 +6689,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -6539,6 +6784,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6590,6 +6836,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6622,6 +6869,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6653,6 +6901,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6676,6 +6925,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6698,6 +6948,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6721,6 +6972,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6747,6 +6999,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6834,6 +7087,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6857,6 +7111,7 @@
         "kilo"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "kilo",
         "omp"
@@ -6877,6 +7132,7 @@
         "nanogpt"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "omp"
       ]
@@ -6955,6 +7211,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7015,6 +7272,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7062,6 +7320,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7190,6 +7449,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7221,6 +7481,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -7254,6 +7515,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7284,6 +7546,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -7318,6 +7581,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -7367,6 +7631,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -7532,6 +7797,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -7781,6 +8047,7 @@
       "inkling2small",
       "lfm317b",
       "ling32flash",
+      "museember11",
       "nemotron35lightning",
       "nemotron35supervl",
       "nemotron3nanoomni",
@@ -8839,6 +9106,596 @@
       "reciprocal": false
     },
     "dsh-deepseek-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-glm52": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen38flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen3coder": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-amazonbedrock-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-anthropic-claudesonnet4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-deepseekr1": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-kimik25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-kimik26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-kimik27code": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-phi4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-phi4mini": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-githubcopilot-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-copilotfusion": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gemini3pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-google-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-google-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-googlevertex-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-googlevertex-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-groq-gptoss120b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama318b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama3370b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-minimax-minimaxm25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm27": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistrallarge3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistrallarge4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistralsmall3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik27code": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openai-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudeopus4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudesonnet4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-deepseekr1": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-dots3notepreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gemma431b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm46": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm47": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm47flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm5": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm51": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm52": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm53": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm53flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gptoss120b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gptoss20b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4preview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-inkling": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-inklingsmall": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik2": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik27code": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lagunas21": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lagunaxs21": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling30flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-llama4maverick": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-mimov25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-mimov25pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm27": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-museember11": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "freehand-openrouter-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3super": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3ultra": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn25mini": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn25pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-northminicode": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen37flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3827b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen38flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3coder": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-step37flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-xai-grok4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-zai-glm52": {
       "platforms": [],
       "reciprocal": false
     },
