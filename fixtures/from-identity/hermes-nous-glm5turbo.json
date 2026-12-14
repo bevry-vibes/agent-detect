@@ -1,0 +1,134 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Hermes Agent",
+      "harness_short_title": "Hermes",
+      "harness_name": "hermes",
+      "harness_id": "hermes",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "Nous",
+      "provider_name": "nous",
+      "provider_id": "nous",
+      "provider_closed_training": "opt-out",
+      "provider_open_training": "opt-out",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": false,
+      "model_label": "GLM-5-Turbo",
+      "model_short_title": null,
+      "model_name": "glm-5-turbo",
+      "model_id": "glm5turbo",
+      "model_openness": "closed",
+      "model_open_training": null,
+      "model_closed_training": null,
+      "model_license": "NONE",
+      "model_reciprocity": false,
+      "agent_id": "hermes-nous-glm5turbo",
+      "reciprocal": false
+    },
+    "trailer co-author": "Co-authored-by: Hermes Agent · GLM-5-Turbo <hermes-nous-glm5turbo@local>",
+    "trailer assisted-by": "Assisted-by: Hermes Agent · GLM-5-Turbo <hermes-nous-glm5turbo@local>",
+    "found": {
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "harness-urls": [
+        "https://github.com/NousResearch/hermes-agent",
+        "https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://portal.nousresearch.com/privacy",
+        "https://portal.nousresearch.com/terms"
+      ],
+      "model-urls": [
+        "https://docs.z.ai/guides/llm/glm-5-turbo",
+        "https://openrouter.ai/z-ai/glm-5-turbo"
+      ],
+      "scandal-urls": []
+    },
+    "explain": {
+      "state": "not-reciprocal",
+      "identity": {
+        "harness": "hermes",
+        "provider": "nous",
+        "model": "glm5turbo"
+      },
+      "reasons": [
+        {
+          "entity": "provider",
+          "code": "provider-closed-opt",
+          "values": [
+            {
+              "name": "closed_training",
+              "value": "opt-out"
+            }
+          ],
+          "summary": "the Nous provider may train on user data (closed_training = opt-out) with no readable opt-out",
+          "sources": [
+            "https://portal.nousresearch.com/privacy",
+            "https://portal.nousresearch.com/terms"
+          ],
+          "actions": [
+            {
+              "kind": "switch-entity",
+              "instruction": "switch the provider to a reciprocal one to comply with the policy (e.g. cline-pass, cline, goose, deepseek-flash, deepseek)"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        },
+        {
+          "entity": "model",
+          "code": "model-closed",
+          "values": [
+            {
+              "name": "openness",
+              "value": "closed"
+            }
+          ],
+          "summary": "the GLM-5-Turbo model has closed weights (openness = closed)",
+          "sources": [
+            "https://docs.z.ai/guides/llm/glm-5-turbo",
+            "https://openrouter.ai/z-ai/glm-5-turbo"
+          ],
+          "actions": [
+            {
+              "kind": "switch-entity",
+              "instruction": "switch the model to a reciprocal one to comply with the policy (e.g. kimi-k3, glm-5.2, minimax-m3, minimax-m3.1-flash, minimax-m2.7)"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        }
+      ]
+    },
+    "explain.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed"
+    ],
+    "check-reciprocal": "not reciprocal",
+    "check-reciprocal.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed",
+      "  - provider: the Nous provider may train on user data (closed_training = opt-out) with no readable opt-out (see: agent-detect explain)",
+      "  - model: the GLM-5-Turbo model has closed weights (openness = closed) (see: agent-detect explain)"
+    ]
+  },
+  "meta": {
+    "updated_at": 1797230560
+  }
+}

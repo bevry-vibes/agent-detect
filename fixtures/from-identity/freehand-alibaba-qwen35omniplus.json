@@ -1,0 +1,105 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Freehand",
+      "harness_short_title": null,
+      "harness_name": "freehand",
+      "harness_id": "freehand",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "Alibaba",
+      "provider_name": "alibaba",
+      "provider_id": "alibaba",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "Qwen3.5 Omni Plus",
+      "model_short_title": null,
+      "model_name": "qwen3.5-omni-plus",
+      "model_id": "qwen35omniplus",
+      "model_openness": "closed",
+      "model_open_training": null,
+      "model_closed_training": null,
+      "model_license": null,
+      "model_reciprocity": false,
+      "agent_id": "freehand-alibaba-qwen35omniplus",
+      "reciprocal": false
+    },
+    "trailer co-author": "Co-authored-by: Freehand · Qwen3.5 Omni Plus <freehand-alibaba-qwen35omniplus@local>",
+    "trailer assisted-by": "Assisted-by: Freehand · Qwen3.5 Omni Plus <freehand-alibaba-qwen35omniplus@local>",
+    "found": {
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "harness-urls": [
+        "https://github.com/microsoft/FreeHand",
+        "https://github.com/microsoft/FreeHand/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://help.aliyun.com/en/model-studio/privacy-notice",
+        "https://www.alibabacloud.com/help/en/model-studio/faq-about-alibaba-cloud-model-studio"
+      ],
+      "model-urls": [
+        "https://qwen.ai/"
+      ],
+      "scandal-urls": []
+    },
+    "explain": {
+      "state": "not-reciprocal",
+      "identity": {
+        "harness": "freehand",
+        "provider": "alibaba",
+        "model": "qwen35omniplus"
+      },
+      "reasons": [
+        {
+          "entity": "model",
+          "code": "model-closed",
+          "values": [
+            {
+              "name": "openness",
+              "value": "closed"
+            }
+          ],
+          "summary": "the Qwen3.5 Omni Plus model has closed weights (openness = closed)",
+          "sources": [
+            "https://qwen.ai/"
+          ],
+          "actions": [
+            {
+              "kind": "switch-entity",
+              "instruction": "switch the model to a reciprocal one to comply with the policy (e.g. kimi-k3, glm-5.2, minimax-m3, minimax-m3.1-flash, minimax-m2.7)"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        }
+      ]
+    },
+    "explain.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed"
+    ],
+    "check-reciprocal": "not reciprocal",
+    "check-reciprocal.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed",
+      "  - model: the Qwen3.5 Omni Plus model has closed weights (openness = closed) (see: agent-detect explain)"
+    ]
+  },
+  "meta": {
+    "updated_at": 1797230559
+  }
+}

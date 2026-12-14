@@ -101,6 +101,14 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "pixtral-large-2502", .label = "Pixtral Large 2502", .openness = null, .license = null, .sources = &.{ "https://openrouter.ai/mistralai/pixtral-large-2502", "https://mistral.ai/licenses/MRL-0.1.md" } },
     // qwen3.7-plus: closed — API-only; no official weights. Same qwen.ai linkage as qwen3.8-max above.
     .{ .name = "qwen3.7-plus", .label = "Qwen3.7-Plus", .openness = "closed", .sources = &.{ "https://qwen.ai/", "https://qwen.ai/blog?id=qwen3.7-plus" } },
+    // qwen-plus / qwen3-coder-plus / qwen3.5-omni-plus / qwen-vl-plus / qwen-mt-plus / qwq-plus / qwen3-vl-plus: closed — API-only variants; no official weights. Each is a distinct policy surface from its open-weight base (qwen3.5, qwen3, qwen3-coder), so none fold into the base. Same qwen.ai linkage.
+    .{ .name = "qwen-plus", .label = "Qwen Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3-coder-plus", .label = "Qwen3 Coder Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3.5-omni-plus", .label = "Qwen3.5 Omni Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen-vl-plus", .label = "Qwen-VL Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen-mt-plus", .label = "Qwen MT Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwq-plus", .label = "QwQ Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3-vl-plus", .label = "Qwen3-VL Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
     // deepseek-v4-pro: open-weight — the larger sibling of deepseek-v4-flash; HF card + MIT LICENSE.
     // variations: the same MMDD release-date stamp as the flash sibling, here 0813 (catalogued: `deepseek/deepseek-v4-pro-0813`, HF `deepseek-ai/DeepSeek-V4-Pro-0813`) — folded per DESIGN #13 so the dated id can never land as its own rule;
     // the tdpsk_ spelling is AutoClaw's channel prefix + the 202606 YYYYMM stamp (observed in the runtime config catalog, 2026-09-06) — same folding.
@@ -202,6 +210,10 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "phi-4-mini", .label = "Phi-4 Mini", .openness = "open-weight", .sources = &.{ "https://huggingface.co/microsoft/phi-4-mini-instruct", "https://huggingface.co/microsoft/phi-4-mini-instruct/blob/main/LICENSE" } },
     // command-a: open-weight — Cohere Command A; HF card + LICENSE.
     .{ .name = "command-a", .label = "Command A", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereForAI/c4ai-command-a-03-2025", "https://huggingface.co/CohereForAI/c4ai-command-a-03-2025/blob/main/LICENSE" } },
+    // command-a-plus: open-weight — Cohere Command A+ (05-2026); the HF card is gated (the API returns 401), so weights are available on access, not public. Same Cohere HF linkage as command-a, distinct model.
+    .{ .name = "command-a-plus", .label = "Command A Plus", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereLabs/c4ai-command-a-plus-05-2026", "https://huggingface.co/CohereLabs/c4ai-command-a-plus-05-2026/blob/main/LICENSE" } },
+    // command-r-plus: open-weight — Cohere Command R+ (08-2024); HF card + LICENSE.
+    .{ .name = "command-r-plus", .label = "Command R Plus", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024", "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024/blob/main/LICENSE" } },
     // north-mini-code: open-weight — Cohere Labs North Mini Code; Apache-2.0 (added by the 2026-09-20 free-axis refresh — free on OpenRouter, clears the evergreen set).
     // variations: the free-tier spellings (observed on Kilo Gateway: `cohere/north-mini-code:free` → `northminicodefree`).
     .{ .name = "north-mini-code", .label = "North Mini Code", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/North-Mini-Code-1.0", "https://huggingface.co/CohereLabs/North-Mini-Code-1.0/blob/main/LICENSE" }, .variations = &.{ "north-mini-code:free", "cohere/north-mini-code:free" } },
@@ -375,6 +387,8 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "reflection-beam", .label = "Reflection Beam", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Beam-1.0-501B-A23B", "https://huggingface.co/reflection/Beam-1.0-501B-A23B/blob/main/LICENSE", "https://huggingface.co/blog/reflection-beam" }, .variations = &.{ "beam-free", "reflection-beam-free", "beam-contributor" } },
     // solar-mini-4: closed — Upstage Solar Mini 4 (35B/3B active); API-only, no public weights → NONE. Free on Cline Pass (2026-10).
     .{ .name = "solar-mini-4", .label = "Solar Mini 4", .openness = "closed", .license = "NONE", .sources = &.{"https://console.upstage.ai/docs/models/solar-mini-4"} },
+    // solar-mini-4-5: closed — Upstage Solar Mini 4.5 (34B total / 3B active), released 2026-12-03; API-only, no public weights (self-hosting on request) → NONE. The 90% promotional discount through 2026-12-15 is a price event, not a free tier; the `:free` suffix folds here per DESIGN #13 (tier spellings are variations — same weights as the paid lane it rides). The deprecated `solar-mini-4-5-preview` and the versioned build `solar-mini-4-5-261203` route/are this model per the Upstage catalog.
+    .{ .name = "solar-mini-4-5", .label = "Solar Mini 4.5", .openness = "closed", .license = "NONE", .sources = &.{"https://console.upstage.ai/docs/models/solar-mini-4-5"}, .variations = &.{"solar-mini-4-5:free", "solar-mini-4-5-261203", "solar-mini-4-5-preview"} },
     // mimo-v2.6-pro: open-weight — Xiaomi MiMo V2.6 Pro (the larger sibling of the Flash); MIT weights on HF, released 2026-10-28.
     .{ .name = "mimo-v2.6-pro", .label = "MiMo V2.6 Pro", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL", "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/LICENSE", "https://mimo.xiaomi.com/mimo-v2-6" }, .variations = &.{"MiMo-V2.6-Pro-RL"} },
     // mimo-v2.6-flash: open-weight — Xiaomi MiMo V2.6 Flash; the weights are downloadable (open-weight per the conservative hosted-API tier).

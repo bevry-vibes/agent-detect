@@ -405,13 +405,22 @@
         "phi4mini",
         "qwen3235ba22b",
         "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
+        "qwen36plus",
         "qwen37flash",
         "qwen37plus",
         "qwen3827b",
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
         "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
         "step37flash"
       ]
     },
@@ -549,6 +558,7 @@
         "zai"
       ],
       "models": [
+        "amazonergo",
         "bigpickle",
         "claudefable5",
         "claudefable52",
@@ -561,7 +571,10 @@
         "claudesonnet55",
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "copilotfusion",
+        "daisyrose27b",
         "deepseekr1",
         "deepseekv32",
         "deepseekv41flash",
@@ -569,8 +582,10 @@
         "deepseekv4pro",
         "dots3notepreview",
         "ernie55flashpreview",
+        "ernielightdt10",
         "flint40b",
         "gemini25pro",
+        "gemini31pro",
         "gemini35flash",
         "gemini3flash",
         "gemini3pro",
@@ -578,6 +593,7 @@
         "gemini4carbon",
         "gemini4hydrogen",
         "gemini4neon",
+        "gemma327b",
         "gemma426ba4b",
         "gemma431b",
         "glm46",
@@ -588,6 +604,8 @@
         "glm52",
         "glm53",
         "glm53flash",
+        "glm54",
+        "glm5turbo",
         "glyphcluster",
         "gpt4o",
         "gpt52",
@@ -615,6 +633,7 @@
         "hy4preview",
         "iceman",
         "inkling",
+        "inkling2mini",
         "inkling2small",
         "inklingsmall",
         "jev113",
@@ -636,11 +655,13 @@
         "ling30flash",
         "ling30flashvl",
         "ling32flash",
+        "lingsante31airvl",
         "llama318b",
         "llama3370b",
         "llama4maverick",
         "longcat20",
         "longcat25",
+        "midmk30pro",
         "mimov25",
         "mimov25pro",
         "mimov26flash",
@@ -650,6 +671,8 @@
         "minimaxm3",
         "minimaxm31flash",
         "minimaxm4",
+        "mistrallarge4",
+        "motif3",
         "museember10",
         "museember11",
         "musespark12",
@@ -671,6 +694,7 @@
         "qwen3235ba22b",
         "qwen332b",
         "qwen35397ba17b",
+        "qwen35omniplus",
         "qwen35plus",
         "qwen3627b",
         "qwen36plus",
@@ -680,9 +704,18 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen435ba3b",
         "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
         "reflectionbeam",
+        "solarmini45",
         "step37flash",
+        "step5",
         "step5preview",
         "subqsavant14",
         "tidepoolalpha",
@@ -1011,6 +1044,8 @@
         "claudesonnet5",
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "copilotfusion",
         "deepseekr1",
         "deepseekv32",
@@ -1222,6 +1257,7 @@
         "qwen3235ba22b",
         "qwen332b",
         "qwen35397ba17b",
+        "qwen35omniplus",
         "qwen35plus",
         "qwen3627b",
         "qwen36max",
@@ -1232,7 +1268,13 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
         "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
         "reflectionbeam",
         "solarmini4",
         "step37flash",
@@ -1543,11 +1585,20 @@
         "glm52",
         "qwen3235ba22b",
         "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
+        "qwen36plus",
         "qwen37plus",
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
-        "qwen4max"
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus"
       ],
       "harnesses": [
         "freehand",
@@ -2085,6 +2136,8 @@
       "models": [
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "glm47flash",
         "gptoss120b",
         "ling261t",
@@ -2418,7 +2471,116 @@
       "closed_training": "opt-out",
       "reciprocity_scandal": false,
       "variations": [],
-      "models": [],
+      "models": [
+        "amazonergo",
+        "claudefable5",
+        "claudefable52",
+        "claudehaiku55",
+        "claudeopus5",
+        "claudeopus55",
+        "claudesonnet5",
+        "claudesonnet55",
+        "commandaplus",
+        "commandrplus",
+        "daisyrose27b",
+        "deepseekv32",
+        "deepseekv41flash",
+        "deepseekv4flash",
+        "deepseekv4pro",
+        "ernie55flashpreview",
+        "ernielightdt10",
+        "gemini31pro",
+        "gemini35flash",
+        "gemini3flash",
+        "gemini4argon",
+        "gemini4carbon",
+        "gemini4hydrogen",
+        "gemini4neon",
+        "gemma327b",
+        "gemma426ba4b",
+        "gemma431b",
+        "glm46",
+        "glm47",
+        "glm47flash",
+        "glm5",
+        "glm51",
+        "glm52",
+        "glm53",
+        "glm53flash",
+        "glm54",
+        "glm5turbo",
+        "gpt4o",
+        "gpt52",
+        "gpt55",
+        "gpt56luna",
+        "gpt56sol",
+        "gpt5mini",
+        "gpt61sol",
+        "gpt62astra",
+        "gpt62sol",
+        "gpt6astra",
+        "gpt6luna",
+        "gpt6sol",
+        "gptoss120b",
+        "gptoss20b",
+        "grok420",
+        "grok45",
+        "grok46",
+        "grok47",
+        "hy4",
+        "hy4flash",
+        "inkling",
+        "inkling2mini",
+        "inkling2small",
+        "inklingsmall",
+        "kimik25",
+        "kimik26",
+        "kimik27code",
+        "kimik3",
+        "kimik31pro",
+        "lfm317b",
+        "ling30flash",
+        "ling30flashvl",
+        "ling32flash",
+        "lingsante31airvl",
+        "llama3370b",
+        "llama4maverick",
+        "midmk30pro",
+        "mimov26flash",
+        "mimov26pro",
+        "minimaxm25",
+        "minimaxm27",
+        "minimaxm3",
+        "minimaxm31flash",
+        "mistrallarge4",
+        "motif3",
+        "museember10",
+        "musespark12",
+        "musespark13",
+        "musewonder10",
+        "nemotron35lightning",
+        "nemotron35supervl",
+        "nemotron3super",
+        "nemotron3ultra",
+        "particle1",
+        "qwen3235ba22b",
+        "qwen332b",
+        "qwen35397ba17b",
+        "qwen35plus",
+        "qwen3627b",
+        "qwen36plus",
+        "qwen37flash",
+        "qwen37plus",
+        "qwen3827b",
+        "qwen38flash",
+        "qwen38max",
+        "qwen435ba3b",
+        "qwen4max",
+        "qwenplus",
+        "solarmini45",
+        "step37flash",
+        "step5"
+      ],
       "harnesses": [
         "hermes"
       ]
@@ -3118,8 +3280,12 @@
       "variations": [
         "ergo"
       ],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Big Pickle",
@@ -3169,6 +3335,7 @@
         "cursor",
         "gmicloud",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -3196,6 +3363,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -3227,6 +3395,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -3278,6 +3447,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -3305,6 +3475,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -3357,6 +3528,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -3386,6 +3558,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -3463,6 +3636,44 @@
       ]
     },
     {
+      "label": "Command A Plus",
+      "short_title": null,
+      "name": "command-a-plus",
+      "id": "commandaplus",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "huggingface",
+        "nous"
+      ],
+      "harnesses": [
+        "hermes",
+        "omp"
+      ]
+    },
+    {
+      "label": "Command R Plus",
+      "short_title": null,
+      "name": "command-r-plus",
+      "id": "commandrplus",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "huggingface",
+        "nous"
+      ],
+      "harnesses": [
+        "hermes",
+        "omp"
+      ]
+    },
+    {
       "label": "Copilot Fusion",
       "short_title": null,
       "name": "copilotfusion",
@@ -3493,8 +3704,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "DeepSeek R1",
@@ -3542,6 +3757,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "ollamacloud",
         "openrouter",
@@ -3586,6 +3802,7 @@
         "deepseekflash",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -3640,6 +3857,7 @@
         "hyper",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -3684,6 +3902,7 @@
       ],
       "providers": [
         "deepseek",
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -3826,6 +4045,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -3848,8 +4068,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Flint 40B",
@@ -3943,6 +4167,7 @@
       "providers": [
         "cursor",
         "gmicloud",
+        "nous",
         "opencode",
         "vercel"
       ],
@@ -3986,8 +4211,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Gemini 3.5 Flash",
@@ -4003,6 +4232,7 @@
         "google",
         "googlevertex",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel",
@@ -4030,6 +4260,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -4053,6 +4284,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4071,6 +4303,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4089,6 +4322,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4120,9 +4354,11 @@
       "closed_training": null,
       "variations": [],
       "providers": [
-        "nanogpt"
+        "nanogpt",
+        "nous"
       ],
       "harnesses": [
+        "hermes",
         "omp"
       ]
     },
@@ -4141,6 +4377,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -4171,6 +4408,7 @@
       "providers": [
         "cerebras",
         "chutes",
+        "nous",
         "ollamacloud",
         "openrouter",
         "phala"
@@ -4200,6 +4438,7 @@
       "providers": [
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "openrouter",
@@ -4233,6 +4472,7 @@
         "deepinfra",
         "gmicloud",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "openrouter",
@@ -4263,6 +4503,7 @@
         "deepinfra",
         "huggingface",
         "kilo",
+        "nous",
         "novitaai",
         "openrouter",
         "vercel",
@@ -4293,6 +4534,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "opencodego",
@@ -4325,10 +4567,12 @@
         "zai_glm-5-turbo"
       ],
       "providers": [
-        "autoclaw"
+        "autoclaw",
+        "nous"
       ],
       "harnesses": [
-        "autoclaw"
+        "autoclaw",
+        "hermes"
       ]
     },
     {
@@ -4348,6 +4592,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -4393,6 +4638,7 @@
         "hyper",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -4435,6 +4681,7 @@
         "clinepass",
         "deepinfra",
         "kilo",
+        "nous",
         "ollamacloud",
         "opencode",
         "opencodego",
@@ -4481,6 +4728,7 @@
         "deepinfra",
         "kilo",
         "nebius",
+        "nous",
         "ollamacloud",
         "opencode",
         "opencodego",
@@ -4515,8 +4763,12 @@
       "variations": [
         "glm-5.4[1m]"
       ],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Glyph Cluster",
@@ -4554,6 +4806,7 @@
         "gmicloud",
         "kilo",
         "nanogpt",
+        "nous",
         "openai",
         "openrouter",
         "vercel"
@@ -4586,6 +4839,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -4617,6 +4871,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -4648,6 +4903,7 @@
       "providers": [
         "azurefoundry",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -4677,6 +4933,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -4709,6 +4966,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -4736,6 +4994,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4754,6 +5013,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -4777,6 +5037,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4795,6 +5056,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4815,6 +5077,7 @@
         "gpt-6.2-astra-pro"
       ],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4833,6 +5096,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -4860,6 +5124,7 @@
         "kilo",
         "nanogpt",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -4893,6 +5158,7 @@
       "providers": [
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "nvidia",
         "openrouter",
@@ -4989,6 +5255,7 @@
       "variations": [],
       "providers": [
         "kilo",
+        "nous",
         "openrouter",
         "xai"
       ],
@@ -5018,6 +5285,7 @@
         "githubcopilot",
         "gmicloud",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -5054,6 +5322,7 @@
       "providers": [
         "azurefoundry",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -5084,6 +5353,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -5189,6 +5459,7 @@
       "variations": [],
       "providers": [
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "vercel"
@@ -5219,6 +5490,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -5296,6 +5568,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -5318,8 +5591,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Inkling 2 Small",
@@ -5335,6 +5612,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -5361,6 +5639,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -5570,6 +5849,7 @@
         "hyper",
         "kilo",
         "moonshotai",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -5613,6 +5893,7 @@
         "hyper",
         "kilo",
         "moonshotai",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -5654,6 +5935,7 @@
         "kilo",
         "moonshotai",
         "nebius",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -5698,6 +5980,7 @@
         "kimicoding",
         "moonshotai",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -5734,6 +6017,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencodego"
       ],
       "harnesses": [
@@ -5816,6 +6100,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -5864,6 +6149,7 @@
       "providers": [
         "kilo",
         "nanogpt",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -5888,6 +6174,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -5913,6 +6200,7 @@
         "ling-3.2-flash:free"
       ],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -5950,8 +6238,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "LingSante 3.1 Flash",
@@ -6017,6 +6309,7 @@
       "providers": [
         "groq",
         "hyper",
+        "nous",
         "phala",
         "vercel"
       ],
@@ -6065,6 +6358,7 @@
       "providers": [
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -6160,8 +6454,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "MiMo V2.5",
@@ -6239,6 +6537,7 @@
         "mimo-v2.6-flash-free"
       ],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -6259,6 +6558,7 @@
         "MiMo-V2.6-Pro-RL"
       ],
       "providers": [
+        "nous",
         "xiaomi"
       ],
       "harnesses": [
@@ -6321,6 +6621,7 @@
         "deepinfra",
         "kilo",
         "minimax",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -6362,6 +6663,7 @@
         "hyper",
         "kilo",
         "minimax",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -6407,6 +6709,7 @@
         "minimax",
         "minimaxcode",
         "nebius",
+        "nous",
         "nvidia",
         "ollamacloud",
         "opencode",
@@ -6447,7 +6750,8 @@
         "minimax-m3.1-flash-free"
       ],
       "providers": [
-        "minimax"
+        "minimax",
+        "nous"
       ],
       "harnesses": [
         "cline",
@@ -6535,11 +6839,13 @@
         "Mistral-Large-4-1T-A52B"
       ],
       "providers": [
-        "mistral"
+        "mistral",
+        "nous"
       ],
       "harnesses": [
         "cline",
         "freehand",
+        "hermes",
         "opencode",
         "pi",
         "vibe"
@@ -6617,8 +6923,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Muse Ember 1.0",
@@ -6633,6 +6943,7 @@
         "muse-ember"
       ],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -6682,6 +6993,7 @@
       "providers": [
         "kilo",
         "meta",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -6712,6 +7024,7 @@
         "muse-spark-1.3-contributor"
       ],
       "providers": [
+        "nous",
         "opencode",
         "opencodego"
       ],
@@ -6735,6 +7048,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -6757,6 +7071,7 @@
       "providers": [
         "clinepass",
         "kilo",
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -6831,6 +7146,7 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "ollamacloud",
         "openrouter"
       ],
@@ -6863,6 +7179,7 @@
         "gmicloud",
         "huggingface",
         "nanogpt",
+        "nous",
         "ollamacloud",
         "opencode",
         "openrouter"
@@ -6895,6 +7212,7 @@
       "providers": [
         "clinepass",
         "kilo",
+        "nous",
         "nvidia",
         "opencode",
         "openrouter"
@@ -7082,6 +7400,7 @@
       ],
       "providers": [
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -7166,6 +7485,64 @@
       "harnesses": []
     },
     {
+      "label": "Qwen MT Plus",
+      "short_title": null,
+      "name": "qwen-mt-plus",
+      "id": "qwenmtplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen Plus",
+      "short_title": null,
+      "name": "qwen-plus",
+      "id": "qwenplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "nous"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen-VL Plus",
+      "short_title": null,
+      "name": "qwen-vl-plus",
+      "id": "qwenvlplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
       "label": "Qwen3",
       "short_title": null,
       "name": "qwen3",
@@ -7207,6 +7584,7 @@
         "alibaba",
         "chutes",
         "kilo",
+        "nous",
         "openrouter"
       ],
       "harnesses": [
@@ -7236,6 +7614,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "vercel"
       ],
       "harnesses": [
@@ -7283,6 +7662,44 @@
       ]
     },
     {
+      "label": "Qwen3 Coder Plus",
+      "short_title": null,
+      "name": "qwen3-coder-plus",
+      "id": "qwen3coderplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen3-VL Plus",
+      "short_title": null,
+      "name": "qwen3-vl-plus",
+      "id": "qwen3vlplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
       "label": "Qwen3.5",
       "short_title": null,
       "name": "qwen3.5",
@@ -7313,6 +7730,7 @@
         "deepinfra",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "openrouter",
@@ -7331,6 +7749,25 @@
       ]
     },
     {
+      "label": "Qwen3.5 Omni Plus",
+      "short_title": null,
+      "name": "qwen3.5-omni-plus",
+      "id": "qwen35omniplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
       "label": "Qwen3.5-Plus",
       "short_title": null,
       "name": "qwen3.5-plus",
@@ -7341,9 +7778,12 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "alibaba",
+        "nous",
         "opencode"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "opencode"
       ]
@@ -7381,6 +7821,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "vercel"
       ],
       "harnesses": [
@@ -7423,9 +7864,12 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "alibaba",
+        "nous",
         "opencode"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "opencode"
       ]
@@ -7443,6 +7887,7 @@
       "providers": [
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -7474,6 +7919,7 @@
         "clinepass",
         "hyper",
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "vercel"
@@ -7508,6 +7954,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "phala",
         "vercel"
@@ -7539,6 +7986,7 @@
         "alibaba",
         "hyper",
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "vercel"
@@ -7573,6 +8021,7 @@
         "clinepass",
         "deepinfra",
         "hyper",
+        "nous",
         "opencodego",
         "openrouter",
         "qwen",
@@ -7605,9 +8054,11 @@
         "qwen4"
       ],
       "providers": [
+        "nous",
         "ollama"
       ],
       "harnesses": [
+        "hermes",
         "zcode"
       ]
     },
@@ -7624,6 +8075,7 @@
       "providers": [
         "alibaba",
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "qwen",
@@ -7640,6 +8092,25 @@
         "opencode",
         "pi",
         "qwen"
+      ]
+    },
+    {
+      "label": "QwQ Plus",
+      "short_title": null,
+      "name": "qwq-plus",
+      "id": "qwqplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -7760,6 +8231,27 @@
       ]
     },
     {
+      "label": "Solar Mini 4.5",
+      "short_title": null,
+      "name": "solar-mini-4-5",
+      "id": "solarmini45",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "solar-mini-4-5:free",
+        "solar-mini-4-5-261203",
+        "solar-mini-4-5-preview"
+      ],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
       "label": "Sperid Idol",
       "short_title": null,
       "name": "sperid-idol",
@@ -7789,6 +8281,7 @@
         "clinepass",
         "deepinfra",
         "kilo",
+        "nous",
         "nvidia",
         "openrouter",
         "stepfun",
@@ -7819,8 +8312,12 @@
         "hungerg",
         "hungerg-free"
       ],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Step 5 Preview",
@@ -8356,6 +8853,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "cline-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-mistral-mistrallarge3": {
       "platforms": [],
       "reciprocal": false
@@ -8488,6 +8989,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -8517,6 +9022,10 @@
       "reciprocal": true
     },
     "cline-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8761,6 +9270,14 @@
     "cline-openrouter-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-openrouter-musespark12": {
       "platforms": [],
@@ -9039,6 +9556,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "crush-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cursor-cursor-claudefable5": {
       "platforms": [
         "darwin"
@@ -9121,6 +9642,18 @@
       "platforms": [],
       "reciprocal": true
     },
+    "freehand-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "freehand-alibaba-qwen37plus": {
       "platforms": [],
       "reciprocal": false
@@ -9137,7 +9670,31 @@
       "platforms": [],
       "reciprocal": true
     },
+    "freehand-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "freehand-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwqplus": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9861,6 +10418,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "goose-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "goose-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -9893,6 +10454,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "goose-opencodego-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-alibaba-glm52": {
       "platforms": [],
       "reciprocal": true
@@ -9904,6 +10469,18 @@
     "hermes-alibaba-qwen35397ba17b": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-alibaba-qwen37plus": {
       "platforms": [],
@@ -9921,7 +10498,31 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwqplus": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10261,6 +10862,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-huggingface-commandaplus": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-huggingface-commandrplus": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-huggingface-glm47flash": {
       "platforms": [],
       "reciprocal": true
@@ -10529,6 +11138,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -10625,6 +11238,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-nebius-deepseekv4pro": {
       "platforms": [],
       "reciprocal": false
@@ -10654,6 +11271,440 @@
       "reciprocal": false
     },
     "hermes-nebius-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-amazonergo": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudefable52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudeopus55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudesonnet55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-commandaplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-commandrplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-daisyrose27b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv32": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ernielightdt10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini3flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4carbon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4hydrogen": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4neon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma327b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma431b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm47": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm47flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm51": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm53": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm53flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm54": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm5turbo": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt61sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt62astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt62sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gptoss120b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gptoss20b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling2mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inklingsmall": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik27code": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-lfm317b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling30flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-lingsante31airvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-llama3370b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-llama4maverick": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-midmk30pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mimov26flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mimov26pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm27": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mistrallarge4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-motif3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-museember10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musespark13": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musewonder10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron3super": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron3ultra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-particle1": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen332b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3627b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3827b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen38flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen435ba3b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-solarmini45": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "hermes-nous-step37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-step5": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11139,7 +12190,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencode-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-tidepoolalpha": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-tinselalpha": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11263,6 +12322,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -11292,6 +12355,10 @@
       "reciprocal": true
     },
     "hermes-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11530,6 +12597,14 @@
     "hermes-openrouter-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-musespark12": {
       "platforms": [],
@@ -11838,6 +12913,10 @@
     "hermes-vercel-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-vercel-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-vercel-musespark12": {
       "platforms": [],
@@ -12376,6 +13455,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-kilo-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -12469,6 +13552,10 @@
       "reciprocal": false
     },
     "kilo-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -12793,6 +13880,14 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -12971,6 +14066,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kimicode-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-moonshotai-kimik25": {
       "platforms": [],
       "reciprocal": false
@@ -13109,6 +14208,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -13140,6 +14243,10 @@
       "reciprocal": true
     },
     "kimicode-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -13381,6 +14488,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-openrouter-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -13483,6 +14598,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "minimaxcode-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "mmx-minimax-minimaxm25": {
       "platforms": [],
       "reciprocal": false
@@ -13500,6 +14619,10 @@
       "reciprocal": false
     },
     "mmx-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "mmx-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -13673,6 +14796,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "omp-huggingface-commandaplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-huggingface-commandrplus": {
+      "platforms": [],
       "reciprocal": false
     },
     "omp-huggingface-glm47flash": {
@@ -14149,6 +15280,14 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -14303,6 +15442,18 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-alibaba-qwen37plus": {
       "platforms": [],
       "reciprocal": false
@@ -14323,7 +15474,31 @@
       ],
       "reciprocal": true
     },
+    "opencode-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwqplus": {
       "platforms": [],
       "reciprocal": false
     },
@@ -14625,6 +15800,10 @@
       "reciprocal": false
     },
     "opencode-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -15011,10 +16190,18 @@
       ],
       "reciprocal": true
     },
+    "opencode-opencode-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-tidepoolalpha": {
       "platforms": [
         "linux"
       ],
+      "reciprocal": false
+    },
+    "opencode-opencode-tinselalpha": {
+      "platforms": [],
       "reciprocal": false
     },
     "opencode-opencodego-claudehaiku55": {
@@ -15140,6 +16327,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -15172,6 +16363,10 @@
       "reciprocal": true
     },
     "opencode-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -15313,6 +16508,10 @@
       "reciprocal": false
     },
     "pi-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -15468,6 +16667,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -15497,6 +16700,10 @@
       "reciprocal": true
     },
     "pi-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -15742,6 +16949,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-openrouter-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -15887,6 +17102,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "qwen-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "qwen-openai-gpt4o": {
       "platforms": [
         "darwin"
@@ -15967,6 +17186,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "reasonix-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "vibe-minimax-minimaxm25": {
       "platforms": [],
       "reciprocal": false
@@ -15982,6 +17205,10 @@
       "reciprocal": false
     },
     "vibe-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "vibe-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -16018,6 +17245,10 @@
       "reciprocal": false
     },
     "zcode-ollama-qwen3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "zcode-ollama-qwen435ba3b": {
       "platforms": [],
       "reciprocal": false
     },

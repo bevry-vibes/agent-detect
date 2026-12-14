@@ -5191,6 +5191,73 @@ fn hasCopilotAppAncestry(names: []const []const u8) bool {
     return has_runtime and has_app;
 }
 
+/// Outcome of checking whether the environment's OpenCode markers name the live agent session.
+const OpencodeMarkerState = enum { live, stale, unknown };
+
+/// An OpenCode marker naming a session idle for longer than this is inherited from a parent app, not the live agent session.
+/// The env carries the marker even when the session it names is hours old, so recency separates the two.
+const opencode_stale_seconds = 600;
+
+/// OpenCode's env markers can leak into a child session from a parent app (an OpenCode Desktop terminal that launched another agent).
+/// When Hermes's own marker is present and the named OpenCode session is not current, the OpenCode marker is inherited, not this process's agent, so defer to Hermes instead of reporting a session that isn't live.
+/// `.unknown` (no named session, no store, or the optional sqlite3 reader is unavailable) keeps the existing first-match behavior: we only override when the marker is provably stale.
+fn opencodeMarkerState(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map) !OpencodeMarkerState {
+    if (env.get("OPENCODE_MODEL")) |m| {
+        if (m.len > 0) return .live; // the launcher pinned a model; no session needed
+    }
+    const session_id = env.get("OPENCODE_SESSION_ID") orelse return .unknown;
+    const home = env.get("HOME") orelse "";
+    if (home.len == 0) return .unknown;
+    const db = std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" }) catch return .unknown;
+    if (std.Io.Dir.cwd().statFile(io, db, .{}) == error.FileNotFound) return .unknown;
+    const id_lit = try sqlStringLit(a, session_id);
+    const v2_sql = "SELECT time_updated FROM session_v2 WHERE id={s} AND time_archived IS NULL LIMIT 1";
+    const legacy_sql = "SELECT time_updated FROM session WHERE id={s} AND time_archived IS NULL LIMIT 1";
+    var saw_error = false;
+    var updated_at: ?i64 = null;
+    if (querySessionUpdatedAt(a, io, db, v2_sql, id_lit)) |v| {
+        updated_at = v;
+    } else |err| {
+        switch (err) {
+            error.SqliteUnavailable => return .unknown,
+            else => saw_error = true,
+        }
+    }
+    if (updated_at == null) {
+        if (querySessionUpdatedAt(a, io, db, legacy_sql, id_lit)) |v| {
+            updated_at = v;
+        } else |err| {
+            switch (err) {
+                error.SqliteUnavailable => return .unknown,
+                else => saw_error = true,
+            }
+        }
+    }
+    const updated_at_ms = updated_at orelse return if (saw_error) .unknown else .stale;
+    const now = std.Io.Clock.Timestamp.now(io, .real).raw.toSeconds();
+    return if (now - @divTrunc(updated_at_ms, 1000) > opencode_stale_seconds) .stale else .live;
+}
+
+/// The session row's `time_updated` (epoch ms), or null when the row is absent or the
+/// store shape is not present in this database. `error.SqliteUnavailable` means the
+/// optional sqlite3 reader is missing; the caller treats that as "cannot verify".
+fn querySessionUpdatedAt(a: std.mem.Allocator, io: std.Io, db: []const u8, comptime sql: []const u8, id_lit: []const u8) !?i64 {
+    const sql_full = try std.fmt.allocPrint(a, sql, .{id_lit});
+    const out = kiloSqliteJson(a, io, db, sql_full) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return null, // shape absent; the caller tries the next one
+    };
+    if (out.len == 0) return null;
+    const parsed = std.json.parseFromSlice(std.json.Value, a, out, .{}) catch return null;
+    if (parsed.value != .array or parsed.value.array.items.len == 0) return null;
+    const row = parsed.value.array.items[0];
+    if (row != .object) return null;
+    if (row.object.get("time_updated")) |v| {
+        if (v == .integer) return v.integer;
+    }
+    return null;
+}
+
 pub fn detect(init: std.process.Init, d: *Detection) !bool {
     const a = init.arena.allocator();
     const io = init.io;
@@ -5202,6 +5269,13 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
     var hclaim_name: []const u8 = ""; // the matched env marker / proc name
     scan: for (rulesForHarnesses) |r| {
         if (std.mem.eql(u8, r.name, "github-copilot") and !hasCopilotAppAncestry(anc.names)) continue;
+        // OpenCode markers can leak from a parent app (an OpenCode Desktop terminal that launched this session).
+        // When Hermes's own marker is present and the named OpenCode session is not current (idle past the stale window), the OpenCode marker is inherited, not this process's agent, so defer to Hermes instead of reporting a session that isn't live.
+        // `.unknown` leaves the current first-match behavior.
+        if (std.mem.eql(u8, r.name, "opencode") and (env.get("HERMES_AGENT") != null or env.get("HERMES_PROFILE") != null)) {
+            const opencode_state = opencodeMarkerState(a, io, env) catch .unknown;
+            if (opencode_state == .stale) continue;
+        }
         for (r.env_markers) |m| {
             if (env.get(m) != null) {
                 rule = r;
