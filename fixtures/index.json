@@ -348,7 +348,16 @@
       "omp-openrouter-gemma426ba4b-windows": "capture failed (exit 1); stderr Note: plan.defaultOnStartup is ignored in print mode (no interactive surface to review the plan). Use --plan-yolo for a headless plan flow.\nWorking...\n429 Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit retry-after-ms=56820921\n",
       "pi-openrouter-gemma431b-linux": "capture failed (exit 1); stderr No API key found for openrouter.\n\nUse /login to log into a provider via OAuth or API key. See:\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  <home>/.npm-global/lib/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n",
       "codewhale-deepseek-deepseekv4pro-windows": "harness unavailable — version probe failed",
-      "cline-openrouter-ernie55flashpreview-windows": "harness unavailable — version probe failed"
+      "cline-openrouter-ernie55flashpreview-windows": "harness unavailable — version probe failed",
+      "cline-openrouter-dots3notepreview-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m dots-studio/dots-3-note-preview:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\n",
+      "cline-openrouter-ernie55flashpreview-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m This model is unavailable for free. The paid version is available now - use this slug instead: baidu/ernie-5.5-flash-preview\n",
+      "cline-openrouter-flint40b-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m recursive/flint-v1.0:free is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\n",
+      "cline-openrouter-gemma426ba4b-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Provider returned error\n",
+      "cline-openrouter-gemma431b-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Provider returned error\n",
+      "cline-openrouter-inkling2small-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m This request requires more credits, or fewer max_tokens. You requested up to 39321 tokens, but can only afford 2926. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account\n",
+      "cline-opencodego-iceman-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Every provider serving this model trains on request data. An owner or admin can turn on \"Allow paid endpoints that train on request data\" at https://opencode.ai/console/<workspace>/settings/privacy#training to use it.\n",
+      "cline-opencodego-reflectionbeam-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Model beam-free isn't included in OpenCode Go. See the models it includes at https://opencode.ai/console/go.\n",
+      "cline-opencodego-subqsavant14-darwin": "capture failed (exit 1): stdout 6m[run_commands]\u001b[0m ls -la <project>/zig-out/bin/ 2>&1; pwd\n   \u001b[90m⎿ \u001b[0m\u001b[2mtotal 4192 drwxr-xr-x@ 4 balupton  staff      128 14 Dec 15:42 . drwxr-xr-x@ ...\u001b[0m\n; stderr \u001b[31merror:\u001b[0m Upstream request failed: [validation_error] Validation failed: input/4/output: must be string; input/4/output: must be array; input/4/output: must match a schema in anyOf\n"
     }
   },
   "invocations": {
@@ -8143,6 +8152,240 @@
       ],
       "version_invocation": [
         "cline.cmd",
+        "--version"
+      ]
+    },
+    "cline-openrouter-dots3notepreview-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=dots-studio/dots-3-note-preview:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-ernie55flashpreview-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=baidu/ernie-5.5-flash-preview:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-flint40b-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=recursive/flint-v1.0:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-gemma426ba4b-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=google/gemma-4-26b-a4b-it:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-gemma431b-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=google/gemma-4-31b-it:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-inkling2small-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=thinkingmachines/inkling-2-small",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-lfm317b-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=liquid/lfm-3-1.7b:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-ling32flash-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=inclusionai/ling-3.2-flash:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-museember11-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=meta/muse-ember-1.1:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-nemotron35lightning-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=nvidia/nemotron-3.5-lightning:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-nemotron35supervl-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=nvidia/nemotron-3.5-super-vl:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-nemotron3nanoomni-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-nemotron3ultra-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=nvidia/nemotron-3-ultra-550b-a55b:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-northminicode-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=cohere/north-mini-code:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-openrouter-particle1-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=openrouter",
+        "--model=particle-ai/particle-1:free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-opencodego-iceman-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=opencode-go",
+        "--model=iceman-contributor-free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-opencodego-reflectionbeam-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=opencode-go",
+        "--model=beam-free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
+        "--version"
+      ]
+    },
+    "cline-opencodego-subqsavant14-darwin": {
+      "prompt_invocation": [
+        "cline",
+        "--auto-approve",
+        "--provider=opencode-go",
+        "--model=subq-savant-1.4-free",
+        "<prompt>"
+      ],
+      "version_invocation": [
+        "cline",
         "--version"
       ]
     }
