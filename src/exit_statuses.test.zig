@@ -668,6 +668,13 @@ test "canonicalIdFor: catalog spellings fold to their canonical rules" {
         // DeepSeek's `deepseek-flash` API alias (ZCode's built-in DeepSeek model id) serves the V4.1 Flash 1017 checkpoint — the floating alias and the MMDD stamp both fold onto the V4.1 rule.
         .{ "deepseek-flash", "deepseek-v4.1-flash" },
         .{ "deepseek/deepseek-flash", "deepseek-v4.1-flash" },
+        // Cline's catalog spells the same checkpoint `~deepseek-flash-latest` / `~deepseek/deepseek-flash-latest` (its labels name V4.1 Flash 1017),
+        // and the selected OpenRouter setting appends the TEE serving-environment stamp as `:tee` (observed 2026-12-14).
+        .{ "~deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "~deepseek/deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "~deepseek/deepseek-flash-latest:tee", "deepseek-v4.1-flash" },
+        .{ "deepseek-flash-latest:tee", "deepseek-v4.1-flash" },
         .{ "DeepSeek-V4.1-Flash-1017", "deepseek-v4.1-flash" },
         .{ "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash" },
         .{ "deepseek-v4.1-flash", "deepseek-v4.1-flash" },
