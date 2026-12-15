@@ -396,8 +396,10 @@ New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
 
 # Dot-sourcing shares scope; snapshot our own selections before bootstrap rebinds parameter names.
 $myAction = $Action
-$myProvider = @($Provider | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().Replace('opencode-go', 'opencodego') } | Where-Object { $_ })
-$myHarness = if ($Harness) { @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { $null }
+# PowerShell collapses an unquoted comma list into one space-separated string when forwarding through
+# harnesses.ps1, so split on commas and whitespace rather than commas alone.
+$myProvider = @($Provider | ForEach-Object { $_ -split '[,\s]+' } | ForEach-Object { $_.Trim().Replace('opencode-go', 'opencodego') } | Where-Object { $_ })
+$myHarness = if ($Harness) { @($Harness | ForEach-Object { $_ -split '[,\s]+' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { $null }
 $myFree = $Free
 $myFixture = $Fixture
 $myModel = $Model
@@ -662,6 +664,9 @@ try {
 		}
 	}
 	Write-Host "$ok capture(s) landed, $bad failed, of $attempted attempted"
+	if ($attempted -eq 0 -and $myMax -gt 0) {
+		throw 'capture: no matching invocations for the selected filters'
+	}
 } finally {
 	Remove-Item -LiteralPath $workdir -Recurse -Force -ErrorAction Ignore
 }
