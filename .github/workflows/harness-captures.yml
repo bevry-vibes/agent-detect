@@ -44,6 +44,10 @@ jobs:
           test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
           test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
           echo "credentials present (names only)"
+          key_status=$(curl -sS -o /dev/null -w '%{http_code}' https://openrouter.ai/api/v1/key -H "Authorization: Bearer ${OPENROUTER_API_KEY}" || echo 000)
+          if [ "$key_status" != "200" ]; then
+            echo "::warning::OpenRouter rejected OPENROUTER_API_KEY (HTTP $key_status) — OpenRouter captures will fail until the secret is rotated"
+          fi
 
       - uses: step-security/setup-zig@v2
 
@@ -113,10 +117,12 @@ jobs:
         shell: pwsh
         run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
 
-      - name: fixture index check
+      - name: verify fixture index regeneration
         shell: pwsh
         run: |
           $bin = if (Test-Path -LiteralPath './zig-out/bin/agent-detect-dev.exe') { './zig-out/bin/agent-detect-dev.exe' } else { './zig-out/bin/agent-detect-dev' }
+          & $bin fixtures index
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $bin fixtures index --check
           exit $LASTEXITCODE
 
@@ -161,6 +167,10 @@ jobs:
           test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
           test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
           echo "credentials present (names only)"
+          key_status=$(curl -sS -o /dev/null -w '%{http_code}' https://openrouter.ai/api/v1/key -H "Authorization: Bearer ${OPENROUTER_API_KEY}" || echo 000)
+          if [ "$key_status" != "200" ]; then
+            echo "::warning::OpenRouter rejected OPENROUTER_API_KEY (HTTP $key_status) — OpenRouter captures will fail until the secret is rotated"
+          fi
 
       - uses: step-security/setup-zig@v2
 
@@ -203,10 +213,6 @@ jobs:
           done < <(find ci-artifacts -type f -name 'fixtures-*.patch' | sort)
           git add -A fixtures/from-capture
 
-      - name: index check on the merged tree
-        shell: bash
-        run: ./zig-out/bin/agent-detect-dev fixtures index --check
-
       - name: check whether fixtures changed
         id: changes
         shell: bash
@@ -217,6 +223,15 @@ jobs:
           else
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: refresh the fixture index on the merged tree
+        if: steps.changes.outputs.has_changes == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./zig-out/bin/agent-detect-dev fixtures index
+          ./zig-out/bin/agent-detect-dev fixtures index --check
+          git add fixtures/index-data.json
 
       - name: Sign in to OpenCode (OIDC token exchange)
         if: steps.changes.outputs.has_changes == 'true'

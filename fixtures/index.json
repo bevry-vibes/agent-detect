@@ -2699,12 +2699,12 @@
     },
     "kimicode-deepseek-deepseekv4flash-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2732,12 +2732,12 @@
     },
     "kimicode-deepseek-deepseekv4pro-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2765,12 +2765,12 @@
     },
     "kimicode-moonshotai-kimik3-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2798,12 +2798,12 @@
     },
     "kimicode-minimax-minimaxm27-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2831,12 +2831,12 @@
     },
     "kimicode-minimax-minimaxm3-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2864,14 +2864,12 @@
     },
     "kimicode-openrouter-gemma431b-windows": {
       "prompt_invocation": [
-        "kimi.exe",
-        "-m",
-        "openrouter/google/gemma-4-31b-it:free",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2899,12 +2897,12 @@
     },
     "kimicode-openrouter-nemotron3nano-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2932,12 +2930,12 @@
     },
     "kimicode-openrouter-nemotron3super-windows": {
       "prompt_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -2965,14 +2963,12 @@
     },
     "kimicode-openrouter-nemotron3ultra-windows": {
       "prompt_invocation": [
-        "kimi.exe",
-        "-m",
-        "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
@@ -5545,14 +5541,14 @@
     },
     "opencode-alibaba-glm52-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "alibaba/glm-5.2",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5584,14 +5580,14 @@
     },
     "opencode-alibaba-qwen38max-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "alibaba/qwen3.8-max",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5623,14 +5619,14 @@
     },
     "opencode-alibaba-qwen3coder-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "alibaba/qwen3-coder-480b-a35b-instruct",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5662,14 +5658,14 @@
     },
     "opencode-cerebras-qwen3-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "cerebras/qwen3",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5701,14 +5697,14 @@
     },
     "opencode-clinepass-deepseekv4pro-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "cline-pass/cline-pass/deepseek-v4-pro",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5740,14 +5736,14 @@
     },
     "opencode-clinepass-glm52-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "cline-pass/cline-pass/glm-5.2",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5779,14 +5775,14 @@
     },
     "opencode-clinepass-kimik27code-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "cline-pass/cline-pass/kimi-k2.7-code",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5818,14 +5814,14 @@
     },
     "opencode-clinepass-minimaxm3-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "cline-pass/cline-pass/minimax-m3",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5857,14 +5853,14 @@
     },
     "opencode-deepseek-deepseekv41flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "deepseek/deepseek-flash",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5896,14 +5892,14 @@
     },
     "opencode-deepseek-deepseekv4pro-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "deepseek/deepseek-v4-pro",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5935,14 +5931,14 @@
     },
     "opencode-groq-llama4-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "groq/llama-4",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -5974,14 +5970,14 @@
     },
     "opencode-hyper-deepseekv4flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "hyper/deepseek-v4-flash",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -6013,14 +6009,14 @@
     },
     "opencode-minimax-minimaxm25-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "minimax/MiniMax-M2.5",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -6052,14 +6048,14 @@
     },
     "opencode-minimax-minimaxm27-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "minimax/MiniMax-M2.7",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -6091,14 +6087,14 @@
     },
     "opencode-minimax-minimaxm3-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "minimax/MiniMax-M3",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -6149,7 +6145,7 @@
     },
     "pi-cerebras-gemma431b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "cerebras",
         "--model",
@@ -6158,7 +6154,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6194,7 +6190,7 @@
     },
     "pi-cerebras-gptoss120b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "cerebras",
         "--model",
@@ -6203,7 +6199,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6239,7 +6235,7 @@
     },
     "pi-deepseek-deepseekv4flash-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "deepseek",
         "--model",
@@ -6248,7 +6244,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6284,7 +6280,7 @@
     },
     "pi-deepseek-deepseekv4pro-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "deepseek",
         "--model",
@@ -6293,7 +6289,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6389,7 +6385,7 @@
     },
     "pi-minimax-minimaxm27-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "minimax",
         "--model",
@@ -6398,7 +6394,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6434,7 +6430,7 @@
     },
     "pi-minimax-minimaxm3-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "minimax",
         "--model",
@@ -6443,7 +6439,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6479,7 +6475,7 @@
     },
     "pi-mistral-mistrallargelatest-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "mistral",
         "--model",
@@ -6488,7 +6484,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6539,7 +6535,7 @@
     },
     "pi-openrouter-deepseekv4flash-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -6548,7 +6544,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6584,7 +6580,7 @@
     },
     "pi-openrouter-gemma431b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -6593,7 +6589,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6629,7 +6625,7 @@
     },
     "pi-openrouter-nemotron3nano-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -6638,7 +6634,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6674,7 +6670,7 @@
     },
     "pi-openrouter-nemotron3super-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -6683,7 +6679,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -6719,7 +6715,7 @@
     },
     "pi-openrouter-nemotron3ultra-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -6728,7 +6724,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -7554,92 +7550,92 @@
     },
     "opencode-opencode-deepseekv41flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/deepseek-v4.1-flash-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-flint40b-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/flint-40b-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-glm53flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/glm-5.3-flash-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-mimov26flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/mimo-v2.6-flash-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-nemotron35lightning-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/nemotron-3.5-lightning-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-nemotron35supervl-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/nemotron-3.5-super-vl-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-reflectionbeam-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/beam-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -7671,14 +7667,14 @@
     },
     "opencode-opencode-tidepoolalpha-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/tidepool-alpha-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
@@ -7710,85 +7706,85 @@
     },
     "opencode-opencodego-reflectionbeam-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode-go/beam-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-bigpickle-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/big-pickle",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-iceman-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/iceman-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-longcat25-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/longcat-2.5",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencode-hy4flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode/hy4-flash-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "opencode-opencodego-hy4flash-windows": {
       "prompt_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "run",
         "--model",
         "opencode-go/hy4-flash-free",
         "<prompt>"
       ],
       "version_invocation": [
-        "opencode.exe",
+        "opencode.cmd",
         "--version"
       ]
     },
     "pi-opencodego-reflectionbeam-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "opencode-go",
         "--model",
@@ -7797,13 +7793,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-opencodego-hy4flash-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "opencode-go",
         "--model",
@@ -7812,13 +7808,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-dots3notepreview-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7827,13 +7823,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-flint40b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7842,13 +7838,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-gemma426ba4b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7857,13 +7853,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-lfm317b-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7872,13 +7868,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-nemotron35lightning-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7887,13 +7883,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-northminicode-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7902,13 +7898,13 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
     "pi-openrouter-particle1-windows": {
       "prompt_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--provider",
         "openrouter",
         "--model",
@@ -7917,7 +7913,7 @@
         "<prompt>"
       ],
       "version_invocation": [
-        "pi.exe",
+        "pi.cmd",
         "--version"
       ]
     },
@@ -8001,27 +7997,23 @@
     },
     "kimicode-openrouter-gemma426ba4b-windows": {
       "prompt_invocation": [
-        "kimi.exe",
-        "-m",
-        "openrouter/google/gemma-4-26b-a4b-it:free",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },
     "kimicode-openrouter-northminicode-windows": {
       "prompt_invocation": [
-        "kimi.exe",
-        "-m",
-        "openrouter/cohere/north-mini-code:free",
+        "kimi.cmd",
         "-p",
         "<prompt>"
       ],
       "version_invocation": [
-        "kimi.exe",
+        "kimi.cmd",
         "--version"
       ]
     },

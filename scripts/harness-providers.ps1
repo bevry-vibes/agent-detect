@@ -94,6 +94,12 @@ function Ensure-ParentDir {
 function Write-Info { param([string]$Message) Write-Host "$($PSStyle.Foreground.BrightBlue)info $Message$($PSStyle.Reset)" }
 function Write-Fail { param([string]$Message) Write-Host "$($PSStyle.Foreground.Red)fail $Message$($PSStyle.Reset)" }
 function Write-WarnHost { Write-Host "$($PSStyle.Foreground.BrightYellow)warning$($PSStyle.Reset) configure mode is intended for CI; a local run edits harness config on this machine" }
+function Clear-ProcessEnv {
+	# [Environment]::SetEnvironmentVariable(name, $null, 'Process') leaves the name present-but-empty in child environments on .NET 10,
+	# which trips agent-detect's presence-only marker rules (e.g. GOOSE_PROVIDER). Remove-Item drops the entry completely.
+	param([Parameter(Mandatory)] [string]$Name)
+	Remove-Item -LiteralPath "Env:$Name" -ErrorAction Ignore
+}
 
 function Get-ConfigPath {
 	param([string]$Id)
@@ -180,7 +186,7 @@ function Set-ScalarLine {
 
 function Set-TomlSectionField {
 	# Add or replace a scalar inside a named TOML table, e.g. [providers.openrouter]. Other tables survive.
-	param([string]$Path, [string]$Section, [string]$Field, [string]$Value)
+	param([string]$Path, [string]$Section, [string]$Field, [string]$Value, [switch]$Raw)
 	$lines = [string[]]@()
 	if (Test-Path -LiteralPath $Path) { $lines = [string[]]@([IO.File]::ReadAllLines($Path)) }
 	$header = '[' + $Section + ']'
@@ -194,7 +200,7 @@ function Set-TomlSectionField {
 	}
 	$end = $start + 1
 	while ($end -lt $lines.Count -and -not ($lines[$end].Trim().StartsWith('['))) { $end++ }
-	$replacement = $Field + ' = "' + $Value + '"'
+	$replacement = if ($Raw) { $Field + ' = ' + $Value } else { $Field + ' = "' + $Value + '"' }
 	$found = $false
 	for ($i = $start + 1; $i -lt $end; $i++) {
 		if ($lines[$i] -match ('^\s*' + [regex]::Escape($Field) + '\s*=')) { $lines[$i] = $replacement; $found = $true }
@@ -346,6 +352,30 @@ function Get-InvocationParts {
 	$p = @($ProviderIds | Where-Object { $rest.StartsWith("$_" + '-') } | Sort-Object Length -Descending | Select-Object -First 1)
 	if ($p.Count -eq 0) { return $null }
 	return [pscustomobject]@{ Harness = $h[0]; Provider = $p[0]; Model = $rest.Substring($p[0].Length + 1); Platform = $plat }
+}
+
+function Get-WireModelName {
+	# Resolve the provider's wire-facing model id (e.g. openrouter/gemma-4-31b -> google/gemma-4-31b-it:free)
+	# from the pinned invocations of record — harnesses whose argv carries --model/-m are the authoritative map.
+	param([Parameter(Mandatory)] [string]$ProviderId, [Parameter(Mandatory)] [string]$ModelName)
+	$providerSlug = if ($ProviderId -eq 'opencodego') { 'opencode-go' } else { $ProviderId }
+	$modelNode = $indexData.models | Where-Object { $_.name -eq $ModelName } | Select-Object -First 1
+	if (-not $modelNode) { return $null }
+	foreach ($entry in $index.invocations.PSObject.Properties) {
+		$parts = Get-InvocationParts -Key $entry.Name -HarnessIds $harnessIds -ProviderIds $providerIds
+		if (-not $parts -or $parts.Provider -ne $ProviderId -or $parts.Model -ne $modelNode.id) { continue }
+		$tokens = @($entry.Value.prompt_invocation)
+		for ($i = 0; $i -lt $tokens.Count; $i++) {
+			$value = $null
+			if ($tokens[$i] -match '^--model=(.+)$') { $value = $Matches[1] }
+			elseif (($tokens[$i] -eq '--model' -or $tokens[$i] -eq '-m') -and ($i + 1) -lt $tokens.Count) { $value = $tokens[$i + 1] }
+			if ($value) {
+				if ($value.StartsWith($providerSlug + '/')) { $value = $value.Substring($providerSlug.Length + 1) }
+				return $value
+			}
+		}
+	}
+	return $null
 }
 
 function Invoke-Harness {
@@ -544,10 +574,16 @@ if ($myAction -eq 'configure') {
 				'toml' {
 					switch ($id) {
 						'kimi-code' {
+							$wireModel = Get-WireModelName -ProviderId $providerId -ModelName $modelId
+							if (-not $wireModel) { $wireModel = $modelId }
 							Set-ScalarLine -Path $cfgPath -Key 'default_model' -Value $modelSpecForHarness -Format 'toml'
 							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'base_url' -Value $baseUrl
 							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'type' -Value 'openai'
 							if ($keyValue) { Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'api_key' -Value $keyValue }
+							$modelSection = 'models."' + $modelSpecForHarness + '"'
+							Set-TomlSectionField -Path $cfgPath -Section $modelSection -Field 'provider' -Value $configProvider
+							Set-TomlSectionField -Path $cfgPath -Section $modelSection -Field 'model' -Value $wireModel
+							Set-TomlSectionField -Path $cfgPath -Section $modelSection -Field 'max_context_size' -Value '128000' -Raw
 						}
 						'codewhale' {
 							Set-ScalarLine -Path $cfgPath -Key 'provider' -Value $configProvider -Format 'toml'
@@ -586,7 +622,7 @@ $env:AGENT_DETECT_FIXTURES_DIR = $FixturesDir
 $env:PATH = (@((Split-Path -Parent $DevBinary)) + @($env:PATH)) -join [IO.Path]::PathSeparator
 $workdir = Join-Path ([IO.Path]::GetTempPath()) ('agent-detect-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Force -Path $workdir | Out-Null
-$selectorVars = @('KILO_MODEL', 'GOOSE_PROVIDER', 'GOOSE_MODEL', 'GOOSE_THINKING_EFFORT', 'COPILOT_MODEL', 'CURSOR_MODEL', 'VIBE_ACTIVE_PROVIDER', 'VIBE_ACTIVE_MODEL', 'CODEWHALE_PROVIDER', 'CODEWHALE_MODEL', 'PI_PROVIDER', 'PI_MODEL')
+$selectorVars = @('KILO_MODEL', 'GOOSE_WORKING_DIR', 'GOOSE_PROVIDER', 'GOOSE_MODEL', 'GOOSE_TERMINAL', 'GOOSE_MODE', 'GOOSE_THINKING_EFFORT', 'KIMI_CODE_HOME', 'COPILOT_MODEL', 'CURSOR_MODEL', 'VIBE_ACTIVE_PROVIDER', 'VIBE_ACTIVE_MODEL', 'CODEWHALE_PROVIDER', 'CODEWHALE_MODEL', 'PI_CODING_AGENT', 'PI_PROVIDER', 'PI_MODEL')
 $openCodeMarkers = @('OPENCODE_API_KEY', 'OPENCODE_KEY', 'OPENCODE_MODEL', 'OPENCODE', 'OPENCODE_SESSION_ID', 'OPENCODE_TERMINAL')
 $configAlways = @('cline', 'freehand', 'kimi-code', 'omp')
 try {
@@ -611,8 +647,8 @@ try {
 		if ($promptInvocation.Count -eq 0 -or $versionInvocation.Count -eq 0) { continue }
 		$joined = $promptInvocation -join ' '
 		$argvPinned = ($joined -match '--model|-m\s|openrouter/|opencode-go/|--api-base')
-		foreach ($var in $selectorVars) { [Environment]::SetEnvironmentVariable($var, $null, 'Process') }
-		foreach ($var in $openCodeMarkers) { [Environment]::SetEnvironmentVariable($var, $null, 'Process') }
+		foreach ($var in $selectorVars) { Clear-ProcessEnv $var }
+		foreach ($var in $openCodeMarkers) { Clear-ProcessEnv $var }
 		$ruleId = if ($RuleHarnessId.ContainsKey($parts.Harness)) { $RuleHarnessId[$parts.Harness] } else { $parts.Harness }
 		$modelNode = $indexData.models | Where-Object { $_.id -eq $parts.Model } | Select-Object -First 1
 		$providerSlug = if ($parts.Provider -eq 'opencodego') { 'opencode-go' } else { $parts.Provider }
@@ -647,6 +683,11 @@ try {
 				}
 			}
 		}
+		if ($parts.Harness -eq 'kimicode') {
+			# kimi-code reads KIMI_CODE_HOME for its config root and the same marker lets the nested capture identify it;
+			# the npm node shim does not surface a kimi process name for ancestry detection.
+			[Environment]::SetEnvironmentVariable('KIMI_CODE_HOME', (Join-Path $HOME '.kimi-code'), 'Process')
+		}
 		$providerUsesOpenCode = $parts.Provider -in @('opencode', 'opencodego')
 		if ($providerUsesOpenCode -and $openCodeKey) { [Environment]::SetEnvironmentVariable('OPENCODE_API_KEY', $openCodeKey, 'Process') }
 		$needsConfig = (-not $usedEnv -and -not $argvPinned) -or ($configAlways -contains $ruleId)
@@ -659,7 +700,7 @@ try {
 		# Keep OPENCODE_API_KEY out of harness child env except where the harness itself reads it:
 		# it is also an agent-detect OpenCode env marker, and a stale key would misidentify freehand/late rules as OpenCode.
 		$needsOpenCodeEnv = ($parts.Harness -eq 'opencode') -or ($parts.Harness -eq 'pi' -and $providerUsesOpenCode)
-		if (-not $needsOpenCodeEnv) { [Environment]::SetEnvironmentVariable('OPENCODE_API_KEY', $null, 'Process') }
+		if (-not $needsOpenCodeEnv) { Clear-ProcessEnv 'OPENCODE_API_KEY' }
 		if ($parts.Harness -eq 'cline') { [Environment]::SetEnvironmentVariable('CLINE_TRUST_WORKSPACE', '1', 'Process') }
 		$attempted++
 		$log = Join-Path $TmpDir "$($entry.Name).ci.log"
