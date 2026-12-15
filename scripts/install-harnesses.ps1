@@ -780,12 +780,14 @@ function Invoke-Method {
 	}
 	switch ("$Method/$Action") {
 		'npm/install' {
-			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
+			[string[]]$extra = @()
+			if ($NpmExtraArgs.ContainsKey($Id)) { $extra = [string[]]@($NpmExtraArgs[$Id]) }
 			& $NpmCommand i -g (Get-NpmSpec $Id) @extra
 			return ($LASTEXITCODE -eq 0)
 		}
 		'npm/upgrade' {
-			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
+			[string[]]$extra = @()
+			if ($NpmExtraArgs.ContainsKey($Id)) { $extra = [string[]]@($NpmExtraArgs[$Id]) }
 			& $NpmCommand update -g $NpmPackage[$Id] @extra
 			return ($LASTEXITCODE -eq 0)
 		}
