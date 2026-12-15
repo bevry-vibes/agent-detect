@@ -456,7 +456,7 @@ I'm mapping the existing OpenRouter/OpenCode-Go invocation data and env-marker r
 
 note that scripts is permitted to write harnesses, such as our installer/updater and now our configurer
 
-it is just the agent-detect(-dev) binaries themselves (along with other user facing binaries) that the read only rule applies, as agent-detect(-dev) binaries are user facing, whereas scripts are maintainer facing 
+it is just the agent-detect(-dev) binaries themselves (along with other user facing binaries) that the read only rule applies, as agent-detect(-dev) binaries are user facing, whereas scripts are maintainer facing
 
 but yes, prefer env options as they makes things easier, but if env is not an option, fall back to the configure the harness option; note configure is intended really only for CI usage, there should be a warning if not running on CI, and as such it is permitted to overwrite the existing provider key for the provider to be configured with just itself
 
@@ -937,7 +937,7 @@ CI should try all free models for opencode, and openrouter for all the CI availa
 
 1. install all CI compatibile harnsses on their platforms (macos, linux, windows)
 2. configure them if necessary
-3. run captures for all their free models 
+3. run captures for all their free models
 4. once all done, send a single PR with the details across all - you can use opencode to do this - there should be a way to store the changes as artifacts or something that persist between jobs, or to just say those folders should persist between jobs
 
 ---
@@ -1612,7 +1612,7 @@ Recommended order before any commit: restore `fixtures/index.json`, remove/deriv
 ```
 
 4. how does the ci commit and pr flow work? is there a pr flow?
-5. not an issue, the flow will be done in minutes 
+5. not an issue, the flow will be done in minutes
 
 fix the rest
 
