@@ -1,0 +1,216 @@
+name: harness-captures
+
+on:
+  schedule:
+    # Weekly, Sunday 04:00 UTC.
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: harness-captures
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      # The fixture store is single-writer: one platform captures at a time.
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    env:
+      CI: 'true'
+      # Names only — values live in GitHub Secrets and are injected as process environment, never written to disk.
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to OpenCode (OIDC token exchange)
+        shell: bash
+        env:
+          AUDIENCE: https://opencode.ai/console
+        run: |
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
+            -d subject_token="$oidc" | jq -r .access_token)
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      - uses: step-security/setup-zig@v2
+
+      - name: verify the pinned Zig
+        shell: bash
+        run: |
+          expected=$(sed -n 's/.*minimum_zig_version = "\([^"]*\)".*/\1/p' build.zig.zon)
+          test "$(zig version)" = "$expected"
+
+      - name: build the dev fixtures binary
+        shell: bash
+        run: zig build dev
+
+      - name: install and upgrade the harness matrix at its latest versions
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 install -Yes -Upgrade
+
+      - name: preflight CI credentials
+        shell: bash
+        run: |
+          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
+          echo "credentials present (names only)"
+
+      - name: provider bootstrap plan (OpenRouter / OpenCode Go)
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 plan -FromEnvironment -Platform ${{ matrix.platform }}
+
+      - name: Refresh OpenCode OIDC token
+        shell: bash
+        env:
+          AUDIENCE: https://opencode.ai/console
+        run: |
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
+            -d subject_token="$oidc" | jq -r .access_token)
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      - name: capture every free model across every CI harness
+        # The runner walks all free invocations. Pinned argv is used where available;
+        # config-sourced combos are applied by harness-providers.ps1 -Action configure first.
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Platform ${{ matrix.platform }}
+
+      - name: zero-token detection verification (version drift)
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 identity -FromEnvironment -Platform ${{ matrix.platform }}
+
+      - name: fixture index check
+        shell: pwsh
+        run: ./zig-out/bin/agent-detect-dev fixtures index --check
+
+      - name: package fixture changes and logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ci-artifacts | Out-Null
+          git add -A fixtures/from-capture fixtures/from-identity
+          git diff --cached --binary > ci-artifacts/fixtures-${{ matrix.platform }}.patch
+
+      - name: upload the platform artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixtures-${{ matrix.platform }}
+          if-no-files-found: ignore
+          path: |
+            ci-artifacts/fixtures-${{ matrix.platform }}.patch
+            fixtures/tmp/*.ci.log
+            fixtures/tmp/*.ci.log.version
+
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      CI: 'true'
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OPENCODE_MODEL: opencode-go/hy4-flash-free
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to OpenCode (OIDC token exchange)
+        shell: bash
+        env:
+          AUDIENCE: https://opencode.ai/console
+        run: |
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
+            -d subject_token="$oidc" | jq -r .access_token)
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      - uses: step-security/setup-zig@v2
+
+      - name: build the dev fixtures binary
+        shell: bash
+        run: zig build dev
+
+      - name: download all platform captures
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fixtures-*
+          path: ci-artifacts
+
+      - name: apply the platform patches
+        shell: bash
+        run: |
+          for patch in ci-artifacts/fixtures-*/fixtures-*.patch; do
+            [ -s "$patch" ] && git apply --binary "$patch"
+          done
+          git add -A fixtures/from-capture fixtures/from-identity
+
+      - name: index check on the merged tree
+        shell: bash
+        run: ./zig-out/bin/agent-detect-dev fixtures index --check
+
+      - name: preflight CI credentials
+        shell: bash
+        run: |
+          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
+          echo "credentials present (names only)"
+
+      - name: install opencode for the pull request summary
+        shell: bash
+        run: curl -fsSL https://opencode.ai/install | bash
+
+      - name: write the pull request body with opencode
+        shell: bash
+        run: |
+          OPENCODE=$(command -v opencode || printf '%s' "$HOME/.opencode/bin/opencode")
+          "$OPENCODE" run -p 'Review the staged fixture changes from this weekly cross-platform capture run. Write a concise Markdown pull-request body: what changed, which platforms and providers were exercised, which captures failed and why (from the logs if available), and what a reviewer should check. Do not include credentials or key values.' > ci-pr-body.md
+          test -s ci-pr-body.md
+
+      - name: push the branch and open one pull request
+        shell: bash
+        run: |
+          git config user.name 'agent-detect CI'
+          git config user.email 'agent-detect-ci@users.noreply.github.com'
+          git checkout -b "ci/weekly-harness-captures-$GITHUB_RUN_ID"
+          trailer=$(./zig-out/bin/agent-detect-dev trailer co-author --harness=opencode --provider=opencodego --model=hy4flash)
+          git commit -m "chore(fixtures): weekly cross-platform capture sweep" --trailer "$trailer" || { echo 'no fixture changes'; exit 0; }
+          git push origin HEAD
+          gh pr create --base main --head "ci/weekly-harness-captures-$GITHUB_RUN_ID" \
+            --title "chore(fixtures): weekly cross-platform capture sweep ($GITHUB_RUN_ID)" \
+            --body-file ci-pr-body.md

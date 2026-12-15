@@ -25,6 +25,8 @@
 
 # Private Files
 .env
+.dev.vars
+.dev.vars.*
 .idea
 .cake_task_cache
 
@@ -78,6 +80,8 @@ fixtures/daemon.ctl
 # per-capture worker logs (the worker's stderr; teed reference is the
 # daemon.log, the logs are a scratch record — never committed)
 fixtures/tmp/
+ci-artifacts/
+ci-pr-body.md
 
 # any lock file — this repo's broad cover (the base deliberately
 # ignores no lock files globally); the store entries below are listed
