@@ -145,7 +145,7 @@ $Registry = @(
 	# Cursor CLI (cursor-agent) is deprecated into the Grok Build TUI — its install row is removed, but the rule, index and desktop detection stay.
 	# Cursor CLI is deprecated into the Grok Build TUI: install disabled, uninstall retained so the binary can still be removed.
 	[pscustomobject]@{ Id = 'cursor'; Label = 'Cursor CLI (deprecated)'; Probe = 'cursor-agent'; UninstallOnly = $true; Methods = @{ Darwin = @('brew'); Linux = @('custom'); Windows = @('custom') } }
-	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @('npm'); Windows = @('scoop') } }
+	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @('npm'); Windows = @('scoop', 'npm') } }
 	# Codex CLI is install-only until its rule lands (CONTRIBUTING pending list). Homebrew ships it as the `codex` cask, not a formula.
 	# The desktop app is retired standalone and now ships in the ChatGPT app; the `chatgpt` row below is install-only with real app detection.
 	# On Windows the CLI is scoop `codex` / winget `OpenAI.Codex`; the app is winget `OpenAI.ChatGPT` — do not swap the two package ids.
@@ -304,6 +304,10 @@ $ToolBootstrap = @{
 	soar = 'curl -fsSL https://soar.qaidvoid.dev/install.sh | sh'
 	brew = '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
 	uv = 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+}
+# Windows has no unzip in Git Bash, so use the PowerShell installer there.
+$ToolBootstrapWindows = @{
+	uv = 'irm https://astral.sh/uv/install.ps1 | iex'
 }
 
 # the radio colors: install adds (gold), upgrade refreshes, uninstall removes
@@ -612,7 +616,7 @@ function Test-MethodAvailable {
 function Request-ToolBootstrap {
 	# Interactive runs ask first; -Yes/CI bootstraps without a prompt (there is no runner to ask).
 	param([Parameter(Mandatory)] [string]$Method)
-	$command = $ToolBootstrap[$Method]
+	$command = if ($IsWindows -and $ToolBootstrapWindows.ContainsKey($Method)) { $ToolBootstrapWindows[$Method] } else { $ToolBootstrap[$Method] }
 	if ($NonInteractive) { Write-Info "bootstrapping $Method (non-interactive): $command"; return $true }
 	if ([Console]::IsInputRedirected) {
 		Write-Info "$Method is missing and stdin is not interactive — skipping its install"
@@ -627,7 +631,11 @@ function Request-ToolBootstrap {
 function Invoke-ToolBootstrap {
 	param([Parameter(Mandatory)] [string]$Method)
 	try {
-		& bash -c $ToolBootstrap[$Method]
+		if ($IsWindows -and $ToolBootstrapWindows.ContainsKey($Method)) {
+			& powershell -NoProfile -ExecutionPolicy Bypass -Command $ToolBootstrapWindows[$Method]
+		} else {
+			& bash -c $ToolBootstrap[$Method]
+		}
 		if ($LASTEXITCODE -ne 0) { return $false }
 		# user-space installers land in these dirs; the current session's PATH does not include them until refreshed
 		$bins = @($XdgBinHome, (Join-Path $HOME '.local/share/soar/bin'), '/home/linuxbrew/.linuxbrew/bin', '/opt/homebrew/bin', '/usr/local/bin')
@@ -649,7 +657,7 @@ function Get-MethodCommand {
 	$brewCask = if ($BrewCask.ContainsKey($Id)) { '--cask ' } else { '' }
 	switch ("$Method/$Action") {
 		'npm/install' { return "$($NpmCommand -join ' ') i -g $npmSpec$npmExtra" }
-		'npm/upgrade' { return "$($NpmCommand -join ' ') i -g $npmSpec$npmExtra" }
+		'npm/upgrade' { return "$($NpmCommand -join ' ') update -g $($NpmPackage[$Id])" }
 		'npm/uninstall' { return "$($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])" }
 		'brew/install' { return "brew install $brewCask$($BrewPackage[$Id])" }
 		'brew/upgrade' { return "brew upgrade $brewCask$($BrewPackage[$Id])" }
@@ -752,8 +760,7 @@ function Invoke-Method {
 			return ($LASTEXITCODE -eq 0)
 		}
 		'npm/upgrade' {
-			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
-			& $NpmCommand i -g (Get-NpmSpec $Id) @extra
+			& $NpmCommand update -g $NpmPackage[$Id]
 			return ($LASTEXITCODE -eq 0)
 		}
 		'npm/uninstall' { if ($DryRun) { Write-Info "[dry-run] $($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])"; return $true }; & $NpmCommand rm -g $NpmPackage[$Id]; return ($LASTEXITCODE -eq 0) }

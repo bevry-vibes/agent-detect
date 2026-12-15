@@ -62,13 +62,9 @@ jobs:
         shell: bash
         run: zig build dev
 
-      - name: install missing harnesses
+      - name: install the harness matrix at its latest versions
         shell: pwsh
         run: ./scripts/harnesses.ps1 install -Yes
-
-      - name: upgrade installed harnesses to their latest versions
-        shell: pwsh
-        run: ./scripts/harnesses.ps1 upgrade
 
       - name: provider bootstrap plan (OpenRouter / OpenCode Go / OpenCode Zen)
         shell: pwsh
