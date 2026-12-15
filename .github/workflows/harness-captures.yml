@@ -125,7 +125,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path ci-artifacts | Out-Null
-          git add -A fixtures/from-capture fixtures/from-identity
+          # Capture fixtures are platform-scoped (disjoint patches); from-identity is host-agnostic and refreshed once in publish.
+          git add -A fixtures/from-capture
           git diff --cached --binary > ci-artifacts/fixtures-${{ matrix.platform }}.patch
 
       - name: upload the platform artifact
@@ -190,6 +191,14 @@ jobs:
             fi
           done
           git add -A fixtures/from-capture fixtures/from-identity
+
+      - name: refresh the from-identity declarations
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 identity -FromEnvironment -Platform linux
+
+      - name: stage the refreshed fixtures
+        shell: bash
+        run: git add -A fixtures/from-capture fixtures/from-identity
 
       - name: index check on the merged tree
         shell: bash
