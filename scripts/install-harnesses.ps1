@@ -30,6 +30,9 @@ pwsh -File ./scripts/install-harnesses.ps1 -Upgrade
 
 .EXAMPLE
 pwsh -File ./scripts/install-harnesses.ps1 -Check
+
+.EXAMPLE
+pwsh -File ./scripts/install-harnesses.ps1 -Apps
 #>
 [CmdletBinding()]
 param(
@@ -37,6 +40,10 @@ param(
 	[switch]$Upgrade,
 	[switch]$Check,
 	[switch]$List,
+	[switch]$Apps,
+	[switch]$Uninstall,
+	[switch]$PurgeData,
+	[switch]$DryRun,
 	[string[]]$Harness,
 	[switch]$Help
 )
@@ -47,23 +54,30 @@ $PSNativeCommandUseErrorActionPreference = $false
 
 if ($Help) {
 	@'
-usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Upgrade] [-Check] [-List] [-Harness <id>[,<id>]]
+usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Upgrade] [-Check] [-List] [-Apps] [-Uninstall [-PurgeData] [-DryRun]] [-Harness <id>[,<id>]]
 
   (no flags)  interactive: pick harnesses and actions from the radios, then a method per action
   -Yes        non-interactive: install every harness through its first available method
   -Upgrade    non-interactive: upgrade every installed harness through its first available method; install nothing
-  -Check      probe every harness binary and print the state; install nothing
-  -List       print the registry (id, probe, methods for this platform) and exit
+  -Check      probe every harness binary and desktop app and print the state + app install source; install nothing
+  -List       print the registry (id, probe, methods for this platform) and the desktop-app patterns, then exit
+  -Apps       list detected desktop apps with their install source (Homebrew cask / Mac App Store / manual) and exit
+  -Uninstall  non-interactive: remove selected harnesses through their package manager (casks use --zap)
+  -PurgeData  with -Uninstall: also delete each harness's config/cache/session data (destructive)
+  -DryRun     print the uninstall + purge plan without changing anything
   -Harness    restrict to the named harness ids (comma separated)
 
-CI=true or GITHUB_ACTIONS=true in the environment implies -Yes (ignored by -Upgrade).
+CI=true or GITHUB_ACTIONS=true in the environment implies -Yes (only for install/upgrade modes).
 '@ | Write-Host
 	exit 0
 }
-if ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') { $Yes = $true }
+if (($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') -and -not ($Uninstall -or $Check -or $List -or $Apps)) { $Yes = $true }
 # -File passes "a,b" as one argument (pwsh -Command is what splits commas), so split it here
 if ($Harness) { $Harness = @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
-if ($Upgrade -and ($Check -or $List)) { throw '-Upgrade cannot be combined with -Check or -List' }
+[object[]]$modes = @($Yes, $Upgrade, $Check, $List, $Apps, $Uninstall | Where-Object { $_ })
+if ($modes.Count -gt 1) { throw 'only one action flag is allowed: -Yes, -Upgrade, -Check, -List, -Apps or -Uninstall' }
+if ($PurgeData -and -not $Uninstall) { throw '-PurgeData requires -Uninstall' }
+if ($DryRun -and -not $Uninstall) { throw '-DryRun requires -Uninstall' }
 
 # --- platform ----------------------------------------------------------------
 
@@ -127,8 +141,9 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'minimax-code'; Label = 'MiniMax Code (mcode)'; Probe = 'mcode'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('npm') } }
 	[pscustomobject]@{ Id = 'vibe'; Label = 'Mistral Vibe'; Probe = 'vibe'; Methods = @{ Darwin = @('uv'); Linux = @('uv'); Windows = @('uv') } }
 	[pscustomobject]@{ Id = 'freehand'; Label = 'Freehand'; Probe = 'freehand'; Methods = @{ Darwin = @('uv'); Linux = @('uv'); Windows = @('uv') } }
-	# scoop cursor-cli redirects CURSOR_CONFIG_DIR/DATA_DIR to its persist dir, so migrating an existing custom install needs a fresh login (the auth state stays in the old profile).
-	[pscustomobject]@{ Id = 'cursor'; Label = 'Cursor CLI (cursor-agent)'; Probe = 'cursor-agent'; Methods = @{ Darwin = @('brew', 'custom'); Linux = @('custom'); Windows = @('scoop', 'custom') } }
+	# Cursor CLI (cursor-agent) is deprecated into the Grok Build TUI — its install row is removed, but the rule, index and desktop detection stay.
+	# Cursor CLI is deprecated into the Grok Build TUI: install disabled, uninstall retained so the binary can still be removed.
+	[pscustomobject]@{ Id = 'cursor'; Label = 'Cursor CLI (deprecated)'; Probe = 'cursor-agent'; UninstallOnly = $true; Methods = @{ Darwin = @('brew'); Linux = @('custom'); Windows = @('custom') } }
 	[pscustomobject]@{ Id = 'copilot'; Label = 'GitHub Copilot CLI'; Probe = 'copilot'; Methods = @{ Darwin = @('brew'); Linux = @('npm'); Windows = @('scoop') } }
 	# Codex CLI is install-only until its rule lands (CONTRIBUTING pending list). Homebrew ships it as the `codex` cask, not a formula.
 	# The desktop app is retired standalone and now ships in the ChatGPT app; the `chatgpt` row below is install-only with real app detection.
@@ -145,6 +160,25 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'hermes'; Label = 'Hermes (contributor scope)'; Probe = 'hermes'; Methods = @{ Darwin = @('custom'); Linux = @('custom'); Windows = @('custom') } }
 	[pscustomobject]@{ Id = 'goose'; Label = 'Goose (contributor scope)'; Probe = 'goose'; Methods = @{ Darwin = @(); Linux = @(); Windows = @('scoop') } }
 	[pscustomobject]@{ Id = 'autoclaw'; Label = 'AutoClaw (desktop app)'; Probe = 'autoclaw'; Methods = @{ Darwin = @('manual'); Linux = @('manual'); Windows = @('manual') } }
+)
+
+# Desktop apps are a second install surface, separate from the CLI probe: a harness can be installed as an app with no
+# binary on PATH. macOS resolves them by bundle id first, then app-folder name, across every mounted volume's Applications
+# folder (not just /Applications) so apps kept on a secondary drive still resolve. Bundle ids are optional — a name-only
+# entry still detects an app whose identifier is unknown. This table is detection-only; installers stay in $Registry.
+$DesktopApps = @(
+	[pscustomobject]@{ Id = 'cline-desktop'; HarnessId = 'cline'; Label = 'Cline desktop app'; BundleIds = @('bot.cline.app'); Names = @('Cline.app') }
+	[pscustomobject]@{ Id = 'kilo-desktop'; HarnessId = 'kilo'; Label = 'Kilo desktop app'; BundleIds = @('ai.kilo.desktop'); Names = @('Kilo.app') }
+	[pscustomobject]@{ Id = 'minimax-code-desktop'; HarnessId = 'minimax-code'; Label = 'MiniMax Code desktop app'; BundleIds = @('com.minimax.agent'); Names = @('MiniMax Code.app') }
+	[pscustomobject]@{ Id = 'vibe-desktop'; HarnessId = 'vibe'; Label = 'Vibe desktop app'; BundleIds = @('ai.mistral.lechat.desktop'); Names = @('Vibe.app') }
+	[pscustomobject]@{ Id = 'zcode'; HarnessId = 'zcode'; Label = 'ZCode desktop app'; BundleIds = @('dev.zcode.app'); Names = @('ZCode.app') }
+	[pscustomobject]@{ Id = 'opencode-rune'; HarnessId = 'opencode'; Label = 'OpenCode (Rune) desktop app'; BundleIds = @('anomaly.opencode-rune'); Names = @('OpenCode (Rune).app') }
+	[pscustomobject]@{ Id = 'opencode-desktop'; HarnessId = 'opencode'; Label = 'OpenCode desktop app'; BundleIds = @('ai.opencode.desktop'); Names = @('OpenCode.app') }
+	[pscustomobject]@{ Id = 'chatgpt'; HarnessId = 'codex'; Label = 'ChatGPT desktop app (Codex)'; BundleIds = @(); Names = @('ChatGPT.app') }
+	[pscustomobject]@{ Id = 'cursor-desktop'; HarnessId = 'cursor'; Label = 'Cursor desktop app'; BundleIds = @(); Names = @('Cursor.app') }
+	[pscustomobject]@{ Id = 'zed'; HarnessId = 'zed'; Label = 'Zed'; BundleIds = @('dev.zed.Zed'); Names = @('Zed.app') }
+	[pscustomobject]@{ Id = 'github-copilot'; HarnessId = 'github-copilot'; Label = 'GitHub Copilot desktop app'; BundleIds = @(); Names = @('GitHub Copilot.app') }
+	[pscustomobject]@{ Id = 'autoclaw'; HarnessId = 'autoclaw'; Label = 'AutoClaw desktop app'; BundleIds = @('com.zhipuai.autoclaw'); Names = @('AutoClaw.app') }
 )
 
 $NpmPackage = @{
@@ -177,22 +211,58 @@ $BrewPackage = @{
 	opencode = 'opencode'
 	'opencode-desktop' = 'opencode-desktop'
 	codewhale = 'Hmbown/deepseek-tui/codewhale'
-	cursor = 'cursor-cli'
 	copilot = 'copilot-cli'
 	codex = 'codex'
 	chatgpt = 'chatgpt'
+	cursor = 'cursor-cli'
 }
 $BrewCask = @{
-	cursor = $true
 	copilot = $true
 	codex = $true
 	chatgpt = $true
 	'opencode-desktop' = $true
+	cursor = $true
 }
 # extra npm args per package: only the native-SQLite harness needs lifecycle scripts, and they stay an explicit two-package allow-list.
 # npm reads --allow-scripts as an array: repeat the flag per package (the comma form is ignored by npm 12 and leaves both scripts blocked).
 $NpmExtraArgs = @{
 	'minimax-code' = @('--include=optional', '--allow-scripts=@minimax-ai/code', '--allow-scripts=better-sqlite3')
+}
+
+# Uninstall overrides: package-manager removals that need extra flags, or a harness-owned uninstaller.
+$UninstallOverride = @{
+	codex   = @{ Method = 'brew'; Args = @('uninstall', '--zap', '--cask', 'codex') }
+	copilot = @{ Method = 'brew'; Args = @('uninstall', '--zap', '--cask', 'copilot-cli') }
+	cursor  = @{ Method = 'brew'; Args = @('uninstall', '--zap', '--cask', 'cursor-cli') }
+	claude  = @{ Method = 'brew'; Args = @('uninstall', '--zap', '--cask', 'claude-code') }
+	harmes  = @{ Method = 'custom'; Bin = 'hermes'; Args = @('uninstall', '--full', '--yes') }
+}
+# Harness-owned purge steps run before the package manager removal.
+$PreUninstall = @{
+	codewhale = @{ Bin = 'codewhale'; Args = @('uninstall', '--purge-data', '--yes') }
+}
+# Config/cache/session data left behind by package uninstalls. Used only by -Uninstall -PurgeData.
+$HarnessDataPaths = @{
+	cline        = @('~/.cline')
+	'kimi-code'  = @('~/.kimi-code')
+	mmx          = @('~/.mmx')
+	pi           = @('~/.pi')
+	qwen         = @('~/.qwen')
+	kilo         = @('~/.local/share/kilo', '~/.config/kilo')
+	omp          = @('~/.omp')
+	reasonix     = @('~/.reasonix', '~/Library/Caches/reasonix')
+	crush        = @('~/.local/share/crush', '~/.config/crush')
+	dsh          = @('~/.dsh')
+	codewhale    = @('~/.codewhale')
+	'minimax-code' = @('~/.minimax')
+	vibe         = @('~/.vibe')
+	freehand     = @('~/.freehand')
+	copilot      = @('~/.copilot', '~/Library/Caches/copilot', '~/.config/gh-copilot', '~/.config/githubnext__github-copilot-cli.json')
+	codex        = @('~/.codex')
+	hermes       = @('~/.hermes')
+	goose        = @('~/.config/goose', '~/.local/share/goose')
+	cursor       = @('~/.config/cursor', '~/Library/Caches/cursor-compile-cache', '~/Library/Application Support/Cursor')
+	claude       = @('~/.claude', '~/.claude.json', '~/Library/Application Support/Claude', '~/Library/Application Support/Claude-3p', '~/Library/Caches/com.anthropic.claudefordesktop')
 }
 $ScoopPackage = @{
 	pi = 'pi-coding-agent'
@@ -202,7 +272,6 @@ $ScoopPackage = @{
 	opencode = 'opencode'
 	codewhale = 'codewhale'
 	'kimi-code' = 'kimi-code'
-	cursor = 'cursor-cli'
 	copilot = 'copilot-cli'
 	codex = 'codex'
 	goose = 'goose-cli'
@@ -299,6 +368,109 @@ function Get-WindowsAppxVersion {
 	return 'unknown'
 }
 
+# --- desktop app discovery ------------------------------------------------------------
+# The install registry's App values are single paths; app detection here is broader: every mounted volume's
+# Applications folder is scanned, and matches are made by bundle id (preferred) or app-folder name. The index
+# is built once per run and reused by -Check, -Apps, and the registry's own app surface.
+
+$script:MacAppIndex = $null
+
+function Get-MacApplicationsRoots {
+	$roots = @('/Applications', '/System/Applications', (Join-Path $HOME 'Applications'))
+	if (Test-Path -LiteralPath '/Volumes') {
+		$roots += @(Get-ChildItem -LiteralPath '/Volumes' -Directory -Force -ErrorAction Ignore |
+			ForEach-Object { Join-Path $_.FullName 'Applications' })
+	}
+	return @($roots | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -Unique)
+}
+
+function Get-MacAppIndex {
+	if ($null -ne $script:MacAppIndex) { return $script:MacAppIndex }
+	$apps = [System.Collections.Generic.List[object]]::new()
+	foreach ($root in Get-MacApplicationsRoots) {
+		foreach ($dir in @(Get-ChildItem -LiteralPath $root -Directory -Filter '*.app' -Recurse -Depth 2 -ErrorAction Ignore)) {
+			$plist = Join-Path $dir.FullName 'Contents/Info.plist'
+			if (-not (Test-Path -LiteralPath $plist)) { continue }
+			$bundleId = ''
+			$version = 'unknown'
+			try {
+				$bundleId = [string](& /usr/bin/plutil -extract CFBundleIdentifier raw -o - $plist 2>$null | Select-Object -First 1)
+				$foundVersion = [string](& /usr/bin/plutil -extract CFBundleShortVersionString raw -o - $plist 2>$null | Select-Object -First 1)
+				if ($foundVersion.Trim()) { $version = $foundVersion.Trim() }
+			} catch {}
+			$apps.Add([pscustomobject]@{ Path = $dir.FullName; Name = $dir.Name; BundleId = $bundleId.Trim(); Version = $version })
+		}
+	}
+	$script:MacAppIndex = @($apps)
+	return $script:MacAppIndex
+}
+
+function Resolve-MacApp {
+	# Match an app-folder name (from a registry App path) anywhere in the scanned roots.
+	param([Parameter(Mandatory)] [string]$Name)
+	return (Get-MacAppIndex | Where-Object { $_.Name -eq $Name } | Select-Object -First 1)
+}
+
+function Resolve-DesktopApp {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if (-not $IsMacOS) { return $null }
+	$ids = @($Entry.BundleIds)
+	$names = @($Entry.Names)
+	foreach ($app in Get-MacAppIndex) {
+		if ($ids -contains $app.BundleId -or $names -contains $app.Name) { return $app }
+	}
+	return $null
+}
+
+
+$script:MacCaskAppIndex = $null
+
+function Get-MacCaskAppIndex {
+	# Homebrew casks leave the staged .app in Caskroom even after linking it into /Applications, so the token and
+	# installed version can be recovered without evaluating every cask definition (some third-party taps are invalid).
+	if ($null -ne $script:MacCaskAppIndex) { return $script:MacCaskAppIndex }
+	$index = @()
+	$prefix = $null
+	if (Get-Command brew -ErrorAction Ignore) {
+		try { $prefix = [string](& brew --prefix 2>$null | Select-Object -First 1).Trim() } catch {}
+	}
+	$caskroom = if ($prefix) { Join-Path $prefix 'Caskroom' } else { $null }
+	if ($caskroom -and (Test-Path -LiteralPath $caskroom)) {
+		$index = @(Get-ChildItem -LiteralPath $caskroom -Directory -ErrorAction Ignore | ForEach-Object {
+			$token = $_.Name
+			foreach ($versionDir in @(Get-ChildItem -LiteralPath $_.FullName -Directory -ErrorAction Ignore)) {
+				foreach ($app in @(Get-ChildItem -LiteralPath $versionDir.FullName -Directory -Filter '*.app' -ErrorAction Ignore)) {
+					[pscustomobject]@{ Name = $app.Name; Token = $token; Version = $versionDir.Name }
+				}
+			}
+		})
+	}
+	$script:MacCaskAppIndex = $index
+	return $index
+}
+
+function Get-AppInstallSource {
+	# Report how the app arrived: Homebrew cask, Mac App Store, or a manual/direct download.
+	param(
+		[Parameter(Mandatory)] [string]$AppPath,
+		[string]$AppName
+	)
+	if ($IsMacOS) {
+		$name = if ($AppName) { $AppName } else { Split-Path -Leaf $AppPath }
+		$cask = Get-MacCaskAppIndex | Where-Object { $_.Name -eq $name } | Select-Object -First 1
+		if ($cask) { return "Homebrew cask $($cask.Token) ($($cask.Version))" }
+		if (Test-Path -LiteralPath (Join-Path $AppPath 'Contents/_MASReceipt/receipt')) { return 'Mac App Store' }
+		return 'manual / direct download'
+	}
+	if ($IsWindows) { return 'manual installer / Microsoft Store' }
+	return 'package manager or manual'
+}
+
+function Get-DesktopAppsSelection {
+	if ($Harness) { return @($DesktopApps | Where-Object { $Harness -contains $_.Id -or $Harness -contains $_.HarnessId }) }
+	return $DesktopApps
+}
+
 function Test-AppInstalled {
 	# Desktop apps have no CLI probe on every platform; each entry's App map names the real detection surface.
 	# On Windows the value is either an Appx package name or a filesystem path (the official NSIS installers).
@@ -306,7 +478,10 @@ function Test-AppInstalled {
 	if (-not $Entry.PSObject.Properties['App']) { return $false }
 	$app = $Entry.App[$Platform]
 	if (-not $app) { return $false }
-	if ($IsMacOS) { return (Test-Path $app) }
+	if ($IsMacOS) {
+		if (Test-Path -LiteralPath $app) { return $true }
+		return ($null -ne (Resolve-MacApp -Name (Split-Path -Leaf $app)))
+	}
 	if ($IsWindows) {
 		if ($app -match '[\\/]' -or $app -like '*.exe') { return (Test-Path -LiteralPath $app) }
 		return (Test-WindowsAppxPackage -Name $app)
@@ -321,8 +496,14 @@ function Get-AppVersion {
 	$app = $Entry.App[$Platform]
 	if (-not $app) { return 'unknown' }
 	if ($IsMacOS) {
+		$path = $app
+		if (-not (Test-Path -LiteralPath $path)) {
+			$found = Resolve-MacApp -Name (Split-Path -Leaf $app)
+			if (-not $found) { return 'unknown' }
+			$path = $found.Path
+		}
 		try {
-			$v = @(& /usr/bin/plutil -extract CFBundleShortVersionString raw -o - (Join-Path $app 'Contents/Info.plist') 2>$null) | Select-Object -First 1
+			$v = @(& /usr/bin/plutil -extract CFBundleShortVersionString raw -o - (Join-Path $path 'Contents/Info.plist') 2>$null) | Select-Object -First 1
 			if ($LASTEXITCODE -eq 0 -and $v) { return ([string]$v).Trim() }
 		} catch { return 'unknown' }
 		return 'unknown'
@@ -471,7 +652,10 @@ function Get-MethodCommand {
 		'npm/uninstall' { return "$($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])" }
 		'brew/install' { return "brew install $brewCask$($BrewPackage[$Id])" }
 		'brew/upgrade' { return "brew upgrade $brewCask$($BrewPackage[$Id])" }
-		'brew/uninstall' { return "brew uninstall $brewCask$($BrewPackage[$Id])" }
+		'brew/uninstall' {
+			if ($UninstallOverride.ContainsKey($Id) -and $UninstallOverride[$Id].Method -eq 'brew') { return ('brew ' + ($UninstallOverride[$Id].Args -join ' ')) }
+			return "brew uninstall $brewCask$($BrewPackage[$Id])"
+		}
 		'scoop/install' { return "scoop install $($ScoopPackage[$Id])" }
 		'scoop/upgrade' { return "scoop update $($ScoopPackage[$Id])" }
 		'scoop/uninstall' { return "scoop uninstall $($ScoopPackage[$Id])" }
@@ -515,12 +699,12 @@ function Get-MethodCommand {
 		default {
 			# custom and manual: rerunning the installer is the upgrade; uninstall is manual
 			if ($Method -eq 'custom' -and $Action -eq 'uninstall') {
+				if ($UninstallOverride.ContainsKey($Id) -and $UninstallOverride[$Id].Method -eq 'custom') {
+					return ($UninstallOverride[$Id].Bin + ' ' + ($UninstallOverride[$Id].Args -join ' '))
+				}
 				return 'manual — remove the harness with its own uninstaller'
 			}
 			switch ("$Platform/$Id") {
-				'Darwin/cursor' { return 'brew install cursor-cli  (fallback: curl -fsSL https://cursor.com/install | bash)' }
-				'Linux/cursor' { return 'curl -fsSL https://cursor.com/install | bash' }
-				'Windows/cursor' { return "Invoke-RestMethod 'https://cursor.com/install?win32=true' | Invoke-Expression" }
 				'Darwin/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash' }
 				'Linux/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash' }
 				'Windows/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash  (needs a POSIX shell: Git Bash or WSL)' }
@@ -545,6 +729,21 @@ function Invoke-Method {
 		[Parameter(Mandatory)] [string]$Method,
 		[ValidateSet('install', 'upgrade', 'uninstall')] [string]$Action = 'install'
 	)
+	if ($Action -eq 'uninstall' -and $PreUninstall.ContainsKey($Id)) {
+		$p = $PreUninstall[$Id]
+		if ($DryRun) {
+			Write-Info "[dry-run] $($p.Bin) $($p.Args -join ' ')"
+		} elseif (Get-Command $p.Bin -ErrorAction Ignore) {
+			& $p.Bin @($p.Args)
+			if ($LASTEXITCODE -ne 0) { Write-Info "[info] $($Id) own purge declined; the package removal continues" }
+		}
+	}
+	if ($Action -eq 'uninstall' -and $Method -eq 'custom' -and $UninstallOverride.ContainsKey($Id) -and $UninstallOverride[$Id].Method -eq 'custom') {
+		$o = $UninstallOverride[$Id]
+		if ($DryRun) { Write-Info "[dry-run] $($o.Bin) $($o.Args -join ' ')"; return $true }
+		& $o.Bin @($o.Args)
+		return ($LASTEXITCODE -eq 0)
+	}
 	switch ("$Method/$Action") {
 		'npm/install' {
 			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
@@ -556,7 +755,7 @@ function Invoke-Method {
 			& $NpmCommand i -g (Get-NpmSpec $Id) @extra
 			return ($LASTEXITCODE -eq 0)
 		}
-		'npm/uninstall' { & $NpmCommand rm -g $NpmPackage[$Id]; return ($LASTEXITCODE -eq 0) }
+		'npm/uninstall' { if ($DryRun) { Write-Info "[dry-run] $($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])"; return $true }; & $NpmCommand rm -g $NpmPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'brew/install' {
 			if ($BrewCask.ContainsKey($Id)) { brew install --cask $BrewPackage[$Id] } else { brew install $BrewPackage[$Id] }
 			return ($LASTEXITCODE -eq 0)
@@ -566,18 +765,24 @@ function Invoke-Method {
 			return ($LASTEXITCODE -eq 0)
 		}
 		'brew/uninstall' {
+			if ($UninstallOverride.ContainsKey($Id) -and $UninstallOverride[$Id].Method -eq 'brew') {
+				if ($DryRun) { Write-Info "[dry-run] brew $( $UninstallOverride[$Id].Args -join ' ' )"; return $true }
+				& brew @($UninstallOverride[$Id].Args)
+				return ($LASTEXITCODE -eq 0)
+			}
+			if ($DryRun) { Write-Info "[dry-run] brew uninstall $(if ($BrewCask.ContainsKey($Id)) { '--cask ' } else { '' })$($BrewPackage[$Id])"; return $true }
 			if ($BrewCask.ContainsKey($Id)) { brew uninstall --cask $BrewPackage[$Id] } else { brew uninstall $BrewPackage[$Id] }
 			return ($LASTEXITCODE -eq 0)
 		}
 		'scoop/install' { scoop install $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'scoop/upgrade' { scoop update $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'scoop/uninstall' { scoop uninstall $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
+		'scoop/uninstall' { if ($DryRun) { Write-Info "[dry-run] scoop uninstall $($ScoopPackage[$Id])"; return $true }; scoop uninstall $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'winget/install' { winget install $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'winget/upgrade' { winget upgrade --id $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'winget/uninstall' { winget uninstall --id $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
+		'winget/uninstall' { if ($DryRun) { Write-Info "[dry-run] winget uninstall --id $($WingetPackage[$Id])"; return $true }; winget uninstall --id $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'uv/install' { uv tool install $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'uv/upgrade' { uv tool upgrade $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'uv/uninstall' { uv tool uninstall $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
+		'uv/uninstall' { if ($DryRun) { Write-Info "[dry-run] uv tool uninstall $($UvPackage[$Id])"; return $true }; uv tool uninstall $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'soar/install' {
 			if ($SoarUrl.ContainsKey($Id)) { soar install $SoarUrl[$Id]; return ($LASTEXITCODE -eq 0) }
 			soar install $SoarPackage[$Id]; return ($LASTEXITCODE -eq 0)
@@ -636,13 +841,6 @@ function Invoke-Method {
 				return 'manual'
 			}
 			switch ("$Platform/$Id") {
-				'Darwin/cursor' { & bash -c 'curl -fsSL https://cursor.com/install | bash'; return ($LASTEXITCODE -eq 0) }
-				'Linux/cursor' { & bash -c 'curl -fsSL https://cursor.com/install | bash'; return ($LASTEXITCODE -eq 0) }
-				'Windows/cursor' {
-					# The scriptblock form runs the harness's documented "irm | iex" installer (shown to the user by Get-MethodCommand) without the Invoke-Expression linter finding.
-					& ([scriptblock]::Create([string](Invoke-RestMethod 'https://cursor.com/install?win32=true')))
-					return ($LASTEXITCODE -eq 0)
-				}
 				'Darwin/hermes' { & bash -c 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash'; return ($LASTEXITCODE -eq 0) }
 				'Linux/hermes' { & bash -c 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash'; return ($LASTEXITCODE -eq 0) }
 				'Windows/hermes' { Write-Info "manual step: $(Get-MethodCommand -Id $Id -Method $Method -Action $Action)"; return 'manual' }
@@ -686,6 +884,7 @@ function Invoke-Entry {
 			$script:failures++
 		} elseif ($Action -eq 'uninstall') {
 			Write-Info "[ok]        $($Entry.Id) — uninstalled"
+			if ($PurgeData) { Invoke-DataPurge -Entry $Entry }
 		} elseif (Test-AppInstalled $Entry) {
 			Write-Info "[ok]        $($Entry.Id) — $(Get-HarnessVersion -Probe $Entry.Probe -Entry $Entry)"
 		} elseif (Get-Command $Entry.Probe -ErrorAction Ignore) {
@@ -707,12 +906,43 @@ function Get-AvailableMethod {
 
 # --- selection ------------------------------------------------------------------
 
+$VisibleRegistry = if ($Uninstall) { $Registry } else { @($Registry | Where-Object { -not $_.PSObject.Properties['UninstallOnly'] }) }
 $Selected = if ($Harness) {
-	$unknown = @($Harness | Where-Object { -not ($Registry.Id -contains $_) })
+	$knownIds = @(@($Registry.Id) + @($DesktopApps.Id) + @($DesktopApps.HarnessId))
+	$unknown = @($Harness | Where-Object { $knownIds -notcontains $_ })
 	if ($unknown.Count -gt 0) { throw "unknown harness id(s): $($unknown -join ', ') (see -List)" }
-	@($Registry | Where-Object { $Harness -contains $_.Id })
+	@($VisibleRegistry | Where-Object { $Harness -contains $_.Id })
 } else {
-	$Registry
+	$VisibleRegistry
+}
+
+function Get-DataPathsFor {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	$paths = @()
+	if ($HarnessDataPaths.ContainsKey($Entry.Id)) { $paths += @($HarnessDataPaths[$Entry.Id]) }
+	if ($Entry.Id -eq 'crush') {
+		foreach ($root in @((Join-Path $HOME 'Projects'), $PWD.Path)) {
+			if (Test-Path -LiteralPath $root) {
+				$paths += @(Get-ChildItem -LiteralPath $root -Directory -Recurse -Depth 4 -Filter '.crush' -ErrorAction Ignore | ForEach-Object { $_.FullName })
+			}
+		}
+	}
+	return , @($paths)
+}
+
+function Invoke-DataPurge {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	foreach ($p in (Get-DataPathsFor $Entry)) {
+		$full = $p.Replace('~/', $HOME + '/')
+		if (-not (Test-Path -LiteralPath $full)) { continue }
+		if ($DryRun) { Write-Info "[dry-run] remove data: $full"; continue }
+		try {
+			Remove-Item -LiteralPath $full -Recurse -Force
+			Write-Info "[data] removed $full"
+		} catch {
+			Write-Fail "[data] failed: $full — $($_.Exception.Message)"
+		}
+	}
 }
 
 # --- -List -----------------------------------------------------------------------
@@ -721,8 +951,35 @@ if ($List) {
 	foreach ($entry in $Registry) {
 		$app = if ($entry.PSObject.Properties['App']) { $entry.App[$Platform] } else { $null }
 		$probe = if ($app) { Split-Path -Leaf $app } else { ($entry.Probe -join ',') }
-		'{0,-12} {1,-14} {2}' -f $entry.Id, $probe, ($entry.Methods[$Platform] -join ',')
+		$note = if ($entry.PSObject.Properties['UninstallOnly']) { ' (uninstall-only)' } else { '' }
+		'{0,-12} {1,-14} {2}{3}' -f $entry.Id, $probe, ($entry.Methods[$Platform] -join ','), $note
 	}
+	if ($IsMacOS) {
+		Write-Host ''
+		Write-Host 'desktop apps (matched by bundle id or app name in every mounted volume):'
+		foreach ($entry in Get-DesktopAppsSelection) {
+			$patterns = @(@($entry.BundleIds) + @($entry.Names)) | Where-Object { $_ }
+			'{0,-20} {1,-28} {2}' -f $entry.Id, $entry.Label, ($patterns -join ',')
+		}
+	}
+	exit 0
+}
+
+# --- -Apps ---------------------------------------------------------------------
+
+if ($Apps) {
+	if (-not $IsMacOS) { Write-Info 'desktop app detection is implemented on macOS; -Check still reports CLI harnesses here' }
+	$detected = 0
+	$casks = 0
+	foreach ($entry in Get-DesktopAppsSelection) {
+		$found = Resolve-DesktopApp $entry
+		if (-not $found) { continue }
+		$detected++
+		$source = Get-AppInstallSource -AppPath $found.Path -AppName $found.Name
+		if ($source -like 'Homebrew cask*') { $casks++ }
+		Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, $source)
+	}
+	Write-Host "$detected desktop app(s) detected ($casks via Homebrew cask, $($detected - $casks) by other means)"
 	exit 0
 }
 
@@ -731,9 +988,11 @@ if ($List) {
 if ($Check) {
 	$installed = 0
 	$missing = 0
+	$reported = [System.Collections.Generic.HashSet[string]]::new()
 	foreach ($entry in $Selected) {
 		if (Test-HarnessInstalled $entry) {
 			$installed++
+			[void]$reported.Add($entry.Id)
 			if (Test-AppInstalled $entry) {
 				Write-Host ('[ok]       {0,-10} {1} ({2})' -f $entry.Id, $entry.Label, (Get-HarnessVersion -Probe $entry.Probe -Entry $entry))
 			} elseif (Get-Command $entry.Probe -ErrorAction Ignore) {
@@ -743,15 +1002,57 @@ if ($Check) {
 				Write-Host ('[ok]       {0,-10} {1} (at {2} — add it to PATH, or run it through node-env)' -f $entry.Id, $entry.Label, $resolved)
 			}
 		} else {
-			$missing++
-			Write-Host ('[missing]  {0,-10} {1}' -f $entry.Id, $entry.Label)
+			# A CLI can be absent while its desktop app is installed — count that as installed, and say which surface matched.
+			$appEntry = $DesktopApps | Where-Object { $_.Id -eq $entry.Id -or $_.HarnessId -eq $entry.Id } | Select-Object -First 1
+			$found = if ($IsMacOS -and $appEntry) { Resolve-DesktopApp $appEntry } else { $null }
+			if ($found) {
+				$installed++
+				[void]$reported.Add($appEntry.Id)
+				Write-Host ('[ok]       {0,-10} {1} (app: {2}, {3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
+			} else {
+				$missing++
+				Write-Host ('[missing]  {0,-10} {1}' -f $entry.Id, $entry.Label)
+			}
 		}
 	}
-	Write-Host "$installed installed, $missing missing"
+	if ($IsMacOS) {
+		foreach ($entry in Get-DesktopAppsSelection) {
+			if ($reported.Contains($entry.Id)) { continue }
+			$found = Resolve-DesktopApp $entry
+			if (-not $found) { continue }
+			$installed++
+			[void]$reported.Add($entry.Id)
+			Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
+		}
+	}
+	Write-Host "$installed installed, $missing missing (CLI probes and desktop apps)"
 	exit 0
 }
 
 # --- -Upgrade --------------------------------------------------------------------
+
+if ($Uninstall) {
+	$failures = 0
+	foreach ($entry in $Selected) {
+		if (-not (Test-HarnessInstalled $entry)) {
+			Write-Info "[skip]      $($entry.Id) — not installed"
+			continue
+		}
+		$override = if ($UninstallOverride.ContainsKey($entry.Id)) { $UninstallOverride[$entry.Id] } else { $null }
+		$method = if ($override) { $override.Method } else { @($entry.Methods[$Platform])[0] }
+		if (-not (Test-ToolPresent $method)) {
+			Write-Info "[skip]      $($entry.Id) — uninstall tool missing: $method"
+			continue
+		}
+		Invoke-Entry -Entry $entry -Methods @($method) -Action uninstall
+	}
+	Write-Host "uninstall complete$(if ($PurgeData) { ' with data purge' } else { '' })$(if ($DryRun) { ' (dry run)' } else { '' })"
+	if ($failures -gt 0) {
+		Write-Fail "$failures uninstall command(s) failed"
+		exit 1
+	}
+	exit 0
+}
 
 if ($Upgrade) {
 	$upgraded = 0
