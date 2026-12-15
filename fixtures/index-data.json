@@ -15938,6 +15938,7 @@
     },
     "opencode-opencode-deepseekv41flash": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16117,6 +16118,7 @@
     },
     "opencode-opencode-mimov26flash": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16156,6 +16158,7 @@
     },
     "opencode-opencode-nemotron35lightning": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16163,6 +16166,7 @@
     },
     "opencode-opencode-nemotron35supervl": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
