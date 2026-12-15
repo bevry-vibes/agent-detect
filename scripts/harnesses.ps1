@@ -16,7 +16,7 @@ pwsh -File ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 1
 #>
 [CmdletBinding()]
 param(
-	[ValidateSet('install', 'upgrade', 'uninstall', 'check', 'list', 'apps', 'keys', 'sync', 'plan', 'configure', 'capture', 'identity')]
+	[ValidateSet('install', 'upgrade', 'uninstall', 'check', 'list', 'apps', 'keys', 'sync', 'plan', 'targets', 'configure', 'capture', 'identity')]
 	[string]$Action,
 	[Parameter(ValueFromRemainingArguments = $true)] [string[]]$Arguments
 )
@@ -31,7 +31,7 @@ usage: pwsh -File ./scripts/harnesses.ps1 <action> [options]
   install | upgrade | uninstall | check | list | apps   local harness lifecycle (install-harnesses.ps1)
   keys                                                   report loaded key NAMES only (lib/harness-keys.ps1)
   sync                                                   host-to-host config transfer (sync-harness-configs.ps1)
-  plan | configure | capture | identity                  provider + fixture sweep (harness-providers.ps1)
+  plan | targets | configure | capture | identity        provider + fixture sweep (harness-providers.ps1)
 
 Options are passed through to the selected implementation. Run '<action> -Help' for its own help.
 '@ | Write-Host
@@ -67,6 +67,7 @@ switch ($Action) {
 	'apps' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-Apps' $forward) }
 	'sync' { Invoke-Child -File $syncer -ChildArgs $forward }
 	'plan' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'plan') + $forward) }
+	'targets' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'targets') + $forward) }
 	'configure' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'configure') + $forward) }
 	'capture' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'capture') + $forward) }
 	'identity' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'identity') + $forward) }

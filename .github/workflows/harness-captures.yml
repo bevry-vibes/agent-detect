@@ -21,8 +21,7 @@ jobs:
       id-token: write
     strategy:
       fail-fast: false
-      # The fixture store is single-writer: one platform captures at a time.
-      max-parallel: 1
+      # Platforms produce disjoint platform-suffixed capture patches; publish merges them.
       matrix:
         include:
           - os: macos-latest
@@ -51,6 +50,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
+          check-latest: true
+
+      - name: ensure the latest Node.js and npm
+        shell: pwsh
+        run: |
+          node --version
+          npm install -g npm@latest --no-fund --no-audit
+          npm --version
 
       - name: verify the pinned Zig
         shell: bash
@@ -62,9 +69,13 @@ jobs:
         shell: bash
         run: zig build dev
 
-      - name: install the harness matrix at its latest versions
+      - name: install the harnesses used by this platform's free sweep
         shell: pwsh
-        run: ./scripts/harnesses.ps1 install -Yes
+        run: |
+          $targets = (& ./scripts/harnesses.ps1 targets -Free -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }} | Out-String).Trim()
+          if (-not $targets) { throw "no CI capture harnesses resolved for ${{ matrix.platform }}" }
+          Write-Host "CI capture harnesses: $targets"
+          ./scripts/harnesses.ps1 install -Yes -Harness $targets
 
       - name: provider bootstrap plan (OpenRouter / OpenCode Go / OpenCode Zen)
         shell: pwsh
@@ -102,10 +113,6 @@ jobs:
         shell: pwsh
         run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
 
-      - name: zero-token detection verification (version drift)
-        shell: pwsh
-        run: ./scripts/harnesses.ps1 identity -FromEnvironment -Platform ${{ matrix.platform }}
-
       - name: fixture index check
         shell: pwsh
         run: |
@@ -118,8 +125,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ci-artifacts
-          # Capture fixtures are platform-scoped (disjoint patches). from-identity is not patched:
-          # identity is a zero-token check and rewrites every file's ledger timestamp.
+          # Capture fixtures are platform-scoped (disjoint patches).
           git add -A fixtures/from-capture
           git diff --cached --binary > "ci-artifacts/fixtures-${{ matrix.platform }}.patch"
 
@@ -161,6 +167,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
+          check-latest: true
+
+      - name: ensure the latest Node.js and npm
+        shell: pwsh
+        run: |
+          node --version
+          npm install -g npm@latest --no-fund --no-audit
+          npm --version
 
       - name: build the dev fixtures binary
         shell: bash
@@ -187,7 +201,7 @@ jobs:
               exit 1
             fi
           done < <(find ci-artifacts -type f -name 'fixtures-*.patch' | sort)
-          git add -A fixtures/from-capture fixtures/from-identity
+          git add -A fixtures/from-capture
 
       - name: index check on the merged tree
         shell: bash
@@ -197,7 +211,7 @@ jobs:
         id: changes
         shell: bash
         run: |
-          if git diff --cached --quiet -- fixtures/from-capture fixtures/from-identity; then
+          if git diff --cached --quiet -- fixtures/from-capture; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
             echo "no fixture changes"
           else

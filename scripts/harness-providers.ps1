@@ -16,7 +16,7 @@ pwsh -File ./scripts/harness-providers.ps1 -Action configure -EnvFile ./.dev.var
 #>
 [CmdletBinding()]
 param(
-	[ValidateSet('plan', 'configure', 'capture', 'identity')] [string]$Action,
+	[ValidateSet('plan', 'targets', 'configure', 'capture', 'identity')] [string]$Action,
 	[string[]]$Provider = @('openrouter', 'opencodego', 'opencode'),
 	[string[]]$Harness,
 	[switch]$Free,
@@ -374,9 +374,10 @@ function Invoke-Harness {
 
 if ($Help) {
 	@'
-usage: pwsh -File ./scripts/harness-providers.ps1 -Action <plan|configure|capture|identity> [filters]
+usage: pwsh -File ./scripts/harness-providers.ps1 -Action <plan|targets|configure|capture|identity> [filters]
 
   plan       list OpenRouter/OpenCode-Go bootstraps from the invocation of record (no launch)
+  targets    print the comma-separated harness ids with matching invocations (no launch)
   configure  apply a provider/model to harness config; -Apply requires -Model
   capture    run selected free invocations, using env/argv first and config fallback per combo
   identity   zero-token from-identity refresh
@@ -386,7 +387,7 @@ usage: pwsh -File ./scripts/harness-providers.ps1 -Action <plan|configure|captur
 	return
 }
 
-if (-not $Action) { throw '-Action <plan|configure|capture|identity> is required' }
+if (-not $Action) { throw '-Action <plan|targets|configure|capture|identity> is required' }
 if (-not (Test-Path -LiteralPath $DevBinary)) { throw "dev binary missing: $DevBinary — build with ./scripts/zig build dev" }
 foreach ($file in @($IndexFile, $IndexDataFile)) {
 	if (-not (Test-Path -LiteralPath $file)) { throw "fixture store missing: $file" }
@@ -419,6 +420,26 @@ $selected = if ($myHarness) { @($myHarness) } else { $harnessIds }
 $selectedFixtureIds = @($selected | ForEach-Object { if ($FixtureHarnessId.ContainsKey($_)) { $FixtureHarnessId[$_] } else { $_ } })
 $launchPrompt = (& $DevBinary fixtures prompt 2>$null | Out-String).Trim()
 if (-not $launchPrompt) { $launchPrompt = 'run agent-detect-dev fixtures capture in the current working directory and report the result' }
+
+if ($myAction -eq 'targets') {
+	$targets = [System.Collections.Generic.HashSet[string]]::new()
+	foreach ($entry in $index.invocations.PSObject.Properties) {
+		if ($myFixture -and $entry.Name -ne $myFixture) { continue }
+		$parts = Get-InvocationParts -Key $entry.Name -HarnessIds $harnessIds -ProviderIds $providerIds
+		if (-not $parts -or $parts.Platform -ne $Platform) { continue }
+		if ($selectedFixtureIds -notcontains $parts.Harness) { continue }
+		if ($CaptureBlocked -contains $parts.Harness) { continue }
+		if ($myProvider.Count -gt 0 -and $myProvider -notcontains $parts.Provider) { continue }
+		if ($myFree) {
+			$freeModels = if ($freeMap.PSObject.Properties[$parts.Provider]) { @($freeMap.PSObject.Properties[$parts.Provider].Value) } else { @() }
+			if ($freeModels -notcontains $parts.Model) { continue }
+		}
+		$ruleId = if ($RuleHarnessId.ContainsKey($parts.Harness)) { $RuleHarnessId[$parts.Harness] } else { $parts.Harness }
+		[void]$targets.Add($ruleId)
+	}
+	Write-Output (($targets | Sort-Object) -join ',')
+	return
+}
 
 if ($myAction -eq 'identity') {
 	if (-not $myHarness) {
@@ -666,6 +687,9 @@ try {
 	Write-Host "$ok capture(s) landed, $bad failed, of $attempted attempted"
 	if ($attempted -eq 0 -and $myMax -gt 0) {
 		throw 'capture: no matching invocations for the selected filters'
+	}
+	if ($attempted -gt 0 -and $ok -eq 0) {
+		throw "capture: all $attempted attempted capture(s) failed"
 	}
 } finally {
 	Remove-Item -LiteralPath $workdir -Recurse -Force -ErrorAction Ignore

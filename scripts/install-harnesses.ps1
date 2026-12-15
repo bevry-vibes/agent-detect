@@ -120,7 +120,7 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'pi'; Label = 'pi (π coding agent)'; Probe = 'pi'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('scoop', 'npm') } }
 	[pscustomobject]@{ Id = 'qwen'; Label = 'Qwen Code'; Probe = 'qwen'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('npm') } }
 	[pscustomobject]@{ Id = 'kilo'; Label = 'Kilo Code'; Probe = 'kilo'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('npm') } }
-	[pscustomobject]@{ Id = 'omp'; Label = 'oh-my-pi (omp)'; Probe = 'omp'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('scoop', 'npm') } }
+	[pscustomobject]@{ Id = 'omp'; Label = 'oh-my-pi (omp)'; Probe = 'omp'; Methods = @{ Darwin = @('brew'); Linux = @('custom'); Windows = @('custom') } }
 	# reasonix 2.x: the Homebrew cask is unreadable on Homebrew 7.0.11-148 (undefined local variable staged_path), so npm is the only scripted method
 	[pscustomobject]@{ Id = 'reasonix'; Label = 'Reasonix'; Probe = 'reasonix'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('scoop', 'npm') } }
 	[pscustomobject]@{ Id = 'crush'; Label = 'Crush'; Probe = 'crush'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('scoop', 'winget', 'npm') } }
@@ -224,9 +224,18 @@ $BrewCask = @{
 	'opencode-desktop' = $true
 	cursor = $true
 }
-# extra npm args per package: only the native-SQLite harness needs lifecycle scripts, and they stay an explicit two-package allow-list.
-# npm reads --allow-scripts as an array: repeat the flag per package (the comma form is ignored by npm 12 and leaves both scripts blocked).
+# Extra npm args per package. npm 12 blocks dependency lifecycle scripts by default, so each harness's observed
+# scripted dependencies get an explicit allow-list. npm reads --allow-scripts as an array: repeat the flag per package
+# (the comma form is ignored by npm 12 and leaves the scripts blocked).
 $NpmExtraArgs = @{
+	cline        = @('--allow-scripts=cline', '--allow-scripts=protobufjs')
+	'kimi-code'  = @('--allow-scripts=@moonshot-ai/kimi-code')
+	pi           = @('--allow-scripts=protobufjs')
+	qwen         = @('--allow-scripts=@qwen-code/audio-capture')
+	kilo         = @('--allow-scripts=@kilocode/cli')
+	crush        = @('--allow-scripts=@charmland/crush')
+	opencode     = @('--allow-scripts=@opencode/cli')
+	dsh          = @('--allow-scripts=@deepseek-ai/dsh-subprocess-local', '--allow-scripts=koffi', '--allow-scripts=node-pty', '--allow-scripts=protobufjs')
 	'minimax-code' = @('--include=optional', '--allow-scripts=@minimax-ai/code', '--allow-scripts=better-sqlite3')
 }
 
@@ -657,7 +666,7 @@ function Get-MethodCommand {
 	$brewCask = if ($BrewCask.ContainsKey($Id)) { '--cask ' } else { '' }
 	switch ("$Method/$Action") {
 		'npm/install' { return "$($NpmCommand -join ' ') i -g $npmSpec$npmExtra" }
-		'npm/upgrade' { return "$($NpmCommand -join ' ') update -g $($NpmPackage[$Id])" }
+		'npm/upgrade' { return "$($NpmCommand -join ' ') update -g $($NpmPackage[$Id])$npmExtra" }
 		'npm/uninstall' { return "$($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])" }
 		'brew/install' { return "brew install $brewCask$($BrewPackage[$Id])" }
 		'brew/upgrade' { return "brew upgrade $brewCask$($BrewPackage[$Id])" }
@@ -711,12 +720,19 @@ function Get-MethodCommand {
 				if ($UninstallOverride.ContainsKey($Id) -and $UninstallOverride[$Id].Method -eq 'custom') {
 					return ($UninstallOverride[$Id].Bin + ' ' + ($UninstallOverride[$Id].Args -join ' '))
 				}
+				if ($Id -eq 'omp') {
+					if ($IsWindows) { return '& ([scriptblock]::Create((irm https://omp.sh/install.ps1))) -Uninstall' }
+					return 'curl -fsSL https://omp.sh/install | sh -s -- --uninstall'
+				}
 				return 'manual — remove the harness with its own uninstaller'
 			}
 			switch ("$Platform/$Id") {
 				'Darwin/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash' }
 				'Linux/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash' }
 				'Windows/hermes' { return 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash  (needs a POSIX shell: Git Bash or WSL)' }
+				'Darwin/omp' { return 'curl -fsSL https://omp.sh/install | sh' }
+				'Linux/omp' { return 'curl -fsSL https://omp.sh/install | sh' }
+				'Windows/omp' { return 'irm https://omp.sh/install.ps1 | iex' }
 				'Linux/chatgpt' {
 					if ($Action -eq 'uninstall') { return 'manual — remove the distro package: apt remove chatgpt, dnf remove chatgpt, or pacman -R chatgpt' }
 					return 'manual — install the ChatGPT desktop app preview: https://developers.openai.com/codex/linux/linux-app (.deb / .rpm / Arch script)'
@@ -753,6 +769,15 @@ function Invoke-Method {
 		& $o.Bin @($o.Args)
 		return ($LASTEXITCODE -eq 0)
 	}
+	if ($Action -eq 'uninstall' -and $Method -eq 'custom' -and $Id -eq 'omp') {
+		if ($DryRun) { Write-Info "[dry-run] $(Get-MethodCommand -Id $Id -Method $Method -Action $Action)"; return $true }
+		if ($IsWindows) {
+			& pwsh -NoProfile -Command '& ([scriptblock]::Create((Invoke-RestMethod https://omp.sh/install.ps1))) -Uninstall'
+		} else {
+			& bash -c 'curl -fsSL https://omp.sh/install | sh -s -- --uninstall'
+		}
+		return ($LASTEXITCODE -eq 0)
+	}
 	switch ("$Method/$Action") {
 		'npm/install' {
 			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
@@ -760,7 +785,8 @@ function Invoke-Method {
 			return ($LASTEXITCODE -eq 0)
 		}
 		'npm/upgrade' {
-			& $NpmCommand update -g $NpmPackage[$Id]
+			$extra = if ($NpmExtraArgs.ContainsKey($Id)) { @($NpmExtraArgs[$Id]) } else { @() }
+			& $NpmCommand update -g $NpmPackage[$Id] @extra
 			return ($LASTEXITCODE -eq 0)
 		}
 		'npm/uninstall' { if ($DryRun) { Write-Info "[dry-run] $($NpmCommand -join ' ') rm -g $($NpmPackage[$Id])"; return $true }; & $NpmCommand rm -g $NpmPackage[$Id]; return ($LASTEXITCODE -eq 0) }
@@ -859,6 +885,9 @@ function Invoke-Method {
 				'Darwin/hermes' { & bash -c 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash'; return ($LASTEXITCODE -eq 0) }
 				'Linux/hermes' { & bash -c 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash'; return ($LASTEXITCODE -eq 0) }
 				'Windows/hermes' { Write-Info "manual step: $(Get-MethodCommand -Id $Id -Method $Method -Action $Action)"; return 'manual' }
+				'Darwin/omp' { & bash -c 'curl -fsSL https://omp.sh/install | sh'; return ($LASTEXITCODE -eq 0) }
+				'Linux/omp' { & bash -c 'curl -fsSL https://omp.sh/install | sh'; return ($LASTEXITCODE -eq 0) }
+				'Windows/omp' { & pwsh -NoProfile -Command '& ([scriptblock]::Create((Invoke-RestMethod https://omp.sh/install.ps1))) -Binary'; return ($LASTEXITCODE -eq 0) }
 				'Linux/chatgpt' { Write-Info "manual step: $(Get-MethodCommand -Id $Id -Method $Method -Action $Action)"; return 'manual' }
 				default {
 					switch ($Id) {
@@ -869,6 +898,44 @@ function Invoke-Method {
 		}
 	}
 	return $false
+}
+
+function Get-InstallPathDirs {
+	$dirs = @(
+		$XdgBinHome
+		(Join-Path $HOME '.local/bin')
+		(Join-Path $HOME '.local/share/soar/bin')
+		'/home/linuxbrew/.linuxbrew/bin'
+		'/opt/homebrew/bin'
+		'/usr/local/bin'
+	)
+	if ($NpmGlobalBin) { $dirs += $NpmGlobalBin }
+	if ($IsWindows) {
+		$dirs += @((Join-Path $HOME 'scoop/shims'), (Join-Path $HOME '.bun/bin'))
+		if ($env:LOCALAPPDATA) { $dirs += @((Join-Path $env:LOCALAPPDATA 'omp'), (Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Links')) }
+	} else {
+		$dirs += @((Join-Path $HOME '.bun/bin'))
+	}
+	return , @($dirs | Where-Object { $_ } | Select-Object -Unique)
+}
+
+function Sync-InstallPaths {
+	# Make freshly installed tool dirs visible to the current step and persist them to later GitHub Actions steps
+	# through $GITHUB_PATH (the runner does not refresh a new step's PATH from registry changes).
+	$parts = @($env:PATH -split [regex]::Escape([string][IO.Path]::PathSeparator) | Where-Object { $_ })
+	foreach ($dir in (Get-InstallPathDirs)) {
+		if (-not (Test-Path -LiteralPath $dir)) { continue }
+		if ($parts -notcontains $dir) {
+			$parts = @($dir) + $parts
+			$env:PATH = $parts -join [IO.Path]::PathSeparator
+		}
+		if ($env:GITHUB_PATH) {
+			try {
+				$existing = if (Test-Path -LiteralPath $env:GITHUB_PATH) { @(Get-Content -LiteralPath $env:GITHUB_PATH) } else { @() }
+				if ($existing -notcontains $dir) { Add-Content -LiteralPath $env:GITHUB_PATH -Value $dir }
+			} catch { }
+		}
+	}
 }
 
 function Invoke-Entry {
@@ -891,6 +958,7 @@ function Invoke-Entry {
 		}
 		Write-Host ('[{0}]   {1} via {2}: {3}' -f $Action, $Entry.Id, $method, (Get-MethodCommand -Id $Entry.Id -Method $method -Action $Action))
 		$result = Invoke-Method -Id $Entry.Id -Method $method -Action $Action
+		Sync-InstallPaths
 		# "$result" forces string comparison: a $true result -eq 'manual' would coerce the string to bool and mislabel every successful run as a manual step
 		if ("$result" -eq 'manual') {
 			Write-Info "[manual]    $($Entry.Id) — needs a manual step (printed above); not counted as a failure"
