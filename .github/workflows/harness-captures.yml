@@ -192,14 +192,6 @@ jobs:
           done
           git add -A fixtures/from-capture fixtures/from-identity
 
-      - name: refresh the from-identity declarations
-        shell: pwsh
-        run: ./scripts/harnesses.ps1 identity -FromEnvironment -Platform linux
-
-      - name: stage the refreshed fixtures
-        shell: bash
-        run: git add -A fixtures/from-capture fixtures/from-identity
-
       - name: index check on the merged tree
         shell: bash
         run: ./zig-out/bin/agent-detect-dev fixtures index --check

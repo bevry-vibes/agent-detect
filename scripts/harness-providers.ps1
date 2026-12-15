@@ -554,11 +554,11 @@ if ($myAction -eq 'configure') {
 # capture
 $present = @(Import-HarnessKeys @keyArgs)
 $env:AGENT_DETECT_FIXTURES_DIR = $FixturesDir
-$env:PATH = (@($env:PATH) + (Split-Path -Parent $DevBinary)) -join [IO.Path]::PathSeparator
+$env:PATH = (@((Split-Path -Parent $DevBinary)) + @($env:PATH)) -join [IO.Path]::PathSeparator
 $workdir = Join-Path ([IO.Path]::GetTempPath()) ('agent-detect-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Force -Path $workdir | Out-Null
 $selectorVars = @('KILO_MODEL', 'GOOSE_PROVIDER', 'GOOSE_MODEL', 'GOOSE_THINKING_EFFORT', 'COPILOT_MODEL', 'CURSOR_MODEL', 'VIBE_ACTIVE_PROVIDER', 'VIBE_ACTIVE_MODEL', 'CODEWHALE_PROVIDER', 'CODEWHALE_MODEL', 'PI_PROVIDER', 'PI_MODEL')
-$openCodeMarkers = @('OPENCODE_API_KEY', 'OPENCODE_MODEL', 'OPENCODE', 'OPENCODE_SESSION_ID', 'OPENCODE_TERMINAL')
+$openCodeMarkers = @('OPENCODE_API_KEY', 'OPENCODE_KEY', 'OPENCODE_MODEL', 'OPENCODE', 'OPENCODE_SESSION_ID', 'OPENCODE_TERMINAL')
 $configAlways = @('cline', 'freehand', 'kimi-code', 'omp')
 try {
 	$attempted = 0
