@@ -46,24 +46,6 @@ jobs:
           test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
           echo "credentials present (names only)"
 
-      - name: Sign in to OpenCode (OIDC token exchange)
-        shell: bash
-        env:
-          AUDIENCE: https://opencode.ai/console
-        run: |
-          set -euo pipefail
-          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
-          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
-          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
-            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
-            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
-            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r '.access_token // empty')
-          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
-          echo "::add-mask::$token"
-          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
-
       - uses: step-security/setup-zig@v2
 
       - name: verify the pinned Zig
@@ -94,15 +76,23 @@ jobs:
           AUDIENCE: https://opencode.ai/console
         run: |
           set -euo pipefail
-          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
-          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
-          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+          oidc_response=$(curl -sS -w '\n%{http_code}' --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE")
+          oidc_code=$(printf '%s' "$oidc_response" | tail -n1)
+          oidc_body=$(printf '%s' "$oidc_response" | sed '$d')
+          test "$oidc_code" = "200" || { echo "GitHub OIDC token request failed (HTTP $oidc_code)" >&2; exit 1; }
+          oidc=$(printf '%s' "$oidc_body" | jq -r '.value // empty')
+          test -n "$oidc" || { echo 'GitHub OIDC token response missing value' >&2; exit 1; }
+          token_response=$(curl -sS -w '\n%{http_code}' https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r '.access_token // empty')
-          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
+            -d subject_token="$oidc")
+          token_code=$(printf '%s' "$token_response" | tail -n1)
+          token_body=$(printf '%s' "$token_response" | sed '$d')
+          test "$token_code" = "200" || { echo "OpenCode OIDC token exchange failed (HTTP $token_code) — check the service account's GitHub Actions trust policy for this repository/branch" >&2; exit 1; }
+          token=$(printf '%s' "$token_body" | jq -r '.access_token // empty')
+          test -n "$token" || { echo 'OpenCode OIDC token response missing access_token' >&2; exit 1; }
           echo "::add-mask::$token"
           echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
 
@@ -217,15 +207,23 @@ jobs:
           AUDIENCE: https://opencode.ai/console
         run: |
           set -euo pipefail
-          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
-          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
-          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+          oidc_response=$(curl -sS -w '\n%{http_code}' --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE")
+          oidc_code=$(printf '%s' "$oidc_response" | tail -n1)
+          oidc_body=$(printf '%s' "$oidc_response" | sed '$d')
+          test "$oidc_code" = "200" || { echo "GitHub OIDC token request failed (HTTP $oidc_code)" >&2; exit 1; }
+          oidc=$(printf '%s' "$oidc_body" | jq -r '.value // empty')
+          test -n "$oidc" || { echo 'GitHub OIDC token response missing value' >&2; exit 1; }
+          token_response=$(curl -sS -w '\n%{http_code}' https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r '.access_token // empty')
-          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
+            -d subject_token="$oidc")
+          token_code=$(printf '%s' "$token_response" | tail -n1)
+          token_body=$(printf '%s' "$token_response" | sed '$d')
+          test "$token_code" = "200" || { echo "OpenCode OIDC token exchange failed (HTTP $token_code) — check the service account's GitHub Actions trust policy for this repository/branch" >&2; exit 1; }
+          token=$(printf '%s' "$token_body" | jq -r '.access_token // empty')
+          test -n "$token" || { echo 'OpenCode OIDC token response missing access_token' >&2; exit 1; }
           echo "::add-mask::$token"
           echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
 
