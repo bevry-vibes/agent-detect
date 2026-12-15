@@ -91,14 +91,26 @@ jobs:
           AUDIENCE: https://opencode.ai/console
         run: |
           set -euo pipefail
-          oidc_response=$(curl -sS -w '\n%{http_code}' --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          fetch_http() {
+            local out code attempt
+            for attempt in 1 2 3 4 5; do
+              out=$(curl -sS -w '\n%{http_code}' "$@" || printf '\n000')
+              code=$(printf '%s' "$out" | tail -n1)
+              if [ "$code" = "200" ] || [ "$attempt" = "5" ]; then
+                printf '%s' "$out"
+                return 0
+              fi
+              sleep $((attempt * 4))
+            done
+          }
+          oidc_response=$(fetch_http --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE")
           oidc_code=$(printf '%s' "$oidc_response" | tail -n1)
           oidc_body=$(printf '%s' "$oidc_response" | sed '$d')
           test "$oidc_code" = "200" || { echo "GitHub OIDC token request failed (HTTP $oidc_code)" >&2; exit 1; }
           oidc=$(printf '%s' "$oidc_body" | jq -r '.value // empty')
           test -n "$oidc" || { echo 'GitHub OIDC token response missing value' >&2; exit 1; }
-          token_response=$(curl -sS -w '\n%{http_code}' https://opencode.ai/console/auth/oauth/token \
+          token_response=$(fetch_http https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
@@ -240,14 +252,26 @@ jobs:
           AUDIENCE: https://opencode.ai/console
         run: |
           set -euo pipefail
-          oidc_response=$(curl -sS -w '\n%{http_code}' --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          fetch_http() {
+            local out code attempt
+            for attempt in 1 2 3 4 5; do
+              out=$(curl -sS -w '\n%{http_code}' "$@" || printf '\n000')
+              code=$(printf '%s' "$out" | tail -n1)
+              if [ "$code" = "200" ] || [ "$attempt" = "5" ]; then
+                printf '%s' "$out"
+                return 0
+              fi
+              sleep $((attempt * 4))
+            done
+          }
+          oidc_response=$(fetch_http --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE")
           oidc_code=$(printf '%s' "$oidc_response" | tail -n1)
           oidc_body=$(printf '%s' "$oidc_response" | sed '$d')
           test "$oidc_code" = "200" || { echo "GitHub OIDC token request failed (HTTP $oidc_code)" >&2; exit 1; }
           oidc=$(printf '%s' "$oidc_body" | jq -r '.value // empty')
           test -n "$oidc" || { echo 'GitHub OIDC token response missing value' >&2; exit 1; }
-          token_response=$(curl -sS -w '\n%{http_code}' https://opencode.ai/console/auth/oauth/token \
+          token_response=$(fetch_http https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
@@ -272,7 +296,7 @@ jobs:
           set -euo pipefail
           OPENCODE=$(command -v opencode || printf '%s' "$HOME/.opencode/bin/opencode")
           prompt='Review the staged fixture changes from this weekly cross-platform capture run. Write a concise Markdown pull-request body: what changed, which platforms and providers were exercised, which captures failed and why (from the logs in ci-artifacts if available), and what a reviewer should check. Do not include credentials or key values.'
-          "$OPENCODE" run --model opencode-go/hy4-flash-free --auto "$prompt" > ci-pr-body.md
+          "$OPENCODE" run --model opencode/deepseek-v4.1-flash-free --auto "$prompt" > ci-pr-body.md
           test -s ci-pr-body.md
 
       - name: push the branch and open one pull request

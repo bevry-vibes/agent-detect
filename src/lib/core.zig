@@ -457,12 +457,24 @@ fn ancestorsWindows(a: std.mem.Allocator) !Ancestry {
                 .name = try exeName16(a, &entry.szExeFile),
             });
             if (Process32NextW(snap, &entry) == 0) break;
+            if (procs.items.len >= 65536) break;
         }
     }
     var pids: std.ArrayList(u32) = .empty;
     var names: std.ArrayList([]const u8) = .empty;
     var pid: u32 = w.GetCurrentProcessId();
-    while (pid != 0) {
+    // Parent links in a single process snapshot are not acyclic: a parent PID can be reused between the
+    // snapshot and now, closing a cycle. Bound the walk and stop on repeats so ancestry can never spin.
+    var hops: usize = 0;
+    while (pid != 0 and hops < 128) : (hops += 1) {
+        var repeated = false;
+        for (pids.items) |seen| {
+            if (seen == pid) {
+                repeated = true;
+                break;
+            }
+        }
+        if (repeated) break;
         try pids.append(a, pid);
         var name: []const u8 = "";
         var next: u32 = 0;
@@ -485,7 +497,16 @@ fn ancestorsLinux(a: std.mem.Allocator, io: std.Io) !Ancestry {
     var pids: std.ArrayList(u32) = .empty;
     var names: std.ArrayList([]const u8) = .empty;
     var pid: u32 = @intCast(std.os.linux.getpid());
-    while (pid > 1) {
+    var hops: usize = 0;
+    while (pid > 1 and hops < 128) : (hops += 1) {
+        var repeated = false;
+        for (pids.items) |seen| {
+            if (seen == pid) {
+                repeated = true;
+                break;
+            }
+        }
+        if (repeated) break;
         try pids.append(a, pid);
         // `/proc` pseudo-files report st_size = 0, so a size-hinted read (`Dir.readFileAlloc` — a bare reader) hits immediate EOF and returns nothing on Linux.
         // Use readProcFile (explicitly buffered reader) instead.
