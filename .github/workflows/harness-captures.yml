@@ -24,7 +24,7 @@ jobs:
       # Platforms produce disjoint platform-suffixed capture patches; publish merges them.
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15-intel
             platform: darwin
           - os: ubuntu-latest
             platform: linux
