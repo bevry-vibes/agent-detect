@@ -67,11 +67,12 @@ usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Upgrade] [-Check] [-L
   -DryRun     print the uninstall + purge plan without changing anything
   -Harness    restrict to the named harness ids (comma separated)
 
-CI=true or GITHUB_ACTIONS=true in the environment implies -Yes (only for install/upgrade modes).
+CI=true or GITHUB_ACTIONS=true in the environment implies non-interactive installs (-Yes); -Upgrade/-Uninstall remain their own actions.
 '@ | Write-Host
 	exit 0
 }
-if (($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') -and -not ($Uninstall -or $Check -or $List -or $Apps)) { $Yes = $true }
+if (($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') -and -not ($Upgrade -or $Uninstall -or $Check -or $List -or $Apps)) { $Yes = $true }
+$NonInteractive = $Yes -or $Upgrade -or $Uninstall
 # -File passes "a,b" as one argument (pwsh -Command is what splits commas), so split it here
 if ($Harness) { $Harness = @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 [object[]]$modes = @($Yes, $Upgrade, $Check, $List, $Apps, $Uninstall | Where-Object { $_ })
@@ -612,7 +613,7 @@ function Request-ToolBootstrap {
 	# Interactive runs ask first; -Yes/CI bootstraps without a prompt (there is no runner to ask).
 	param([Parameter(Mandatory)] [string]$Method)
 	$command = $ToolBootstrap[$Method]
-	if ($Yes) { Write-Info "bootstrapping $Method (non-interactive): $command"; return $true }
+	if ($NonInteractive) { Write-Info "bootstrapping $Method (non-interactive): $command"; return $true }
 	if ([Console]::IsInputRedirected) {
 		Write-Info "$Method is missing and stdin is not interactive — skipping its install"
 		return $false

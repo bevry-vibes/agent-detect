@@ -50,13 +50,21 @@ function Invoke-Child {
 	exit $LASTEXITCODE
 }
 
+function Add-DefaultSwitch {
+	param([string]$Switch, [string[]]$ChildArgs)
+	if (-not $ChildArgs -or @($ChildArgs | Where-Object { $_ -ieq $Switch }).Count -eq 0) {
+		return @($Switch) + $ChildArgs
+	}
+	return $ChildArgs
+}
+
 switch ($Action) {
-	'install' { Invoke-Child -File $installer -ChildArgs (@('-Yes') + $forward) }
-	'upgrade' { Invoke-Child -File $installer -ChildArgs (@('-Upgrade') + $forward) }
-	'uninstall' { Invoke-Child -File $installer -ChildArgs (@('-Uninstall') + $forward) }
-	'check' { Invoke-Child -File $installer -ChildArgs (@('-Check') + $forward) }
-	'list' { Invoke-Child -File $installer -ChildArgs (@('-List') + $forward) }
-	'apps' { Invoke-Child -File $installer -ChildArgs (@('-Apps') + $forward) }
+	'install' { Invoke-Child -File $installer -ChildArgs $forward }
+	'upgrade' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-Upgrade' $forward) }
+	'uninstall' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-Uninstall' $forward) }
+	'check' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-Check' $forward) }
+	'list' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-List' $forward) }
+	'apps' { Invoke-Child -File $installer -ChildArgs (Add-DefaultSwitch '-Apps' $forward) }
 	'sync' { Invoke-Child -File $syncer -ChildArgs $forward }
 	'plan' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'plan') + $forward) }
 	'configure' { Invoke-Child -File $providers -ChildArgs (@('-Action', 'configure') + $forward) }
@@ -68,7 +76,7 @@ switch ($Action) {
 		if ($forward -contains '-FromEnvironment') { $keyArgs.FromEnvironment = $true }
 		$idx = [array]::IndexOf($forward, '-EnvFile')
 		if ($idx -ge 0 -and $idx + 1 -lt $forward.Count) { $keyArgs.EnvFile = $forward[$idx + 1] }
-		$present = Import-HarnessKeys @keyArgs
+		$present = @(Import-HarnessKeys @keyArgs)
 		Write-Host ("keys present (names only): " + $(if ($present.Count -gt 0) { $present -join ', ' } else { 'none' }))
 	}
 }

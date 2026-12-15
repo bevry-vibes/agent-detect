@@ -39,18 +39,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: preflight CI credentials
+        shell: bash
+        run: |
+          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
+          echo "credentials present (names only)"
+
       - name: Sign in to OpenCode (OIDC token exchange)
         shell: bash
         env:
           AUDIENCE: https://opencode.ai/console
         run: |
+          set -euo pipefail
           oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
+          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
           token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r .access_token)
+            -d subject_token="$oidc" | jq -r '.access_token // empty')
+          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
           echo "::add-mask::$token"
           echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
 
@@ -66,33 +76,33 @@ jobs:
         shell: bash
         run: zig build dev
 
-      - name: install and upgrade the harness matrix at its latest versions
+      - name: install missing harnesses
         shell: pwsh
-        run: ./scripts/harnesses.ps1 install -Yes -Upgrade
+        run: ./scripts/harnesses.ps1 install -Yes
 
-      - name: preflight CI credentials
-        shell: bash
-        run: |
-          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
-          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
-          echo "credentials present (names only)"
-
-      - name: provider bootstrap plan (OpenRouter / OpenCode Go)
+      - name: upgrade installed harnesses to their latest versions
         shell: pwsh
-        run: ./scripts/harnesses.ps1 plan -FromEnvironment -Platform ${{ matrix.platform }}
+        run: ./scripts/harnesses.ps1 upgrade
 
-      - name: Refresh OpenCode OIDC token
+      - name: provider bootstrap plan (OpenRouter / OpenCode Go / OpenCode Zen)
+        shell: pwsh
+        run: ./scripts/harnesses.ps1 plan -FromEnvironment -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
+
+      - name: Refresh OpenCode OIDC token before the sweep
         shell: bash
         env:
           AUDIENCE: https://opencode.ai/console
         run: |
+          set -euo pipefail
           oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
+          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
           token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
             -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r .access_token)
+            -d subject_token="$oidc" | jq -r '.access_token // empty')
+          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
           echo "::add-mask::$token"
           echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
 
@@ -100,7 +110,7 @@ jobs:
         # The runner walks all free invocations. Pinned argv is used where available;
         # config-sourced combos are applied by harness-providers.ps1 -Action configure first.
         shell: pwsh
-        run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Platform ${{ matrix.platform }}
+        run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
 
       - name: zero-token detection verification (version drift)
         shell: pwsh
@@ -139,26 +149,17 @@ jobs:
     env:
       CI: 'true'
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      OPENCODE_MODEL: opencode-go/hy4-flash-free
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Sign in to OpenCode (OIDC token exchange)
+      - name: preflight CI credentials
         shell: bash
-        env:
-          AUDIENCE: https://opencode.ai/console
         run: |
-          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
-          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
-            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
-            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
-            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
-            -d subject_token="$oidc" | jq -r .access_token)
-          echo "::add-mask::$token"
-          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
+          echo "credentials present (names only)"
 
       - uses: step-security/setup-zig@v2
 
@@ -175,8 +176,18 @@ jobs:
       - name: apply the platform patches
         shell: bash
         run: |
+          set -euo pipefail
+          shopt -s nullglob
           for patch in ci-artifacts/fixtures-*/fixtures-*.patch; do
-            [ -s "$patch" ] && git apply --binary "$patch"
+            [ -s "$patch" ] || continue
+            if git apply --check --binary "$patch" 2>/dev/null; then
+              git apply --binary "$patch"
+            elif git apply --reverse --check --binary "$patch" 2>/dev/null; then
+              echo "patch already applied: $patch"
+            else
+              echo "patch failed to apply: $patch" >&2
+              exit 1
+            fi
           done
           git add -A fixtures/from-capture fixtures/from-identity
 
@@ -184,33 +195,63 @@ jobs:
         shell: bash
         run: ./zig-out/bin/agent-detect-dev fixtures index --check
 
-      - name: preflight CI credentials
+      - name: check whether fixtures changed
+        id: changes
         shell: bash
         run: |
-          test -n "${OPENROUTER_API_KEY:-}" || { echo "OPENROUTER_API_KEY secret is missing — owner must set it in GitHub Secrets"; exit 1; }
-          test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || { echo "GitHub OIDC token unavailable — check id-token: write permission"; exit 1; }
-          echo "credentials present (names only)"
+          if git diff --cached --quiet -- fixtures/from-capture fixtures/from-identity; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "no fixture changes"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign in to OpenCode (OIDC token exchange)
+        if: steps.changes.outputs.has_changes == 'true'
+        shell: bash
+        env:
+          AUDIENCE: https://opencode.ai/console
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value // empty')
+          test -n "$oidc" || { echo 'GitHub OIDC token exchange failed' >&2; exit 1; }
+          token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id=sk_2a4b2b49-3641-4aa2-bde3-3ea5ebf79117 \
+            -d subject_token="$oidc" | jq -r '.access_token // empty')
+          test -n "$token" || { echo 'OpenCode OIDC token exchange failed' >&2; exit 1; }
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
 
       - name: install opencode for the pull request summary
+        if: steps.changes.outputs.has_changes == 'true'
         shell: bash
         run: curl -fsSL https://opencode.ai/install | bash
 
       - name: write the pull request body with opencode
+        if: steps.changes.outputs.has_changes == 'true'
         shell: bash
         run: |
+          set -euo pipefail
           OPENCODE=$(command -v opencode || printf '%s' "$HOME/.opencode/bin/opencode")
-          "$OPENCODE" run -p 'Review the staged fixture changes from this weekly cross-platform capture run. Write a concise Markdown pull-request body: what changed, which platforms and providers were exercised, which captures failed and why (from the logs if available), and what a reviewer should check. Do not include credentials or key values.' > ci-pr-body.md
+          prompt='Review the staged fixture changes from this weekly cross-platform capture run. Write a concise Markdown pull-request body: what changed, which platforms and providers were exercised, which captures failed and why (from the logs in ci-artifacts if available), and what a reviewer should check. Do not include credentials or key values.'
+          "$OPENCODE" run --model opencode-go/hy4-flash-free --auto "$prompt" > ci-pr-body.md
           test -s ci-pr-body.md
 
       - name: push the branch and open one pull request
+        if: steps.changes.outputs.has_changes == 'true'
         shell: bash
         run: |
+          set -euo pipefail
+          branch="ci/weekly-harness-captures-$GITHUB_RUN_ID"
           git config user.name 'agent-detect CI'
           git config user.email 'agent-detect-ci@users.noreply.github.com'
-          git checkout -b "ci/weekly-harness-captures-$GITHUB_RUN_ID"
+          git checkout -b "$branch"
           trailer=$(./zig-out/bin/agent-detect-dev trailer co-author --harness=opencode --provider=opencodego --model=hy4flash)
-          git commit -m "chore(fixtures): weekly cross-platform capture sweep" --trailer "$trailer" || { echo 'no fixture changes'; exit 0; }
-          git push origin HEAD
-          gh pr create --base main --head "ci/weekly-harness-captures-$GITHUB_RUN_ID" \
+          git -c commit.gpgsign=false commit -m "chore(fixtures): weekly cross-platform capture sweep" --trailer "$trailer"
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" \
             --title "chore(fixtures): weekly cross-platform capture sweep ($GITHUB_RUN_ID)" \
             --body-file ci-pr-body.md

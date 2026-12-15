@@ -14,6 +14,7 @@ Set-StrictMode -Version Latest
 
 $script:BootstrapKeyValue = @{}
 $RequiredKeys = @('OPENROUTER_API_KEY')
+$OptionalKeys = @('OPENCODE_API_KEY')
 $KeyAliases = @{
 	OPENROUTER_KEY	 = 'OPENROUTER_API_KEY'
 	OPENROUTER_API_KEY	 = 'OPENROUTER_API_KEY'
@@ -36,7 +37,7 @@ function Import-HarnessKeys {
 	param([string]$EnvFile, [switch]$FromEnvironment)
 	$present = [System.Collections.Generic.List[string]]::new()
 	if ($FromEnvironment) {
-		foreach ($name in $RequiredKeys) {
+		foreach ($name in @($RequiredKeys + $OptionalKeys)) {
 			$value = $null
 			foreach ($alias in $AliasNames[$name]) {
 				$value = [Environment]::GetEnvironmentVariable($alias)
@@ -49,7 +50,10 @@ function Import-HarnessKeys {
 			$script:BootstrapKeyValue[$name] = $value
 			$present.Add($name)
 		}
-		return , @($present)
+		foreach ($name in $RequiredKeys) {
+			if (-not $present.Contains($name)) { throw "required key missing from the environment: $name" }
+		}
+		return @($present)
 	}
 	if (-not $EnvFile) { throw 'Import-HarnessKeys requires -EnvFile or -FromEnvironment' }
 	if (-not (Test-Path -LiteralPath $EnvFile)) {
@@ -76,5 +80,8 @@ function Import-HarnessKeys {
 			if (-not $present.Contains($canonical)) { $present.Add($canonical) }
 		}
 	}
-	return , @($present)
+	foreach ($name in $RequiredKeys) {
+		if (-not $present.Contains($name)) { throw "required key missing from key file: $name" }
+	}
+	return @($present)
 }

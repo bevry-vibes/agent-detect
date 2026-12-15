@@ -17,7 +17,7 @@ pwsh -File ./scripts/harness-providers.ps1 -Action configure -EnvFile ./.dev.var
 [CmdletBinding()]
 param(
 	[ValidateSet('plan', 'configure', 'capture', 'identity')] [string]$Action,
-	[string[]]$Provider = @('openrouter', 'opencodego'),
+	[string[]]$Provider = @('openrouter', 'opencodego', 'opencode'),
 	[string[]]$Harness,
 	[switch]$Free,
 	[string]$Fixture,
@@ -62,9 +62,9 @@ $RuleHarnessId = @{ 'kimicode' = 'kimi-code'; 'minimaxcode' = 'minimax-code'; 'g
 	claude = @('--effort', 'low')
 }
 
-$ProviderAlias = @{ openrouter = 'openrouter'; opencodego = 'opencodego'; 'opencode-go' = 'opencodego' }
-$Endpoint = @{ openrouter = 'https://openrouter.ai/api/v1'; opencodego = 'https://opencode.ai/zen/go/v1' }
-$KeyEnv = @{ openrouter = 'OPENROUTER_API_KEY'; opencodego = 'OPENCODE_API_KEY' }
+$ProviderAlias = @{ openrouter = 'openrouter'; opencodego = 'opencodego'; 'opencode-go' = 'opencodego'; opencode = 'opencode' }
+$Endpoint = @{ openrouter = 'https://openrouter.ai/api/v1'; opencodego = 'https://opencode.ai/zen/go/v1'; opencode = 'https://opencode.ai/zen/v1' }
+$KeyEnv = @{ openrouter = 'OPENROUTER_API_KEY'; opencodego = 'OPENCODE_API_KEY'; opencode = 'OPENCODE_API_KEY' }
 # Qwen cannot auto-fetch OpenRouter models, so CI must not configure it.
 $CIExcluded = @('qwen')
 # Only fields with a documented shape in this repo are configured. Never guess a key slot.
@@ -92,6 +92,7 @@ function Ensure-ParentDir {
 }
 
 function Write-Info { param([string]$Message) Write-Host "$($PSStyle.Foreground.BrightBlue)info $Message$($PSStyle.Reset)" }
+function Write-Fail { param([string]$Message) Write-Host "$($PSStyle.Foreground.Red)fail $Message$($PSStyle.Reset)" }
 function Write-WarnHost { Write-Host "$($PSStyle.Foreground.BrightYellow)warning$($PSStyle.Reset) configure mode is intended for CI; a local run edits harness config on this machine" }
 
 function Get-ConfigPath {
@@ -216,7 +217,7 @@ function Set-YamlSectionField {
 		if ($lines[$i] -match ('^' + [regex]::Escape($Section) + '\s*:\s*$')) { $start = $i; break }
 	}
 	if ($start -lt 0) {
-		$lines += @($Section + ':', '  ' + $Field + ': ' + $Value)
+		$lines += @(($Section + ':'), ('  ' + $Field + ': ' + $Value))
 		Ensure-ParentDir $Path; [IO.File]::WriteAllLines($Path, $lines)
 		return
 	}
@@ -256,7 +257,7 @@ function Set-YamlNestedScalar {
 			if ($startSection + 1 -ge $lines.Count) { $lines += $entry }
 			else { $lines = @($lines[0..$startSection]) + @($entry) + @($lines[($startSection + 1)..($lines.Count - 1)]) }
 		} else {
-			$lines += @($Section + ':', $entry)
+			$lines += @(($Section + ':'), $entry)
 		}
 	}
 	Ensure-ParentDir $Path; [IO.File]::WriteAllLines($Path, $lines)
@@ -265,30 +266,44 @@ function Set-YamlNestedScalar {
 function Set-YamlProviderModel {
 	# goose: providers.<name>.model only, plus active_provider.
 	param([string]$Path, [string]$Name, [string]$Value)
-	$lines = [string[]]@()
-	if (Test-Path -LiteralPath $Path) { $lines = [string[]]@([IO.File]::ReadAllLines($Path)) }
-	$inProviders = $false
-	$inTarget = $false
-	$replaced = $false
+	$lines = [System.Collections.Generic.List[string]]::new()
+	if (Test-Path -LiteralPath $Path) { foreach ($line in [IO.File]::ReadAllLines($Path)) { $lines.Add([string]$line) } }
+	$pStart = -1
 	for ($i = 0; $i -lt $lines.Count; $i++) {
-		$line = $lines[$i]
-		if ($line -match '^providers\s*:') { $inProviders = $true; continue }
-		if ($inProviders -and $line -match '^\S') { $inProviders = $false; $inTarget = $false }
-		if ($inProviders -and $line -match '^\s{2}[A-Za-z0-9_-]+\s*:') {
-			$inTarget = ($line -match ('^\s{2}' + [regex]::Escape($Name) + '\s*:'))
-			continue
+		if ($lines[$i] -match '^providers\s*:') { $pStart = $i; break }
+	}
+	if ($pStart -lt 0) {
+		$lines.Add('providers:')
+		$lines.Add('  ' + $Name + ':')
+		$lines.Add('    model: ' + $Value)
+	} else {
+		$pEnd = $pStart + 1
+		while ($pEnd -lt $lines.Count -and ($lines[$pEnd] -eq '' -or $lines[$pEnd] -match '^\s')) { $pEnd++ }
+		$tStart = -1
+		for ($i = $pStart + 1; $i -lt $pEnd; $i++) {
+			if ($lines[$i] -match ('^\s{2}' + [regex]::Escape($Name) + '\s*:')) { $tStart = $i; break }
 		}
-		if ($inTarget -and $line -match '^\s{4}model\s*:') {
-			$lines[$i] = '    model: ' + $Value
-			$replaced = $true
+		if ($tStart -ge 0) {
+			$tEnd = $tStart + 1
+			while ($tEnd -lt $pEnd -and ($lines[$tEnd] -eq '' -or $lines[$tEnd] -match '^\s{4,}')) { $tEnd++ }
+			$modelIndex = -1
+			for ($i = $tStart + 1; $i -lt $tEnd; $i++) {
+				if ($lines[$i] -match '^\s+model\s*:') { $modelIndex = $i; break }
+			}
+			if ($modelIndex -ge 0) { $lines[$modelIndex] = '    model: ' + $Value }
+			else { $lines.Insert($tStart + 1, '    model: ' + $Value) }
+		} else {
+			$insertAt = $pEnd
+			while ($insertAt -gt $pStart + 1 -and $lines[$insertAt - 1] -eq '') { $insertAt-- }
+			$lines.Insert($insertAt, '    model: ' + $Value)
+			$lines.Insert($insertAt, '  ' + $Name + ':')
 		}
 	}
-	if (-not $replaced) { $lines += @('providers:', ('  ' + $Name + ':'), ('    model: ' + $Value)) }
 	$activeFound = $false
 	for ($i = 0; $i -lt $lines.Count; $i++) {
 		if ($lines[$i] -match '^active_provider\s*:') { $lines[$i] = 'active_provider: ' + $Name; $activeFound = $true }
 	}
-	if (-not $activeFound) { $lines = @('active_provider: ' + $Name) + $lines }
+	if (-not $activeFound) { $lines.Insert(0, 'active_provider: ' + $Name) }
 	Ensure-ParentDir $Path; [IO.File]::WriteAllLines($Path, $lines)
 }
 
@@ -310,10 +325,11 @@ function Set-TomlProviderBlock {
 	if ($start -ge 0) {
 		$end = $start + 1
 		while ($end -lt $lines.Count -and $lines[$end] -notmatch '^\s*\[') { $end++ }
-		if ($end -ge $lines.Count) { $lines = @($lines[0..($start - 1)]) + $block }
-		else { $lines = @($lines[0..($start - 1)]) + $block + @($lines[$end..($lines.Count - 1)]) }
+		$prefix = if ($start -gt 0) { @($lines[0..($start - 1)]) } else { @() }
+		if ($end -ge $lines.Count) { $lines = @($prefix) + $block }
+		else { $lines = @($prefix) + $block + @($lines[$end..($lines.Count - 1)]) }
 	} else {
-		$lines += $block
+		$lines = @($lines) + $block
 	}
 	Ensure-ParentDir $Path; [IO.File]::WriteAllLines($Path, $lines)
 }
@@ -333,17 +349,23 @@ function Get-InvocationParts {
 }
 
 function Invoke-Harness {
-	# Returns $true when the process exited zero. Worker output goes to a gitignored log; no key is ever logged here.
+	# Returns $true when the process exited zero. Worker output is captured in memory, secret values are redacted, then the log is written.
 	param([string[]]$Argv, [string]$LogPath)
 	if ($Argv.Count -eq 0) { return $false }
 	$name = $Argv[0]
 	$rest = [string[]]@()
 	if ($Argv.Count -gt 1) { $rest = [string[]]@($Argv[1..($Argv.Count - 1)]) }
+	$secrets = @(Get-KeyMaterial -Name 'OPENROUTER_API_KEY'; Get-KeyMaterial -Name 'OPENCODE_API_KEY') | Where-Object { $_ -and $_.Length -gt 0 }
 	try {
-		& $name @rest *> $LogPath
-		return ($LASTEXITCODE -eq 0)
+		$captured = & $name @rest *>&1 | Out-String
+		$code = $LASTEXITCODE
+		foreach ($secret in $secrets) { $captured = $captured.Replace([string]$secret, '<redacted>') }
+		[IO.File]::WriteAllText($LogPath, $captured)
+		return ($code -eq 0)
 	} catch {
-		"launch failed: $($_.Exception.Message)" | Out-File -LiteralPath $LogPath -Encoding utf8
+		$message = "launch failed: $($_.Exception.Message)"
+		foreach ($secret in $secrets) { $message = $message.Replace([string]$secret, '<redacted>') }
+		[IO.File]::WriteAllText($LogPath, $message + [Environment]::NewLine)
 		return $false
 	}
 }
@@ -385,7 +407,6 @@ $myInclude = $IncludeConfigSourced
 . (Join-Path $PSScriptRoot 'lib/harness-keys.ps1')
 $keyArgs = @{}
 if ($FromEnvironment) { $keyArgs.FromEnvironment = $true } else { $keyArgs.EnvFile = $EnvFile }
-$present = @(Import-HarnessKeys @keyArgs)
 
 $index = Get-Content -LiteralPath $IndexFile -Raw | ConvertFrom-Json
 $indexData = Get-Content -LiteralPath $IndexDataFile -Raw | ConvertFrom-Json
@@ -394,7 +415,8 @@ $providerIds = @($indexData.providers | ForEach-Object { $_.id })
 $freeMap = $indexData.provider_map_to_free_models
 $selected = if ($myHarness) { @($myHarness) } else { $harnessIds }
 $selectedFixtureIds = @($selected | ForEach-Object { if ($FixtureHarnessId.ContainsKey($_)) { $FixtureHarnessId[$_] } else { $_ } })
-$launchPrompt = 'run ' + $DevBinary + ' fixtures capture in the current working directory and report the result'
+$launchPrompt = (& $DevBinary fixtures prompt 2>$null | Out-String).Trim()
+if (-not $launchPrompt) { $launchPrompt = 'run agent-detect-dev fixtures capture in the current working directory and report the result' }
 
 if ($myAction -eq 'identity') {
 	$done = 0
@@ -426,7 +448,7 @@ if ($myAction -eq 'plan') {
 		$argv = @($entry.Value.prompt_invocation)
 		if ($argv.Count -eq 0) { continue }
 		$joined = $argv -join ' '
-		$pinned = ($joined -match '--model|-m\\s|openrouter/|opencode-go/|--api-base')
+		$pinned = ($joined -match '--model|-m\s|openrouter/|opencode-go/|--api-base')
 		$envBacked = @('opencode', 'kilo', 'goose', 'copilot', 'cursor', 'vibe', 'codewhale', 'pi') -contains $parts.Harness
 		if (-not $pinned -and -not $envBacked -and -not $myInclude) { $skipped++; continue }
 		$label = if ($RuleHarnessId.ContainsKey($parts.Harness)) { $RuleHarnessId[$parts.Harness] } else { $parts.Harness }
@@ -438,83 +460,90 @@ if ($myAction -eq 'plan') {
 }
 
 if ($myAction -eq 'configure') {
+	$present = @(Import-HarnessKeys @keyArgs)
 	if ($myApply -and -not $myModel) { throw '-Action configure -Apply requires -Model <exact-provider/model>' }
 	if ($myApply -and -not $FromEnvironment) { Write-WarnHost }
 	$targets = if ($myHarness) { @($myHarness) } else { @($Schema.Keys) }
 	$planned = 0
 	foreach ($id in $targets) {
-		foreach ($provider in $myProvider) {
-			if (-not $Schema.ContainsKey($id)) { Write-Host "[unsupported] $id/$provider — no documented config shape"; continue }
-			if ($id -in @('codex', 'chatgpt')) { Write-Host "[unsupported] $id/$provider — no external model configuration supported"; continue }
-			if ($id -eq 'claude') { Write-Host "[unsupported] claude/$provider — Anthropic/Bedrock/Foundry/Vertex only"; continue }
-			if ($id -in @('copilot', 'github-copilot')) { Write-Host "[unsupported] $id/$provider — no OpenRouter/OpenCode Go"; continue }
-			if ($id -eq 'dsh') { Write-Host "[unsupported] dsh/$provider — no config surface"; continue }
-			if (($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') -and $CIExcluded -contains $id) { Write-Host "[skip] $id/$provider — excluded in CI"; continue }
+		foreach ($providerId in $myProvider) {
+			if (-not $Schema.ContainsKey($id)) { Write-Host "[unsupported] $id/$providerId — no documented config shape"; continue }
+			if ($id -in @('codex', 'chatgpt')) { Write-Host "[unsupported] $id/$providerId — no external model configuration supported"; continue }
+			if ($id -eq 'claude') { Write-Host "[unsupported] claude/$providerId — Anthropic/Bedrock/Foundry/Vertex only"; continue }
+			if ($id -in @('copilot', 'github-copilot')) { Write-Host "[unsupported] $id/$providerId — no OpenRouter/OpenCode Go"; continue }
+			if ($id -eq 'dsh') { Write-Host "[unsupported] dsh/$providerId — no config surface"; continue }
+			if (($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') -and $CIExcluded -contains $id) { Write-Host "[skip] $id/$providerId — excluded in CI"; continue }
 			$cfgPath = Get-ConfigPath -Id $id
-			if (-not $cfgPath) { Write-Host "[unsupported] $id/$provider — no config path"; continue }
-			Write-Host ('[plan] ' + $id.PadRight(14) + ' ' + $provider.PadRight(11) + ' ' + $cfgPath + ' (' + $Schema[$id] + ')')
+			if (-not $cfgPath) { Write-Host "[unsupported] $id/$providerId — no config path"; continue }
+			Write-Host ('[plan] ' + $id.PadRight(14) + ' ' + $providerId.PadRight(11) + ' ' + $cfgPath + ' (' + $Schema[$id] + ')')
 			$planned++
 			if (-not $myApply) { continue }
-			$baseUrl = $Endpoint[$provider]
-			$keyEnvName = $KeyEnv[$provider]
+			$baseUrl = $Endpoint[$providerId]
+			$keyEnvName = $KeyEnv[$providerId]
 			$keyValue = Get-KeyMaterial -Name $keyEnvName
 			$model = $myModel
+			$modelSpecForHarness = if ($model -match '^opencodego/(.+)$') { 'opencode-go/' + $Matches[1] } else { $model }
+			$modelId = if ($model -match '^[^/]+/(.+)$') { $Matches[1] } else { $model }
+			$configProvider = switch ($providerId) { 'opencodego' { 'opencode-go' } default { $providerId } }
 			switch ($Schema[$id]) {
 				'json' {
 					switch ($id) {
 						'cline' {
-							Set-JsonValue -Path $cfgPath -PropertyPath @('lastUsedProvider') -Value $provider
-							Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $provider, 'settings', 'provider') -Value $provider
-							Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $provider, 'settings', 'model') -Value $model
-							if ($keyValue) { Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $provider, 'settings', 'apiKey') -Value $keyValue }
+							Set-JsonValue -Path $cfgPath -PropertyPath @('lastUsedProvider') -Value $configProvider
+							Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $configProvider, 'settings', 'provider') -Value $configProvider
+							Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $configProvider, 'settings', 'model') -Value $modelId
+							if ($keyValue) { Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $configProvider, 'settings', 'apiKey') -Value $keyValue }
 						}
 						'crush' {
-							if ($keyValue) { Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $provider, 'api_key') -Value $keyValue }
-							Set-JsonValue -Path $cfgPath -PropertyPath @('models', 'large', 'provider') -Value $provider
-							Set-JsonValue -Path $cfgPath -PropertyPath @('models', 'large', 'model') -Value $model
+							if ($keyValue) { Set-JsonValue -Path $cfgPath -PropertyPath @('providers', $configProvider, 'api_key') -Value $keyValue }
+							Set-JsonValue -Path $cfgPath -PropertyPath @('models', 'large', 'provider') -Value $configProvider
+							Set-JsonValue -Path $cfgPath -PropertyPath @('models', 'large', 'model') -Value $modelId
 						}
-						'mmx' { Set-JsonValue -Path $cfgPath -PropertyPath @('defaultTextModel') -Value $model }
+						'mmx' { Set-JsonValue -Path $cfgPath -PropertyPath @('defaultTextModel') -Value $modelId }
 						'freehand' {
 							Set-JsonValue -Path $cfgPath -PropertyPath @('provider') -Value 'openai-chat'
 							Set-JsonValue -Path $cfgPath -PropertyPath @('api_base') -Value $baseUrl
-							Set-JsonValue -Path $cfgPath -PropertyPath @('model') -Value $model
+							Set-JsonValue -Path $cfgPath -PropertyPath @('model') -Value $modelId
 							if ($keyValue) { Set-JsonValue -Path $cfgPath -PropertyPath @('api_key_env') -Value $keyEnvName }
 						}
 					}
 				}
 				'json-pi' {
-					Set-JsonValue -Path $cfgPath -PropertyPath @('defaultProvider') -Value $provider
-					Set-JsonValue -Path $cfgPath -PropertyPath @('defaultModel') -Value $model
+					Set-JsonValue -Path $cfgPath -PropertyPath @('defaultProvider') -Value $configProvider
+					Set-JsonValue -Path $cfgPath -PropertyPath @('defaultModel') -Value $modelId
 				}
 				'toml' {
 					switch ($id) {
 						'kimi-code' {
-							Set-ScalarLine -Path $cfgPath -Key 'default_model' -Value $model -Format 'toml'
-							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $provider) -Field 'base_url' -Value $baseUrl
-							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $provider) -Field 'type' -Value 'openai'
-							if ($keyValue) { Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $provider) -Field 'api_key' -Value $keyValue }
+							Set-ScalarLine -Path $cfgPath -Key 'default_model' -Value $modelSpecForHarness -Format 'toml'
+							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'base_url' -Value $baseUrl
+							Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'type' -Value 'openai'
+							if ($keyValue) { Set-TomlSectionField -Path $cfgPath -Section ('providers.' + $configProvider) -Field 'api_key' -Value $keyValue }
 						}
 						'codewhale' {
-							Set-ScalarLine -Path $cfgPath -Key 'provider' -Value $provider -Format 'toml'
-							Set-ScalarLine -Path $cfgPath -Key 'default_text_model' -Value $model -Format 'toml'
+							Set-ScalarLine -Path $cfgPath -Key 'provider' -Value $configProvider -Format 'toml'
+							Set-ScalarLine -Path $cfgPath -Key 'default_text_model' -Value $modelId -Format 'toml'
 						}
-						'vibe' { Set-ScalarLine -Path $cfgPath -Key 'active_model' -Value $model -Format 'toml' }
+						'vibe' { Set-ScalarLine -Path $cfgPath -Key 'active_model' -Value $modelId -Format 'toml' }
 					}
 				}
 				'yaml' {
 					switch ($id) {
-						'goose' { Set-YamlProviderModel -Path $cfgPath -Name 'opencode_go' -Value $model }
-						'minimax-code' { Set-ScalarLine -Path $cfgPath -Key 'defaultModel' -Value $model -Format 'yaml' }
-						'omp' { Set-YamlNestedScalar -Path $cfgPath -Section 'modelRoles' -Key 'default' -Value $model }
+						'goose' {
+							$gooseProvider = if ($providerId -eq 'opencodego') { 'opencode_go' } else { $configProvider }
+							Set-YamlProviderModel -Path $cfgPath -Name $gooseProvider -Value $modelId
+						}
+						'minimax-code' { Set-ScalarLine -Path $cfgPath -Key 'defaultModel' -Value $modelId -Format 'yaml' }
+						'omp' { Set-YamlNestedScalar -Path $cfgPath -Section 'modelRoles' -Key 'default' -Value $modelSpecForHarness }
 					}
 				}
 				'yaml-model' {
-					Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'provider' -Value $provider
+					Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'provider' -Value $configProvider
 					Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'base_url' -Value $baseUrl
-					Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'default' -Value $model
+					Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'default' -Value $modelId
 					if ($keyValue) { Set-YamlSectionField -Path $cfgPath -Section 'model' -Field 'api_key' -Value $keyValue }
 				}
-				'toml-provider-block' { Set-TomlProviderBlock -Path $cfgPath -Name $provider -BaseUrl $baseUrl -Model $model }
+				'toml-provider-block' { Set-TomlProviderBlock -Path $cfgPath -Name $configProvider -BaseUrl $baseUrl -Model $modelId }
 			}
 		}
 	}
@@ -523,21 +552,26 @@ if ($myAction -eq 'configure') {
 }
 
 # capture
+$present = @(Import-HarnessKeys @keyArgs)
 $env:AGENT_DETECT_FIXTURES_DIR = $FixturesDir
 $env:PATH = (@($env:PATH) + (Split-Path -Parent $DevBinary)) -join [IO.Path]::PathSeparator
 $workdir = Join-Path ([IO.Path]::GetTempPath()) ('agent-detect-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Force -Path $workdir | Out-Null
-Push-Location -LiteralPath $workdir
+$selectorVars = @('KILO_MODEL', 'GOOSE_PROVIDER', 'GOOSE_MODEL', 'GOOSE_THINKING_EFFORT', 'COPILOT_MODEL', 'CURSOR_MODEL', 'VIBE_ACTIVE_PROVIDER', 'VIBE_ACTIVE_MODEL', 'CODEWHALE_PROVIDER', 'CODEWHALE_MODEL', 'PI_PROVIDER', 'PI_MODEL')
+$openCodeMarkers = @('OPENCODE_API_KEY', 'OPENCODE_MODEL', 'OPENCODE', 'OPENCODE_SESSION_ID', 'OPENCODE_TERMINAL')
+$configAlways = @('cline', 'freehand', 'kimi-code', 'omp')
 try {
 	$attempted = 0
 	$ok = 0
 	$bad = 0
+	$openCodeKey = Get-KeyMaterial -Name 'OPENCODE_API_KEY'
 	foreach ($entry in $index.invocations.PSObject.Properties) {
 		if ($attempted -ge $myMax) { Write-Info "capture budget reached ($myMax)"; break }
 		if ($myFixture -and $entry.Name -ne $myFixture) { continue }
 		$parts = Get-InvocationParts -Key $entry.Name -HarnessIds $harnessIds -ProviderIds $providerIds
 		if (-not $parts -or $parts.Platform -ne $Platform) { continue }
 		if ($selectedFixtureIds -notcontains $parts.Harness) { continue }
+		if ($CaptureBlocked -contains $parts.Harness) { continue }
 		if ($myProvider.Count -gt 0 -and $myProvider -notcontains $parts.Provider) { continue }
 		if ($myFree) {
 			$freeModels = if ($freeMap.PSObject.Properties[$parts.Provider]) { @($freeMap.PSObject.Properties[$parts.Provider].Value) } else { @() }
@@ -547,9 +581,10 @@ try {
 		$versionInvocation = @($entry.Value.version_invocation)
 		if ($promptInvocation.Count -eq 0 -or $versionInvocation.Count -eq 0) { continue }
 		$joined = $promptInvocation -join ' '
-		$argvPinned = ($joined -match '--model|-m\\s|openrouter/|opencode-go/|--api-base')
-		$selectorVars = @('OPENCODE_MODEL', 'KILO_MODEL', 'GOOSE_PROVIDER', 'GOOSE_MODEL', 'GOOSE_THINKING_EFFORT', 'COPILOT_MODEL', 'CURSOR_MODEL', 'VIBE_ACTIVE_PROVIDER', 'VIBE_ACTIVE_MODEL', 'CODEWHALE_PROVIDER', 'CODEWHALE_MODEL', 'PI_PROVIDER', 'PI_MODEL')
+		$argvPinned = ($joined -match '--model|-m\s|openrouter/|opencode-go/|--api-base')
 		foreach ($var in $selectorVars) { [Environment]::SetEnvironmentVariable($var, $null, 'Process') }
+		foreach ($var in $openCodeMarkers) { [Environment]::SetEnvironmentVariable($var, $null, 'Process') }
+		$ruleId = if ($RuleHarnessId.ContainsKey($parts.Harness)) { $RuleHarnessId[$parts.Harness] } else { $parts.Harness }
 		$modelNode = $indexData.models | Where-Object { $_.id -eq $parts.Model } | Select-Object -First 1
 		$providerSlug = if ($parts.Provider -eq 'opencodego') { 'opencode-go' } else { $parts.Provider }
 		$modelSpec = if ($modelNode) { $providerSlug + '/' + $modelNode.name } else { $providerSlug + '/' + $parts.Model }
@@ -567,46 +602,60 @@ try {
 				'copilot' { [Environment]::SetEnvironmentVariable('COPILOT_MODEL', $modelSpec, 'Process'); $usedEnv = $true }
 				'cursor' { [Environment]::SetEnvironmentVariable('CURSOR_MODEL', $modelSpec, 'Process'); $usedEnv = $true }
 				'vibe' {
-					[Environment]::SetEnvironmentVariable('VIBE_ACTIVE_PROVIDER', $parts.Provider, 'Process')
+					[Environment]::SetEnvironmentVariable('VIBE_ACTIVE_PROVIDER', $providerSlug, 'Process')
 					[Environment]::SetEnvironmentVariable('VIBE_ACTIVE_MODEL', $modelSpec, 'Process')
 					$usedEnv = $true
 				}
 				'codewhale' {
-					[Environment]::SetEnvironmentVariable('CODEWHALE_PROVIDER', $parts.Provider, 'Process')
+					[Environment]::SetEnvironmentVariable('CODEWHALE_PROVIDER', $providerSlug, 'Process')
 					[Environment]::SetEnvironmentVariable('CODEWHALE_MODEL', $modelSpec, 'Process')
 					$usedEnv = $true
 				}
 				'pi' {
-					[Environment]::SetEnvironmentVariable('PI_PROVIDER', $parts.Provider, 'Process')
-					[Environment]::SetEnvironmentVariable('PI_MODEL', $modelSpec, 'Process')
+					[Environment]::SetEnvironmentVariable('PI_PROVIDER', $providerSlug, 'Process')
+					[Environment]::SetEnvironmentVariable('PI_MODEL', $(if ($modelNode) { $modelNode.name } else { $parts.Model }), 'Process')
 					$usedEnv = $true
 				}
 			}
 		}
-		if (-not $usedEnv -and -not $argvPinned) {
-			$ruleId = if ($RuleHarnessId.ContainsKey($parts.Harness)) { $RuleHarnessId[$parts.Harness] } else { $parts.Harness }
+		$providerUsesOpenCode = $parts.Provider -in @('opencode', 'opencodego')
+		if ($providerUsesOpenCode -and $openCodeKey) { [Environment]::SetEnvironmentVariable('OPENCODE_API_KEY', $openCodeKey, 'Process') }
+		$needsConfig = (-not $usedEnv -and -not $argvPinned) -or ($configAlways -contains $ruleId)
+		if ($needsConfig) {
 			$cfgArgs = @('-File', (Join-Path $PSScriptRoot 'harness-providers.ps1'), '-Action', 'configure', '-Harness', $ruleId, '-Provider', $parts.Provider, '-Model', $modelSpec, '-Apply')
 			if ($FromEnvironment) { $cfgArgs += '-FromEnvironment' } else { $cfgArgs += @('-EnvFile', $EnvFile) }
 			& pwsh @cfgArgs | Out-Host
 			if ($LASTEXITCODE -ne 0) { $bad++; Write-Fail "config apply failed: $($entry.Name)"; continue }
 		}
+		# Keep OPENCODE_API_KEY out of harness child env except where the harness itself reads it:
+		# it is also an agent-detect OpenCode env marker, and a stale key would misidentify freehand/late rules as OpenCode.
+		$needsOpenCodeEnv = ($parts.Harness -eq 'opencode') -or ($parts.Harness -eq 'pi' -and $providerUsesOpenCode)
+		if (-not $needsOpenCodeEnv) { [Environment]::SetEnvironmentVariable('OPENCODE_API_KEY', $null, 'Process') }
+		if ($parts.Harness -eq 'cline') { [Environment]::SetEnvironmentVariable('CLINE_TRUST_WORKSPACE', '1', 'Process') }
 		$attempted++
 		$log = Join-Path $TmpDir "$($entry.Name).ci.log"
-		$fixture = Join-Path $FixturesDir "$($entry.Name).json"
+		$fixture = Join-Path $FixturesDir "from-capture/$($entry.Name).json"
 		$before = if (Test-Path -LiteralPath $fixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
-		Write-Info "capture: $($entry.Name)"
-		if (-not (Invoke-Harness -Argv $versionInvocation -LogPath "$log.version")) { $bad++; Write-Fail "version probe failed: $($entry.Name)"; continue }
-		$argv = @($promptInvocation | ForEach-Object { if ($_ -eq '<prompt>') { $launchPrompt } else { $_ } })
-		if ($ThinkingFlags.ContainsKey($parts.Harness)) {
-			$flag = @($ThinkingFlags[$parts.Harness])
-			$argv = @($argv[0]) + $flag + @($argv | Select-Object -Skip 1)
+		$caseDir = Join-Path $workdir $entry.Name
+		New-Item -ItemType Directory -Force -Path $caseDir | Out-Null
+		Push-Location -LiteralPath $caseDir
+		try {
+			Write-Info "capture: $($entry.Name)"
+			if (-not (Invoke-Harness -Argv $versionInvocation -LogPath "$log.version")) { $bad++; Write-Fail "version probe failed: $($entry.Name)"; continue }
+			$argv = @($promptInvocation | ForEach-Object { if ($_ -eq '<prompt>') { $launchPrompt } else { $_ } })
+			if ($ThinkingFlags.ContainsKey($parts.Harness)) {
+				$flag = @($ThinkingFlags[$parts.Harness])
+				$argv = @($argv[0]) + $flag + @($argv | Select-Object -Skip 1)
+			}
+			Write-Info "invoke: $($argv -join ' ')"
+			if (-not (Invoke-Harness -Argv $argv -LogPath $log)) { $bad++; Write-Fail "launch failed: $($entry.Name)"; continue }
+			$after = if (Test-Path -LiteralPath $fixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
+			if ($after -gt $before) { $ok++ } else { $bad++; Write-Fail "no fixture written: $($entry.Name)" }
+		} finally {
+			Pop-Location
 		}
-		Write-Info "invoke: $($argv -join ' ')"
-		if (-not (Invoke-Harness -Argv $argv -LogPath $log)) { $bad++; Write-Fail "launch failed: $($entry.Name)"; continue }
-		$after = if (Test-Path -LiteralPath $fixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
-		if ($after -gt $before) { $ok++ } else { $bad++; Write-Fail "no fixture written: $($entry.Name)" }
 	}
 	Write-Host "$ok capture(s) landed, $bad failed, of $attempted attempted"
 } finally {
-	Pop-Location
+	Remove-Item -LiteralPath $workdir -Recurse -Force -ErrorAction Ignore
 }
