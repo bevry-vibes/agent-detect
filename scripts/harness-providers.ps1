@@ -419,13 +419,19 @@ $launchPrompt = (& $DevBinary fixtures prompt 2>$null | Out-String).Trim()
 if (-not $launchPrompt) { $launchPrompt = 'run agent-detect-dev fixtures capture in the current working directory and report the result' }
 
 if ($myAction -eq 'identity') {
-	$done = 0
-	foreach ($h in $selected) {
-		if ($harnessIds -notcontains $h) { Write-Fail "unknown harness id: $h"; continue }
-		& $DevBinary fixtures identity "--harness=$h"
-		if ($LASTEXITCODE -eq 0) { $done++ } else { Write-Fail "identity failed: $h" }
+	if (-not $myHarness) {
+		& $DevBinary fixtures identity
+		if ($LASTEXITCODE -ne 0) { Write-Fail 'identity failed' } else { Write-Host 'identity refresh completed' }
+	} else {
+		$done = 0
+		foreach ($h in $selected) {
+			$fixtureH = if ($FixtureHarnessId.ContainsKey($h)) { $FixtureHarnessId[$h] } else { $h }
+			if ($harnessIds -notcontains $fixtureH) { Write-Fail "unknown harness id: $h"; continue }
+			& $DevBinary fixtures identity "--harness=$fixtureH"
+			if ($LASTEXITCODE -eq 0) { $done++ } else { Write-Fail "identity failed: $h" }
+		}
+		Write-Host "$done identity refresh(es) completed"
 	}
-	Write-Host "$done identity refresh(es) completed"
 	return
 }
 

@@ -118,16 +118,20 @@ jobs:
 
       - name: fixture index check
         shell: pwsh
-        run: ./zig-out/bin/agent-detect-dev fixtures index --check
+        run: |
+          $bin = if (Test-Path -LiteralPath './zig-out/bin/agent-detect-dev.exe') { './zig-out/bin/agent-detect-dev.exe' } else { './zig-out/bin/agent-detect-dev' }
+          & $bin fixtures index --check
+          exit $LASTEXITCODE
 
       - name: package fixture changes and logs
         if: always()
-        shell: pwsh
+        shell: bash
         run: |
-          New-Item -ItemType Directory -Force -Path ci-artifacts | Out-Null
-          # Capture fixtures are platform-scoped (disjoint patches); from-identity is host-agnostic and refreshed once in publish.
+          mkdir -p ci-artifacts
+          # Capture fixtures are platform-scoped (disjoint patches). from-identity is not patched:
+          # identity is a zero-token check and rewrites every file's ledger timestamp.
           git add -A fixtures/from-capture
-          git diff --cached --binary > ci-artifacts/fixtures-${{ matrix.platform }}.patch
+          git diff --cached --binary > "ci-artifacts/fixtures-${{ matrix.platform }}.patch"
 
       - name: upload the platform artifact
         if: always()
@@ -178,8 +182,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          for patch in ci-artifacts/fixtures-*/fixtures-*.patch; do
+          while IFS= read -r patch; do
             [ -s "$patch" ] || continue
             if git apply --check --binary "$patch" 2>/dev/null; then
               git apply --binary "$patch"
@@ -189,7 +192,7 @@ jobs:
               echo "patch failed to apply: $patch" >&2
               exit 1
             fi
-          done
+          done < <(find ci-artifacts -type f -name 'fixtures-*.patch' | sort)
           git add -A fixtures/from-capture fixtures/from-identity
 
       - name: index check on the merged tree
@@ -229,7 +232,7 @@ jobs:
       - name: install opencode for the pull request summary
         if: steps.changes.outputs.has_changes == 'true'
         shell: bash
-        run: curl -fsSL https://opencode.ai/install | bash
+        run: curl -fsSL https://opencode.ai/v2/install | bash
 
       - name: write the pull request body with opencode
         if: steps.changes.outputs.has_changes == 'true'

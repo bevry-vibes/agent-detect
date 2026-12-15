@@ -660,9 +660,9 @@ function Get-MethodCommand {
 		'scoop/install' { return "scoop install $($ScoopPackage[$Id])" }
 		'scoop/upgrade' { return "scoop update $($ScoopPackage[$Id])" }
 		'scoop/uninstall' { return "scoop uninstall $($ScoopPackage[$Id])" }
-		'winget/install' { return "winget install $($WingetPackage[$Id])" }
-		'winget/upgrade' { return "winget upgrade --id $($WingetPackage[$Id])" }
-		'winget/uninstall' { return "winget uninstall --id $($WingetPackage[$Id])" }
+		'winget/install' { return "winget install --id $($WingetPackage[$Id]) --exact --accept-package-agreements --accept-source-agreements --disable-interactivity" }
+		'winget/upgrade' { return "winget upgrade --id $($WingetPackage[$Id]) --exact --accept-package-agreements --accept-source-agreements --disable-interactivity" }
+		'winget/uninstall' { return "winget uninstall --id $($WingetPackage[$Id]) --exact --disable-interactivity" }
 		'uv/install' { return "uv tool install $($UvPackage[$Id])" }
 		'uv/upgrade' { return "uv tool upgrade $($UvPackage[$Id])" }
 		'uv/uninstall' { return "uv tool uninstall $($UvPackage[$Id])" }
@@ -778,9 +778,16 @@ function Invoke-Method {
 		'scoop/install' { scoop install $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'scoop/upgrade' { scoop update $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'scoop/uninstall' { if ($DryRun) { Write-Info "[dry-run] scoop uninstall $($ScoopPackage[$Id])"; return $true }; scoop uninstall $ScoopPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'winget/install' { winget install $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'winget/upgrade' { winget upgrade --id $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
-		'winget/uninstall' { if ($DryRun) { Write-Info "[dry-run] winget uninstall --id $($WingetPackage[$Id])"; return $true }; winget uninstall --id $WingetPackage[$Id]; return ($LASTEXITCODE -eq 0) }
+		'winget/install' { winget install --id $WingetPackage[$Id] --exact --accept-package-agreements --accept-source-agreements --disable-interactivity; return ($LASTEXITCODE -eq 0) }
+		'winget/upgrade' {
+			$output = (& winget upgrade --id $WingetPackage[$Id] --exact --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-String)
+			$code = $LASTEXITCODE
+			if ($output.Trim()) { Write-Host $output.TrimEnd() }
+			if ($code -eq 0) { return $true }
+			if ($output -match 'No applicable upgrade|No available upgrade|No newer package|already installed|No installed package') { return $true }
+			return $false
+		}
+		'winget/uninstall' { if ($DryRun) { Write-Info "[dry-run] winget uninstall --id $($WingetPackage[$Id])"; return $true }; winget uninstall --id $WingetPackage[$Id] --exact --disable-interactivity; return ($LASTEXITCODE -eq 0) }
 		'uv/install' { uv tool install $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'uv/upgrade' { uv tool upgrade $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
 		'uv/uninstall' { if ($DryRun) { Write-Info "[dry-run] uv tool uninstall $($UvPackage[$Id])"; return $true }; uv tool uninstall $UvPackage[$Id]; return ($LASTEXITCODE -eq 0) }
