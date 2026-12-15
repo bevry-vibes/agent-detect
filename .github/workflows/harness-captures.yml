@@ -73,6 +73,16 @@ jobs:
         shell: bash
         run: zig build dev
 
+      - name: install sqlite3 for session-store detection
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command sqlite3 -ErrorAction Ignore)) {
+            choco install sqlite --no-progress -y
+            $env:PATH = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:PATH
+          }
+          sqlite3 --version
+
       - name: install the harnesses used by this platform's free sweep
         shell: pwsh
         run: |
