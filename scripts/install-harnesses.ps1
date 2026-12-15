@@ -125,7 +125,8 @@ $Registry = @(
 	[pscustomobject]@{ Id = 'reasonix'; Label = 'Reasonix'; Probe = 'reasonix'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('scoop', 'npm') } }
 	[pscustomobject]@{ Id = 'crush'; Label = 'Crush'; Probe = 'crush'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('scoop', 'winget', 'npm') } }
 	# OpenCode is v2-only. The scoop manifest now tracks v2 (opencode2 remains only as a compatibility shim), so Windows prefers scoop and falls back to npm.
-	[pscustomobject]@{ Id = 'opencode'; Label = 'OpenCode'; Probe = 'opencode'; Methods = @{ Darwin = @('brew', 'npm'); Linux = @('npm', 'brew'); Windows = @('scoop', 'npm') } }
+	# macOS prefers npm: the Homebrew formula lags the npm release, and Homebrew no longer bottles Intel macOS (CI runs macos-15-intel).
+	[pscustomobject]@{ Id = 'opencode'; Label = 'OpenCode'; Probe = 'opencode'; Methods = @{ Darwin = @('npm', 'brew'); Linux = @('npm', 'brew'); Windows = @('scoop', 'npm') } }
 	# OpenCode desktop folds onto the `opencode` harness rule via its `opencode-desktop` variation, so this row is installation-only.
 	# macOS uses the official cask, Windows the official NSIS installer, and Linux the rolling AppImage URL via soar (bootstrapping
 	# soar when absent) with the official RPM as fallback. The two Linux probes match that rule's desktop binary names.
