@@ -1,0 +1,166 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Kimi Code",
+      "harness_short_title": null,
+      "harness_name": "kimi-code",
+      "harness_id": "kimicode",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "Nemotron 3 Ultra",
+      "model_short_title": null,
+      "model_name": "nemotron-3-ultra",
+      "model_id": "nemotron3ultra",
+      "model_openness": "open-weight",
+      "model_open_training": "opt-out",
+      "model_closed_training": null,
+      "model_license": null,
+      "model_reciprocity": true,
+      "agent_id": "kimicode-openrouter-nemotron3ultra",
+      "reciprocal": true
+    },
+    "trailer co-author": "Co-authored-by: Kimi Code · Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
+    "trailer assisted-by": "Assisted-by: Kimi Code · Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
+    "found": {
+      "platform_id": "windows",
+      "harness_version": "2.10.1",
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "process_lineage": [
+        {
+          "pid": 9112,
+          "name": "agent-detect-dev.exe"
+        },
+        {
+          "pid": 5064,
+          "name": "bash.exe"
+        },
+        {
+          "pid": 3348,
+          "name": "bash.exe"
+        },
+        {
+          "pid": 8792,
+          "name": "node.exe"
+        },
+        {
+          "pid": 3144,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 3872,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2588,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 1616,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 7944,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 6200,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2664,
+          "name": "svchost.exe"
+        },
+        {
+          "pid": 984,
+          "name": "services.exe"
+        },
+        {
+          "pid": 892,
+          "name": "wininit.exe"
+        },
+        {
+          "pid": 760,
+          "name": ""
+        }
+      ],
+      "harness-urls": [
+        "https://github.com/MoonshotAI/kimi-code",
+        "https://github.com/MoonshotAI/kimi-code/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B",
+        "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B/blob/main/LICENSE"
+      ],
+      "scandal-urls": [],
+      "evidence": [
+        {
+          "dim": "harness",
+          "source": "env",
+          "name": "KIMI_CODE_HOME",
+          "value": "kimi-code"
+        },
+        {
+          "dim": "provider",
+          "source": "config",
+          "name": "<home>/.kimi-code/config.toml",
+          "field": "default_model",
+          "value": "openrouter/nemotron-3-ultra"
+        },
+        {
+          "dim": "model",
+          "source": "config",
+          "name": "<home>/.kimi-code/config.toml",
+          "field": "default_model",
+          "value": "openrouter/nemotron-3-ultra"
+        }
+      ]
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "kimicode",
+        "provider": "openrouter",
+        "model": "nemotron3ultra"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
+  },
+  "meta": {
+    "updated_at": 1797383266,
+    "harness_version": "2.10.1",
+    "capture_kind": "programmatic",
+    "prompt_invocation": [
+      "kimi.cmd",
+      "-p",
+      "<prompt>"
+    ],
+    "version_invocation": [
+      "kimi.cmd",
+      "--version"
+    ]
+  }
+}

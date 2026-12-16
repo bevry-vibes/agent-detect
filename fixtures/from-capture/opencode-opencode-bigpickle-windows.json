@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · Big Pickle <opencode-opencode-bigpickle@local>",
     "found": {
       "platform_id": "windows",
-      "harness_version": "2.4.1",
+      "harness_version": "2.5.1",
       "detectable": [
         "harness",
         "provider",
@@ -46,31 +46,63 @@
       ],
       "process_lineage": [
         {
-          "pid": 19176,
+          "pid": 2548,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 8864,
+          "pid": 7036,
           "name": "pwsh.exe"
         },
         {
-          "pid": 16292,
+          "pid": 8200,
           "name": "opencode-pty.exe"
         },
         {
-          "pid": 16608,
-          "name": "opencode-cli.exe"
-        },
-        {
-          "pid": 17652,
+          "pid": 6856,
           "name": "opencode.exe"
         },
         {
-          "pid": 7264,
-          "name": "explorer.exe"
+          "pid": 8732,
+          "name": "opencode.exe"
         },
         {
-          "pid": 7216,
+          "pid": 6024,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 3872,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2588,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 1616,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 7944,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 6200,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2664,
+          "name": "svchost.exe"
+        },
+        {
+          "pid": 984,
+          "name": "services.exe"
+        },
+        {
+          "pid": 892,
+          "name": "wininit.exe"
+        },
+        {
+          "pid": 760,
           "name": ""
         }
       ],
@@ -89,118 +121,20 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE",
+          "name": "OPENCODE_API_KEY",
           "value": "<redacted>"
         },
         {
           "dim": "provider",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.providerID",
           "value": "opencode"
         },
         {
           "dim": "model",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.id",
           "value": "big-pickle"
         }
@@ -250,18 +184,18 @@
     ]
   },
   "meta": {
-    "updated_at": 1795680801,
-    "harness_version": "2.4.1",
+    "updated_at": 1797383408,
+    "harness_version": "2.5.1",
     "capture_kind": "programmatic",
     "prompt_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "run",
       "--model",
       "opencode/big-pickle",
       "<prompt>"
     ],
     "version_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "--version"
     ]
   }
