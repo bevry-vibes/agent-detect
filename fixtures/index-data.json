@@ -9235,7 +9235,9 @@
       "reciprocal": true
     },
     "cline-openrouter-lfm317b": {
-      "platforms": [],
+      "platforms": [
+        "darwin"
+      ],
       "reciprocal": true
     },
     "cline-openrouter-ling30flash": {
@@ -9287,7 +9289,9 @@
       "reciprocal": false
     },
     "cline-openrouter-nemotron35lightning": {
-      "platforms": [],
+      "platforms": [
+        "darwin"
+      ],
       "reciprocal": true
     },
     "cline-openrouter-nemotron3nano": {
@@ -15938,6 +15942,7 @@
     },
     "opencode-opencode-deepseekv41flash": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16117,6 +16122,7 @@
     },
     "opencode-opencode-mimov26flash": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16156,6 +16162,7 @@
     },
     "opencode-opencode-nemotron35lightning": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16163,6 +16170,7 @@
     },
     "opencode-opencode-nemotron35supervl": {
       "platforms": [
+        "darwin",
         "linux",
         "windows"
       ],
@@ -16913,7 +16921,9 @@
       "reciprocal": true
     },
     "pi-openrouter-lfm317b": {
-      "platforms": [],
+      "platforms": [
+        "windows"
+      ],
       "reciprocal": true
     },
     "pi-openrouter-ling30flash": {

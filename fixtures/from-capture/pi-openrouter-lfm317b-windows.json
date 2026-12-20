@@ -1,0 +1,172 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Pi",
+      "harness_short_title": null,
+      "harness_name": "pi",
+      "harness_id": "pi",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "LFM3 1.7B",
+      "model_short_title": null,
+      "model_name": "lfm-3-1.7b",
+      "model_id": "lfm317b",
+      "model_openness": "open-weight",
+      "model_open_training": "opt-in",
+      "model_closed_training": "never",
+      "model_license": "NOASSERTION",
+      "model_reciprocity": true,
+      "agent_id": "pi-openrouter-lfm317b",
+      "reciprocal": true
+    },
+    "trailer co-author": "Co-authored-by: Pi · LFM3 1.7B <pi-openrouter-lfm317b@local>",
+    "trailer assisted-by": "Assisted-by: Pi · LFM3 1.7B <pi-openrouter-lfm317b@local>",
+    "found": {
+      "platform_id": "windows",
+      "harness_version": "1.10.0",
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "process_lineage": [
+        {
+          "pid": 1804,
+          "name": "agent-detect-dev.exe"
+        },
+        {
+          "pid": 6524,
+          "name": "bash.exe"
+        },
+        {
+          "pid": 1904,
+          "name": "bash.exe"
+        },
+        {
+          "pid": 5864,
+          "name": "bash.exe"
+        },
+        {
+          "pid": 7452,
+          "name": "node.exe"
+        },
+        {
+          "pid": 9904,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 2884,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2712,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 8488,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 6900,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 9840,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2624,
+          "name": "svchost.exe"
+        },
+        {
+          "pid": 936,
+          "name": "services.exe"
+        },
+        {
+          "pid": 844,
+          "name": "wininit.exe"
+        },
+        {
+          "pid": 704,
+          "name": ""
+        }
+      ],
+      "harness-urls": [
+        "https://github.com/earendil-works/pi",
+        "https://github.com/earendil-works/pi/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://huggingface.co/LiquidAI/LFM3-1.7B",
+        "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+      ],
+      "scandal-urls": [],
+      "evidence": [
+        {
+          "dim": "harness",
+          "source": "env",
+          "name": "PI_CODING_AGENT",
+          "value": "pi"
+        },
+        {
+          "dim": "provider",
+          "source": "env",
+          "name": "PI_PROVIDER",
+          "value": "openrouter"
+        },
+        {
+          "dim": "model",
+          "source": "env",
+          "name": "PI_MODEL",
+          "value": "liquid/lfm-3-1.7b:free"
+        }
+      ]
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "pi",
+        "provider": "openrouter",
+        "model": "lfm317b"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
+  },
+  "meta": {
+    "updated_at": 1797761770,
+    "harness_version": "1.10.0",
+    "capture_kind": "programmatic",
+    "prompt_invocation": [
+      "pi.cmd",
+      "--provider",
+      "openrouter",
+      "--model",
+      "liquid/lfm-3-1.7b:free",
+      "-p",
+      "<prompt>"
+    ],
+    "version_invocation": [
+      "pi.cmd",
+      "--version"
+    ]
+  }
+}

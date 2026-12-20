@@ -1,0 +1,148 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Cline",
+      "harness_short_title": null,
+      "harness_name": "cline",
+      "harness_id": "cline",
+      "harness_license": "Apache-2.0",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "LFM3 1.7B",
+      "model_short_title": null,
+      "model_name": "lfm-3-1.7b",
+      "model_id": "lfm317b",
+      "model_openness": "open-weight",
+      "model_open_training": "opt-in",
+      "model_closed_training": "never",
+      "model_license": "NOASSERTION",
+      "model_reciprocity": true,
+      "agent_id": "cline-openrouter-lfm317b",
+      "reciprocal": true
+    },
+    "trailer co-author": "Co-authored-by: Cline · LFM3 1.7B <cline-openrouter-lfm317b@local>",
+    "trailer assisted-by": "Assisted-by: Cline · LFM3 1.7B <cline-openrouter-lfm317b@local>",
+    "found": {
+      "platform_id": "darwin",
+      "harness_version": "3.0.77",
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "process_lineage": [
+        {
+          "pid": 18265,
+          "name": "agent-detect-dev"
+        },
+        {
+          "pid": 18234,
+          "name": ".cline"
+        },
+        {
+          "pid": 18233,
+          "name": "node"
+        },
+        {
+          "pid": 7375,
+          "name": "pwsh"
+        },
+        {
+          "pid": 7341,
+          "name": "pwsh"
+        },
+        {
+          "pid": 3196,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 3188,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 972,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 970,
+          "name": "bash"
+        }
+      ],
+      "harness-urls": [
+        "https://github.com/cline/cline",
+        "https://github.com/cline/cline/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://huggingface.co/LiquidAI/LFM3-1.7B",
+        "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+      ],
+      "scandal-urls": [],
+      "evidence": [
+        {
+          "dim": "harness",
+          "source": "env",
+          "name": "CLINE_WRAPPER_PATH",
+          "value": "cline"
+        },
+        {
+          "dim": "provider",
+          "source": "config",
+          "name": "<home>/.cline/data/settings/providers.json",
+          "field": "lastUsedProvider",
+          "value": "openrouter"
+        },
+        {
+          "dim": "model",
+          "source": "config",
+          "name": "<home>/.cline/data/settings/providers.json",
+          "field": "providers.openrouter.settings.model",
+          "value": "liquid/lfm-3-1.7b:free"
+        }
+      ]
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "cline",
+        "provider": "openrouter",
+        "model": "lfm317b"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
+  },
+  "meta": {
+    "updated_at": 1797761332,
+    "harness_version": "3.0.77",
+    "capture_kind": "programmatic",
+    "prompt_invocation": [
+      "cline",
+      "--auto-approve",
+      "--provider=openrouter",
+      "--model=liquid/lfm-3-1.7b:free",
+      "<prompt>"
+    ],
+    "version_invocation": [
+      "cline",
+      "--version"
+    ]
+  }
+}

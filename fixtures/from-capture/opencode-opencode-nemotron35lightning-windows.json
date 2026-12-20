@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · Nemotron 3.5 Lightning <opencode-opencode-nemotron35lightning@local>",
     "found": {
       "platform_id": "windows",
-      "harness_version": "2.4.1",
+      "harness_version": "2.6.6",
       "detectable": [
         "harness",
         "provider",
@@ -46,31 +46,63 @@
       ],
       "process_lineage": [
         {
-          "pid": 3904,
+          "pid": 2872,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 15752,
+          "pid": 5124,
           "name": "pwsh.exe"
         },
         {
-          "pid": 16292,
+          "pid": 7076,
           "name": "opencode-pty.exe"
         },
         {
-          "pid": 16608,
-          "name": "opencode-cli.exe"
-        },
-        {
-          "pid": 17652,
+          "pid": 10084,
           "name": "opencode.exe"
         },
         {
-          "pid": 7264,
-          "name": "explorer.exe"
+          "pid": 7940,
+          "name": "opencode.exe"
         },
         {
-          "pid": 7216,
+          "pid": 4640,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 2884,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2712,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 8488,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 6900,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 9840,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2624,
+          "name": "svchost.exe"
+        },
+        {
+          "pid": 936,
+          "name": "services.exe"
+        },
+        {
+          "pid": 844,
+          "name": "wininit.exe"
+        },
+        {
+          "pid": 704,
           "name": ""
         }
       ],
@@ -90,118 +122,20 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE",
+          "name": "OPENCODE_API_KEY",
           "value": "<redacted>"
         },
         {
           "dim": "provider",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.providerID",
           "value": "opencode"
         },
         {
           "dim": "model",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.id",
           "value": "nemotron-3.5-lightning-free"
         }
@@ -219,18 +153,18 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795680921,
-    "harness_version": "2.4.1",
+    "updated_at": 1797761287,
+    "harness_version": "2.6.6",
     "capture_kind": "programmatic",
     "prompt_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "run",
       "--model",
       "opencode/nemotron-3.5-lightning-free",
       "<prompt>"
     ],
     "version_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "--version"
     ]
   }

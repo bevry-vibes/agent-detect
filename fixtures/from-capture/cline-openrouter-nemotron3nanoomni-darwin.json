@@ -1,0 +1,147 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Cline",
+      "harness_short_title": null,
+      "harness_name": "cline",
+      "harness_id": "cline",
+      "harness_license": "Apache-2.0",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "Nemotron 3 Nano Omni",
+      "model_short_title": null,
+      "model_name": "nemotron-3-nano-omni",
+      "model_id": "nemotron3nanoomni",
+      "model_openness": "open-weight",
+      "model_open_training": null,
+      "model_closed_training": null,
+      "model_license": "NOASSERTION",
+      "model_reciprocity": true,
+      "agent_id": "cline-openrouter-nemotron3nanoomni",
+      "reciprocal": true
+    },
+    "trailer co-author": "Co-authored-by: Cline · Nemotron 3 Nano Omni <cline-openrouter-nemotron3nanoomni@local>",
+    "trailer assisted-by": "Assisted-by: Cline · Nemotron 3 Nano Omni <cline-openrouter-nemotron3nanoomni@local>",
+    "found": {
+      "platform_id": "darwin",
+      "harness_version": "3.0.77",
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "process_lineage": [
+        {
+          "pid": 26788,
+          "name": "agent-detect-dev"
+        },
+        {
+          "pid": 26669,
+          "name": ".cline"
+        },
+        {
+          "pid": 26668,
+          "name": "node"
+        },
+        {
+          "pid": 7375,
+          "name": "pwsh"
+        },
+        {
+          "pid": 7341,
+          "name": "pwsh"
+        },
+        {
+          "pid": 3196,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 3188,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 972,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 970,
+          "name": "bash"
+        }
+      ],
+      "harness-urls": [
+        "https://github.com/cline/cline",
+        "https://github.com/cline/cline/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
+      ],
+      "scandal-urls": [],
+      "evidence": [
+        {
+          "dim": "harness",
+          "source": "env",
+          "name": "CLINE_WRAPPER_PATH",
+          "value": "cline"
+        },
+        {
+          "dim": "provider",
+          "source": "config",
+          "name": "<home>/.cline/data/settings/providers.json",
+          "field": "lastUsedProvider",
+          "value": "openrouter"
+        },
+        {
+          "dim": "model",
+          "source": "config",
+          "name": "<home>/.cline/data/settings/providers.json",
+          "field": "providers.openrouter.settings.model",
+          "value": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        }
+      ]
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "cline",
+        "provider": "openrouter",
+        "model": "nemotron3nanoomni"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
+  },
+  "meta": {
+    "updated_at": 1797761639,
+    "harness_version": "3.0.77",
+    "capture_kind": "programmatic",
+    "prompt_invocation": [
+      "cline",
+      "--auto-approve",
+      "--provider=openrouter",
+      "--model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "<prompt>"
+    ],
+    "version_invocation": [
+      "cline",
+      "--version"
+    ]
+  }
+}
