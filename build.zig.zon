@@ -1,6 +1,6 @@
 .{
     .name = .agent_detect,
-    .version = "2026.12.22-1",
+    .version = "2026.12.22-2",
     .minimum_zig_version = "0.17.1",
     .dependencies = .{},
     .paths = .{""},
