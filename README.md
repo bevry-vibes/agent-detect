@@ -37,6 +37,13 @@ Invoke-WebRequest https://github.com/bevry-vibes/agent-detect/releases/latest/do
 The `-f` flag is load-bearing: without it, a mistyped asset name saves GitHub's "Not Found" page as the binary, which then fails to execute with a baffling error instead of a clear download failure.
 (`Invoke-WebRequest` already fails on HTTP errors.)
 
+**Scoop (Windows).** Install with [Scoop](https://scoop.sh/); the manifest includes both Windows x86_64 and ARM64 assets and installs `main/sqlite` as a dependency for live session-store detection:
+
+```powershell
+scoop bucket add bevry https://github.com/bevry-vibes/scoop-bucket
+scoop install bevry/agent-detect
+```
+
 **Optional dependencies.** The binary has no required runtime dependencies.
 Live detection inside some harnesses (Kilo Code, OpenCode, GitHub Copilot CLI, Crush, Hermes, MiniMax Code) reads that harness's local session store via the `sqlite3` CLI; when it is absent from `PATH` there, `identify`/`trailer`/`check-reciprocal` exit `6` (incomplete environment preventing run) instead of guessing — every other code path never spawns it, so a store-less environment needs nothing else installed.
 Zed is the exception: its `settings.json` resolves the pair, so it never needs `sqlite3`.

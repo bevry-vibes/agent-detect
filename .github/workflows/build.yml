@@ -58,6 +58,12 @@ jobs:
           test "$OUT" = "not reciprocal"
           test "$RC" -eq 10
 
+      - name: release checksums
+        run: |
+          cd bin
+          find . -maxdepth 1 -type f ! -name checksums.txt -printf '%f\n' | LC_ALL=C sort | while IFS= read -r file; do sha256sum --text "$file"; done > checksums.txt
+          sha256sum -c checksums.txt
+
   # Pushing a calver-shaped tag (`<year>.<month>.<day>-<revision>`) publishes the release and marks it `latest` (`releases/latest/download/<asset>` resolves there), with the annotated tag's message as the body.
   # The tag name matches the version embedded in `build.zig.zon` exactly (no `v` prefix).
   release:
@@ -106,6 +112,12 @@ jobs:
           set -e
           test "$OUT" = "not reciprocal"
           test "$RC" -eq 10
+
+      - name: release checksums
+        run: |
+          cd bin
+          find . -maxdepth 1 -type f ! -name checksums.txt -printf '%f\n' | LC_ALL=C sort | while IFS= read -r file; do sha256sum --text "$file"; done > checksums.txt
+          sha256sum -c checksums.txt
 
       # the annotated tag's message IS the release notes — a naked tag fails the job instead of publishing a bodyless release. actions/checkout peels the annotated tag to its target commit and records that as a lightweight `refs/tags/<name>`, so re-fetch the tag ref itself first (forced: it replaces checkout's peeled lightweight ref) — otherwise `git cat-file tag` reports "bad file". git cat-file then emits the raw tag object: header, then message, then the SSH/PGP signature armor — the first sed drops the header, the second the armor.
       - name: the release notes come from the tag — a naked tag fails here
