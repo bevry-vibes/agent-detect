@@ -135,7 +135,13 @@ $Registry = @(
 		Label = 'OpenCode desktop app'
 		Probe = @('opencode-desktop-linux', 'ai.opencode')
 		# Windows is the official per-user NSIS install (no Appx identity, no PATH shim), so its App value is a path.
-		App = @{ Darwin = '/Applications/OpenCode.app'; Windows = @("$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe", "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe") }
+		# Scoop keeps the desktop app under scoop\apps\opencode-desktop\current; both the Rune (opencode-desktop.exe) and legacy (OpenCode.exe) layouts exist.
+		App = @{ Darwin = '/Applications/OpenCode.app'; Windows = @(
+			"$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe",
+			"$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe",
+			"$HOME\scoop\apps\opencode-desktop\current\opencode-desktop.exe",
+			"$HOME\scoop\apps\opencode-desktop\current\OpenCode.exe"
+		) }
 		Methods = @{ Darwin = @('brew'); Linux = @('soar', 'rpm'); Windows = @('exe') }
 	}
 	[pscustomobject]@{ Id = 'dsh'; Label = 'DeepSeek Harness — dsh (developer preview)'; Probe = 'dsh'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('npm') } }
@@ -187,10 +193,22 @@ $DesktopApps = @(
 	[pscustomobject]@{ Id = 'minimax-code-desktop'; HarnessId = 'minimax-code'; Label = 'MiniMax Code desktop app'; BundleIds = @('com.minimax.agent'); Names = @('MiniMax Code.app') }
 	[pscustomobject]@{ Id = 'vibe-desktop'; HarnessId = 'vibe'; Label = 'Vibe desktop app'; BundleIds = @('ai.mistral.lechat.desktop'); Names = @('Vibe.app') }
 	[pscustomobject]@{ Id = 'zcode'; HarnessId = 'zcode'; Label = 'ZCode desktop app'; BundleIds = @('dev.zcode.app'); Names = @('ZCode.app') }
-	[pscustomobject]@{ Id = 'opencode-rune'; HarnessId = 'opencode'; Label = 'OpenCode (Rune) desktop app'; BundleIds = @('anomaly.opencode-rune'); Names = @('OpenCode (Rune).app') }
+	# Windows mixes install sources: the official direct installer/updater lives under LOCALAPPDATA\Programs\ai.opencode.desktop,
+	# while Scoop keeps every version under scoop\apps\opencode-desktop\<version> (with `current` as a junction to the newest).
+	# Rune ships opencode-desktop.exe; the legacy Electron desktop ships OpenCode.exe. List every matching version so duplicates are visible.
+	[pscustomobject]@{
+		Id = 'opencode-rune'; HarnessId = 'opencode'; Label = 'OpenCode (Rune) desktop app'; BundleIds = @('anomaly.opencode-rune'); Names = @('OpenCode (Rune).app')
+		WindowsPaths = @(
+			"$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe",
+			"$HOME\scoop\apps\opencode-desktop\*\opencode-desktop.exe"
+		)
+	}
 	[pscustomobject]@{
 		Id = 'opencode-desktop'; HarnessId = 'opencode'; Label = 'OpenCode desktop app'; BundleIds = @('ai.opencode.desktop'); Names = @('OpenCode.app')
-		WindowsPaths = @("$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe", "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe")
+		WindowsPaths = @(
+			"$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe",
+			"$HOME\scoop\apps\opencode-desktop\*\OpenCode.exe"
+		)
 	}
 	[pscustomobject]@{ Id = 'chatgpt'; HarnessId = 'codex'; Label = 'ChatGPT desktop app (Codex)'; BundleIds = @(); Names = @('ChatGPT.app') }
 	[pscustomobject]@{ Id = 'cursor-desktop'; HarnessId = 'cursor'; Label = 'Cursor desktop app'; BundleIds = @(); Names = @('Cursor.app') }
@@ -443,10 +461,26 @@ function Resolve-MacApp {
 }
 
 function Get-WindowsDesktopVersion {
-	# Prefer the uninstall registry's DisplayVersion (matches the user-visible release), then file metadata.
+	# Prefer the app's own CLI version file (2.6.6 for Rune, 2.4.1 for the legacy Electron desktop), then Scoop manifest,
+	# then the uninstall registry's DisplayVersion (matches the user-visible release), then file metadata.
 	param([Parameter(Mandatory)] [string]$Path)
 	$dir = Split-Path -Parent $Path
 	if ($dir) {
+		foreach ($versionFile in @((Join-Path $dir 'opencode-cli.version'), (Join-Path (Join-Path $dir 'resources') 'opencode-cli.version'))) {
+			if (Test-Path -LiteralPath $versionFile) {
+				try {
+					$text = ([string](Get-Content -LiteralPath $versionFile -Raw)).Trim()
+					if ($text) { return $text }
+				} catch {}
+			}
+		}
+		$manifest = Join-Path $dir 'scoop-manifest.json'
+		if (Test-Path -LiteralPath $manifest) {
+			try {
+				$version = [string](Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version
+				if ($version.Trim()) { return $version.Trim() }
+			} catch {}
+		}
 		$clean = $dir.TrimEnd('\')
 		foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
 			foreach ($item in @(Get-ItemProperty $root -ErrorAction Ignore)) {
@@ -467,20 +501,50 @@ function Get-WindowsDesktopVersion {
 	return 'unknown'
 }
 
-function Resolve-WindowsDesktopApp {
+function Get-WindowsDesktopPaths {
+	# Expand literal paths and Scoop version globs. Scoop's `current` entry is a junction to the newest version directory,
+	# so skip it while version directories exist to avoid reporting the same executable twice.
 	param([Parameter(Mandatory)] [pscustomobject]$Entry)
-	if (-not $Entry.PSObject.Properties['WindowsPaths']) { return $null }
-	foreach ($path in @($Entry.WindowsPaths)) {
-		if (-not $path) { continue }
-		if (Test-Path -LiteralPath $path) {
-			return [pscustomobject]@{
-				Path = $path
-				Name = (Split-Path -Leaf $path)
-				BundleId = ''
-				Version = (Get-WindowsDesktopVersion -Path $path)
-			}
+	if (-not $Entry.PSObject.Properties['WindowsPaths']) { return @() }
+	$found = [System.Collections.Generic.List[string]]::new()
+	$current = [System.Collections.Generic.List[string]]::new()
+	foreach ($pattern in @($Entry.WindowsPaths)) {
+		if (-not $pattern) { continue }
+		$items = if ($pattern -match '[*?]') {
+			@(Get-Item -Path $pattern -ErrorAction Ignore | Where-Object { $_ -is [System.IO.FileInfo] })
+		} else {
+			@(Get-Item -LiteralPath $pattern -ErrorAction Ignore | Where-Object { $_ -is [System.IO.FileInfo] })
+		}
+		foreach ($item in $items) {
+			$full = $item.FullName
+			$parent = Split-Path -Leaf (Split-Path -Parent $full)
+			if ($parent -eq 'current') { $current.Add($full) } else { $found.Add($full) }
 		}
 	}
+	if ($found.Count -eq 0) {
+		foreach ($path in $current) { $found.Add($path) }
+	}
+	return @($found | Select-Object -Unique | Sort-Object)
+}
+
+function Resolve-WindowsDesktopApps {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	$results = [System.Collections.Generic.List[object]]::new()
+	foreach ($path in @(Get-WindowsDesktopPaths $Entry)) {
+		$results.Add([pscustomobject]@{
+			Path = $path
+			Name = (Split-Path -Leaf $path)
+			BundleId = ''
+			Version = (Get-WindowsDesktopVersion -Path $path)
+		})
+	}
+	return @($results)
+}
+
+function Resolve-WindowsDesktopApp {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	$all = @(Resolve-WindowsDesktopApps $Entry)
+	if ($all.Count -gt 0) { return $all[0] }
 	return $null
 }
 
@@ -494,6 +558,15 @@ function Resolve-DesktopApp {
 		if ($ids -contains $app.BundleId -or $names -contains $app.Name) { return $app }
 	}
 	return $null
+}
+
+function Resolve-DesktopApps {
+	# Plural resolver for reporting surfaces: Windows can hold several installed copies (direct + Scoop versions).
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if ($IsWindows) { return @(Resolve-WindowsDesktopApps $Entry) }
+	$found = Resolve-DesktopApp $Entry
+	if ($found) { return @($found) }
+	return @()
 }
 
 
@@ -536,7 +609,21 @@ function Get-AppInstallSource {
 		if (Test-Path -LiteralPath (Join-Path $AppPath 'Contents/_MASReceipt/receipt')) { return 'Mac App Store' }
 		return 'manual / direct download'
 	}
-	if ($IsWindows) { return 'manual installer / Microsoft Store' }
+	if ($IsWindows) {
+		if ($AppPath -match '[\\/]scoop[\\/]apps[\\/]([^\\/]+)[\\/]') { return "Scoop package $($Matches[1])" }
+		$dir = Split-Path -Parent $AppPath
+		if ($dir) {
+			$clean = $dir.TrimEnd('\')
+			foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
+				foreach ($item in @(Get-ItemProperty $root -ErrorAction Ignore)) {
+					if (-not $item.PSObject.Properties['InstallLocation']) { continue }
+					$location = [string]$item.InstallLocation
+					if ($location.Trim().Trim('"').TrimEnd('\') -ieq $clean) { return 'official Windows installer' }
+				}
+			}
+		}
+		return 'manual installer / Microsoft Store'
+	}
 	return 'package manager or manual'
 }
 
@@ -1200,12 +1287,12 @@ if ($Apps) {
 	$detected = 0
 	$casks = 0
 	foreach ($entry in Get-DesktopAppsSelection) {
-		$found = Resolve-DesktopApp $entry
-		if (-not $found) { continue }
-		$detected++
-		$source = Get-AppInstallSource -AppPath $found.Path -AppName $found.Name
-		if ($source -like 'Homebrew cask*') { $casks++ }
-		Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, $source)
+		foreach ($found in @(Resolve-DesktopApps $entry)) {
+			$detected++
+			$source = Get-AppInstallSource -AppPath $found.Path -AppName $found.Name
+			if ($source -like 'Homebrew cask*') { $casks++ }
+			Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, $source)
+		}
 	}
 	Write-Host "$detected desktop app(s) detected ($casks via Homebrew cask, $($detected - $casks) by other means)"
 	exit 0
@@ -1230,23 +1317,21 @@ if ($Check) {
 				Write-Host ('[ok]       {0,-10} {1} (at {2} — add it to PATH, or run it through node-env)' -f $entry.Id, $entry.Label, $resolved)
 			}
 		} else {
-			# A CLI can be absent while its desktop app is installed - count that as installed, and say which surface matched.
-			$appEntry = $null
-			$found = $null
+			# A CLI can be absent while its desktop app is installed - count that as installed, and list every matching install.
+			$appMatches = @()
 			if ($IsMacOS -or $IsWindows) {
 				foreach ($candidate in @($DesktopApps | Where-Object { $_.Id -eq $entry.Id -or $_.HarnessId -eq $entry.Id })) {
-					$candidateFound = Resolve-DesktopApp $candidate
-					if ($candidateFound) {
-						$appEntry = $candidate
-						$found = $candidateFound
-						break
+					foreach ($candidateFound in @(Resolve-DesktopApps $candidate)) {
+						$appMatches += [pscustomobject]@{ Entry = $candidate; Found = $candidateFound }
 					}
 				}
 			}
-			if ($found) {
+			if ($appMatches.Count -gt 0) {
 				$installed++
-				[void]$reported.Add($appEntry.Id)
-				Write-Host ('[ok]       {0,-10} {1} (app: {2}, {3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
+				foreach ($match in $appMatches) {
+					[void]$reported.Add($match.Entry.Id)
+					Write-Host ('[ok]       {0,-10} {1} (app: {2}, {3}; {4})' -f $entry.Id, $entry.Label, $match.Found.Path, $match.Found.Version, (Get-AppInstallSource -AppPath $match.Found.Path -AppName $match.Found.Name))
+				}
 			} else {
 				$missing++
 				Write-Host ('[missing]  {0,-10} {1}' -f $entry.Id, $entry.Label)
@@ -1255,12 +1340,18 @@ if ($Check) {
 	}
 	if ($IsMacOS -or $IsWindows) {
 		foreach ($entry in Get-DesktopAppsSelection) {
-			if ($reported.Contains($entry.Id)) { continue }
-			$found = Resolve-DesktopApp $entry
-			if (-not $found) { continue }
-			$installed++
-			[void]$reported.Add($entry.Id)
-			Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
+			$foundApps = @(Resolve-DesktopApps $entry)
+			if ($foundApps.Count -eq 0) { continue }
+			if ($reported.Contains($entry.Id)) {
+				# The registry row already summarized one install; still list every copy when duplicates exist (direct + Scoop versions).
+				if ($foundApps.Count -le 1) { continue }
+			} else {
+				$installed++
+				[void]$reported.Add($entry.Id)
+			}
+			foreach ($found in $foundApps) {
+				Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
+			}
 		}
 	}
 	Write-Host "$installed installed, $missing missing (CLI probes and desktop apps)"
