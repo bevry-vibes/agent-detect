@@ -65,7 +65,7 @@ usage: pwsh -File ./scripts/install-harnesses.ps1 [-Yes] [-Upgrade] [-Check] [-L
   -List       print the registry (id, probe, methods for this platform) and the desktop-app patterns, then exit
   -Apps       list detected desktop apps with their install source (Homebrew cask / Mac App Store / manual) and exit
   -Uninstall  non-interactive: remove selected harnesses through their package manager (casks use --zap)
-  -PurgeData  with -Uninstall: also delete each harness's config/cache/session data (destructive)
+  -PurgeData  with -Uninstall: also delete each harness's config/cache/session data, even if the harness binary is already gone (destructive)
   -DryRun     print the uninstall + purge plan without changing anything
   -Harness    restrict to the named harness ids (comma separated)
 
@@ -291,27 +291,30 @@ $PreUninstall = @{
 	codewhale = @{ Bin = 'codewhale'; Args = @('uninstall', '--purge-data', '--yes') }
 }
 # Config/cache/session data left behind by package uninstalls. Used only by -Uninstall -PurgeData.
+# Paths cover each harness's HOME dot-dir plus its Windows AppData locations (browse and other installers
+# detect harnesses from these directories, so leftovers keep configurators writing to uninstalled harnesses).
 $HarnessDataPaths = @{
-	cline        = @('~/.cline')
-	'kimi-code'  = @('~/.kimi-code')
+	cline        = @('~/.cline', '~/AppData/Local/bot.cline.app')
+	'kimi-code'  = @('~/.kimi-code', '~/AppData/Local/kimi-code')
 	mmx          = @('~/.mmx')
 	pi           = @('~/.pi')
 	qwen         = @('~/.qwen')
-	kilo         = @('~/.local/share/kilo', '~/.config/kilo')
+	kilo         = @('~/.local/share/kilo', '~/.config/kilo', '~/.cache/kilo', '~/.local/state/kilo', '~/.local/state/kilo-sandbox-policy', '~/AppData/Roaming/Kilo', '~/AppData/Roaming/Kilo Desktop')
 	omp          = @('~/.omp')
-	reasonix     = @('~/.reasonix', '~/Library/Caches/reasonix')
-	crush        = @('~/.local/share/crush', '~/.config/crush')
+	reasonix     = @('~/.reasonix', '~/Library/Caches/reasonix', '~/AppData/Roaming/reasonix', '~/AppData/Local/reasonix')
+	crush        = @('~/.local/share/crush', '~/.config/crush', '~/.crush', '~/AppData/Local/crush')
 	dsh          = @('~/.dsh')
 	codewhale    = @('~/.codewhale')
 	'minimax-code' = @('~/.minimax')
 	vibe         = @('~/.vibe')
 	freehand     = @('~/.freehand')
-	copilot      = @('~/.copilot', '~/Library/Caches/copilot', '~/.config/gh-copilot', '~/.config/githubnext__github-copilot-cli.json')
+	copilot      = @('~/.copilot', '~/Library/Caches/copilot', '~/.config/gh-copilot', '~/.config/githubnext__github-copilot-cli.json', '~/AppData/Local/copilot')
 	codex        = @('~/.codex')
 	hermes       = @('~/.hermes')
-	goose        = @('~/.config/goose', '~/.local/share/goose')
-	cursor       = @('~/.config/cursor', '~/Library/Caches/cursor-compile-cache', '~/Library/Application Support/Cursor')
+	goose        = @('~/.config/goose', '~/.local/share/goose', '~/AppData/Roaming/Block/goose')
+	cursor       = @('~/.cursor', '~/.config/cursor', '~/Library/Caches/cursor-compile-cache', '~/Library/Application Support/Cursor', '~/AppData/Roaming/Cursor', '~/AppData/Local/cursor-compile-cache', '~/scoop/persist/cursor-cli')
 	claude       = @('~/.claude', '~/.claude.json', '~/Library/Application Support/Claude', '~/Library/Application Support/Claude-3p', '~/Library/Caches/com.anthropic.claudefordesktop')
+	zcode        = @('~/.zcode', '~/AppData/Roaming/ZCode', '~/AppData/Local/@zcodedesktop-updater')
 }
 $ScoopPackage = @{
 	pi = 'pi-coding-agent'
@@ -1192,8 +1195,7 @@ function Invoke-Entry {
 			Write-Fail "[fail]      $($Entry.Id) — the ${Action} command exited nonzero"
 			$script:failures++
 		} elseif ($Action -eq 'uninstall') {
-			Write-Info "[ok]        $($Entry.Id) — uninstalled"
-			if ($PurgeData) { Invoke-DataPurge -Entry $Entry }
+			Write-Info "[ok]        $($Entry.Id) - uninstalled"
 		} elseif (Test-AppInstalled $Entry) {
 			Write-Info "[ok]        $($Entry.Id) — $(Get-HarnessVersion -Probe $Entry.Probe -Entry $Entry)"
 		} elseif (Get-Command $Entry.Probe -ErrorAction Ignore) {
@@ -1226,30 +1228,31 @@ $Selected = if ($Harness) {
 }
 
 function Get-DataPathsFor {
-	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	param([Parameter(Mandatory)] [string]$Id)
 	$paths = @()
-	if ($HarnessDataPaths.ContainsKey($Entry.Id)) { $paths += @($HarnessDataPaths[$Entry.Id]) }
-	if ($Entry.Id -eq 'crush') {
+	if ($HarnessDataPaths.ContainsKey($Id)) { $paths += @($HarnessDataPaths[$Id]) }
+	if ($IsWindows -and $ScoopPackage.ContainsKey($Id)) { $paths += @("~/scoop/persist/$($ScoopPackage[$Id])") }
+	if ($Id -eq 'crush') {
 		foreach ($root in @((Join-Path $HOME 'Projects'), $PWD.Path)) {
 			if (Test-Path -LiteralPath $root) {
 				$paths += @(Get-ChildItem -LiteralPath $root -Directory -Recurse -Depth 4 -Filter '.crush' -ErrorAction Ignore | ForEach-Object { $_.FullName })
 			}
 		}
 	}
-	return , @($paths)
+	return , @($paths | Select-Object -Unique)
 }
 
 function Invoke-DataPurge {
-	param([Parameter(Mandatory)] [pscustomobject]$Entry)
-	foreach ($p in (Get-DataPathsFor $Entry)) {
-		$full = $p.Replace('~/', $HOME + '/')
+	param([Parameter(Mandatory)] [string]$Id)
+	foreach ($p in (Get-DataPathsFor -Id $Id)) {
+		$full = if ($p.StartsWith('~/')) { Join-Path $HOME $p.Substring(2) } else { $p }
 		if (-not (Test-Path -LiteralPath $full)) { continue }
 		if ($DryRun) { Write-Info "[dry-run] remove data: $full"; continue }
 		try {
 			Remove-Item -LiteralPath $full -Recurse -Force
 			Write-Info "[data] removed $full"
 		} catch {
-			Write-Fail "[data] failed: $full — $($_.Exception.Message)"
+			Write-Fail "[data] failed: $full - $($_.Exception.Message)"
 		}
 	}
 }
@@ -1417,6 +1420,14 @@ if ($Uninstall) {
 				Write-Info "[ok]        $($app.Id) - uninstalled"
 			}
 		}
+	}
+	if ($PurgeData) {
+		$purgeIds = [System.Collections.Generic.HashSet[string]]::new()
+		foreach ($entry in $Selected) { [void]$purgeIds.Add($entry.Id) }
+		if ($IsMacOS -or $IsWindows) {
+			foreach ($app in Get-DesktopAppsSelection) { [void]$purgeIds.Add($app.HarnessId) }
+		}
+		foreach ($id in $purgeIds) { Invoke-DataPurge -Id $id }
 	}
 	Write-Host "uninstall complete$(if ($PurgeData) { ' with data purge' } else { '' })$(if ($DryRun) { ' (dry run)' } else { '' })"
 	if ($failures -gt 0) {
