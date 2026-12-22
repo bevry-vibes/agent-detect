@@ -135,7 +135,7 @@ $Registry = @(
 		Label = 'OpenCode desktop app'
 		Probe = @('opencode-desktop-linux', 'ai.opencode')
 		# Windows is the official per-user NSIS install (no Appx identity, no PATH shim), so its App value is a path.
-		App = @{ Darwin = '/Applications/OpenCode.app'; Windows = "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe" }
+		App = @{ Darwin = '/Applications/OpenCode.app'; Windows = @("$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe", "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe") }
 		Methods = @{ Darwin = @('brew'); Linux = @('soar', 'rpm'); Windows = @('exe') }
 	}
 	[pscustomobject]@{ Id = 'dsh'; Label = 'DeepSeek Harness — dsh (developer preview)'; Probe = 'dsh'; Methods = @{ Darwin = @('npm'); Linux = @('npm'); Windows = @('npm') } }
@@ -166,16 +166,32 @@ $Registry = @(
 
 # Desktop apps are a second install surface, separate from the CLI probe: a harness can be installed as an app with no
 # binary on PATH. macOS resolves them by bundle id first, then app-folder name, across every mounted volume's Applications
-# folder (not just /Applications) so apps kept on a secondary drive still resolve. Bundle ids are optional — a name-only
-# entry still detects an app whose identifier is unknown. This table is detection-only; installers stay in $Registry.
+# folder (not just /Applications) so apps kept on a secondary drive still resolve. Bundle ids are optional - a name-only
+# entry still detects an app whose identifier is unknown. Windows uses install paths and can run the app's uninstaller;
+# installers stay in $Registry.
 $DesktopApps = @(
-	[pscustomobject]@{ Id = 'cline-desktop'; HarnessId = 'cline'; Label = 'Cline desktop app'; BundleIds = @('bot.cline.app'); Names = @('Cline.app') }
-	[pscustomobject]@{ Id = 'kilo-desktop'; HarnessId = 'kilo'; Label = 'Kilo desktop app'; BundleIds = @('ai.kilo.desktop'); Names = @('Kilo.app') }
+	[pscustomobject]@{
+		Id = 'cline-desktop'; HarnessId = 'cline'; Label = 'Cline desktop app'; BundleIds = @('bot.cline.app'); Names = @('Cline.app')
+		WindowsPaths = @("$env:LOCALAPPDATA\Cline\cline-app.exe")
+		WindowsInstallDirs = @("$env:LOCALAPPDATA\Cline")
+		WindowsUninstall = @{ Path = "$env:LOCALAPPDATA\Cline\uninstall.exe"; Args = @('/S') }
+		WindowsProcesses = @('cline-app', 'cline-cli')
+	}
+	[pscustomobject]@{
+		Id = 'kilo-desktop'; HarnessId = 'kilo'; Label = 'Kilo desktop app'; BundleIds = @('ai.kilo.desktop'); Names = @('Kilo.app')
+		WindowsPaths = @("$env:LOCALAPPDATA\KiloDesktop\kilo-desktop.exe")
+		WindowsInstallDirs = @("$env:LOCALAPPDATA\KiloDesktop")
+		WindowsUninstall = @{ Path = "$env:LOCALAPPDATA\KiloDesktop\Update.exe"; Args = @('--uninstall') }
+		WindowsProcesses = @('kilo-desktop')
+	}
 	[pscustomobject]@{ Id = 'minimax-code-desktop'; HarnessId = 'minimax-code'; Label = 'MiniMax Code desktop app'; BundleIds = @('com.minimax.agent'); Names = @('MiniMax Code.app') }
 	[pscustomobject]@{ Id = 'vibe-desktop'; HarnessId = 'vibe'; Label = 'Vibe desktop app'; BundleIds = @('ai.mistral.lechat.desktop'); Names = @('Vibe.app') }
 	[pscustomobject]@{ Id = 'zcode'; HarnessId = 'zcode'; Label = 'ZCode desktop app'; BundleIds = @('dev.zcode.app'); Names = @('ZCode.app') }
 	[pscustomobject]@{ Id = 'opencode-rune'; HarnessId = 'opencode'; Label = 'OpenCode (Rune) desktop app'; BundleIds = @('anomaly.opencode-rune'); Names = @('OpenCode (Rune).app') }
-	[pscustomobject]@{ Id = 'opencode-desktop'; HarnessId = 'opencode'; Label = 'OpenCode desktop app'; BundleIds = @('ai.opencode.desktop'); Names = @('OpenCode.app') }
+	[pscustomobject]@{
+		Id = 'opencode-desktop'; HarnessId = 'opencode'; Label = 'OpenCode desktop app'; BundleIds = @('ai.opencode.desktop'); Names = @('OpenCode.app')
+		WindowsPaths = @("$env:LOCALAPPDATA\Programs\ai.opencode.desktop\opencode-desktop.exe", "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\OpenCode.exe")
+	}
 	[pscustomobject]@{ Id = 'chatgpt'; HarnessId = 'codex'; Label = 'ChatGPT desktop app (Codex)'; BundleIds = @(); Names = @('ChatGPT.app') }
 	[pscustomobject]@{ Id = 'cursor-desktop'; HarnessId = 'cursor'; Label = 'Cursor desktop app'; BundleIds = @(); Names = @('Cursor.app') }
 	[pscustomobject]@{ Id = 'zed'; HarnessId = 'zed'; Label = 'Zed'; BundleIds = @('dev.zed.Zed'); Names = @('Zed.app') }
@@ -426,8 +442,51 @@ function Resolve-MacApp {
 	return (Get-MacAppIndex | Where-Object { $_.Name -eq $Name } | Select-Object -First 1)
 }
 
+function Get-WindowsDesktopVersion {
+	# Prefer the uninstall registry's DisplayVersion (matches the user-visible release), then file metadata.
+	param([Parameter(Mandatory)] [string]$Path)
+	$dir = Split-Path -Parent $Path
+	if ($dir) {
+		$clean = $dir.TrimEnd('\')
+		foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
+			foreach ($item in @(Get-ItemProperty $root -ErrorAction Ignore)) {
+				if (-not $item.PSObject.Properties['InstallLocation']) { continue }
+				$location = [string]$item.InstallLocation
+				if (-not $location) { continue }
+				if ($location.Trim().Trim('"').TrimEnd('\') -ieq $clean -and $item.PSObject.Properties['DisplayVersion'] -and $item.DisplayVersion) {
+					return ([string]$item.DisplayVersion).Trim()
+				}
+			}
+		}
+	}
+	try {
+		$vi = (Get-Item -LiteralPath $Path).VersionInfo
+		if ($vi.ProductVersion) { return ([string]$vi.ProductVersion).Trim() }
+		if ($vi.FileVersion) { return ([string]$vi.FileVersion).Trim() }
+	} catch {}
+	return 'unknown'
+}
+
+function Resolve-WindowsDesktopApp {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if (-not $Entry.PSObject.Properties['WindowsPaths']) { return $null }
+	foreach ($path in @($Entry.WindowsPaths)) {
+		if (-not $path) { continue }
+		if (Test-Path -LiteralPath $path) {
+			return [pscustomobject]@{
+				Path = $path
+				Name = (Split-Path -Leaf $path)
+				BundleId = ''
+				Version = (Get-WindowsDesktopVersion -Path $path)
+			}
+		}
+	}
+	return $null
+}
+
 function Resolve-DesktopApp {
 	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if ($IsWindows) { return (Resolve-WindowsDesktopApp $Entry) }
 	if (-not $IsMacOS) { return $null }
 	$ids = @($Entry.BundleIds)
 	$names = @($Entry.Names)
@@ -498,8 +557,15 @@ function Test-AppInstalled {
 		return ($null -ne (Resolve-MacApp -Name (Split-Path -Leaf $app)))
 	}
 	if ($IsWindows) {
-		if ($app -match '[\\/]' -or $app -like '*.exe') { return (Test-Path -LiteralPath $app) }
-		return (Test-WindowsAppxPackage -Name $app)
+		foreach ($candidate in @($app)) {
+			if (-not $candidate) { continue }
+			if ($candidate -match '[\\/]' -or $candidate -like '*.exe') {
+				if (Test-Path -LiteralPath $candidate) { return $true }
+			} elseif (Test-WindowsAppxPackage -Name $candidate) {
+				return $true
+			}
+		}
+		return $false
 	}
 	if ($IsLinux) { return [bool](Get-Command $app -ErrorAction Ignore) }
 	return $false
@@ -524,13 +590,15 @@ function Get-AppVersion {
 		return 'unknown'
 	}
 	if ($IsWindows) {
-		if ($app -match '[\\/]' -or $app -like '*.exe') {
-			if (-not (Test-Path -LiteralPath $app)) { return 'unknown' }
-			$vi = (Get-Item -LiteralPath $app).VersionInfo
-			if ($vi.FileVersion) { return ([string]$vi.FileVersion).Trim() }
-			return ([string]$vi.ProductVersion).Trim()
+		foreach ($candidate in @($app)) {
+			if (-not $candidate) { continue }
+			if ($candidate -match '[\\/]' -or $candidate -like '*.exe') {
+				if (Test-Path -LiteralPath $candidate) { return (Get-WindowsDesktopVersion -Path $candidate) }
+			} else {
+				if (Test-WindowsAppxPackage -Name $candidate) { return (Get-WindowsAppxVersion -Name $candidate) }
+			}
 		}
-		return (Get-WindowsAppxVersion -Name $app)
+		return 'unknown'
 	}
 	if ($IsLinux) {
 		try {
@@ -550,6 +618,70 @@ function Get-AppVersion {
 		return 'unknown'
 	}
 	return 'unknown'
+}
+
+function Get-DesktopAppUninstall {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if ($IsWindows -and $Entry.PSObject.Properties['WindowsUninstall']) {
+		$spec = $Entry.WindowsUninstall
+		return [pscustomobject]@{ Path = [string]$spec.Path; Args = @($spec.Args) }
+	}
+	return $null
+}
+
+function Stop-DesktopAppProcesses {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if (-not $IsWindows -or -not $Entry.PSObject.Properties['WindowsProcesses']) { return }
+	foreach ($name in @($Entry.WindowsProcesses)) {
+		Get-Process -Name $name -ErrorAction Ignore | Stop-Process -Force -ErrorAction Ignore
+	}
+}
+
+function Remove-DesktopAppRemnants {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	if (-not $IsWindows -or -not $Entry.PSObject.Properties['WindowsInstallDirs']) { return }
+	foreach ($dir in @($Entry.WindowsInstallDirs)) {
+		if (-not $dir) { continue }
+		for ($attempt = 0; $attempt -lt 4; $attempt++) {
+			if (-not (Test-Path -LiteralPath $dir)) { break }
+			try {
+				Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop
+				Write-Info "[cleanup]   removed $dir"
+				break
+			} catch {
+				if ($attempt -eq 3) { Write-Info "[cleanup]   leftover $dir - $($_.Exception.Message)" }
+				else { Start-Sleep -Milliseconds 400 }
+			}
+		}
+	}
+}
+
+function Invoke-DesktopAppUninstall {
+	param([Parameter(Mandatory)] [pscustomobject]$Entry)
+	$spec = Get-DesktopAppUninstall $Entry
+	if (-not $spec) { return 'manual' }
+	$label = if ($spec.Args.Count -gt 0) { "$($spec.Path) $($spec.Args -join ' ')" } else { $spec.Path }
+	Write-Host ('[uninstall]   {0} via app: {1}' -f $Entry.Id, $label)
+	if ($DryRun) {
+		Write-Info "[dry-run] $label"
+		return $true
+	}
+	Stop-DesktopAppProcesses $Entry
+	if (-not (Test-Path -LiteralPath $spec.Path)) {
+		Write-Fail "[fail]      $($Entry.Id) - uninstaller not found: $($spec.Path)"
+		return $false
+	}
+	try {
+		$startArgs = @{ FilePath = $spec.Path; Wait = $true; PassThru = $true }
+		if ($spec.Args.Count -gt 0) { $startArgs.ArgumentList = @($spec.Args) }
+		$process = Start-Process @startArgs
+		if ($process.ExitCode -ne 0) { return $false }
+		Remove-DesktopAppRemnants $Entry
+		return $true
+	} catch {
+		Write-Fail "[fail]      $($Entry.Id) - uninstall failed: $($_.Exception.Message)"
+		return $false
+	}
 }
 
 function Test-HarnessInstalled {
@@ -1036,16 +1168,26 @@ function Invoke-DataPurge {
 if ($List) {
 	foreach ($entry in $Registry) {
 		$app = if ($entry.PSObject.Properties['App']) { $entry.App[$Platform] } else { $null }
-		$probe = if ($app) { Split-Path -Leaf $app } else { ($entry.Probe -join ',') }
+		$probe = if ($app) {
+			if ($app -is [array]) { (@($app) | ForEach-Object { Split-Path -Leaf $_ }) -join ',' } else { Split-Path -Leaf $app }
+		} else { ($entry.Probe -join ',') }
 		$note = if ($entry.PSObject.Properties['UninstallOnly']) { ' (uninstall-only)' } else { '' }
 		'{0,-12} {1,-14} {2}{3}' -f $entry.Id, $probe, ($entry.Methods[$Platform] -join ','), $note
 	}
-	if ($IsMacOS) {
+	if ($IsMacOS -or $IsWindows) {
 		Write-Host ''
-		Write-Host 'desktop apps (matched by bundle id or app name in every mounted volume):'
-		foreach ($entry in Get-DesktopAppsSelection) {
-			$patterns = @(@($entry.BundleIds) + @($entry.Names)) | Where-Object { $_ }
-			'{0,-20} {1,-28} {2}' -f $entry.Id, $entry.Label, ($patterns -join ',')
+		if ($IsMacOS) {
+			Write-Host 'desktop apps (matched by bundle id or app name in every mounted volume):'
+			foreach ($entry in Get-DesktopAppsSelection) {
+				$patterns = @(@($entry.BundleIds) + @($entry.Names)) | Where-Object { $_ }
+				'{0,-20} {1,-28} {2}' -f $entry.Id, $entry.Label, ($patterns -join ',')
+			}
+		} else {
+			Write-Host 'desktop apps (matched by Windows install path):'
+			foreach ($entry in Get-DesktopAppsSelection) {
+				if (-not $entry.PSObject.Properties['WindowsPaths']) { continue }
+				'{0,-20} {1,-28} {2}' -f $entry.Id, $entry.Label, (@($entry.WindowsPaths) -join ', ')
+			}
 		}
 	}
 	exit 0
@@ -1054,7 +1196,7 @@ if ($List) {
 # --- -Apps ---------------------------------------------------------------------
 
 if ($Apps) {
-	if (-not $IsMacOS) { Write-Info 'desktop app detection is implemented on macOS; -Check still reports CLI harnesses here' }
+	if (-not ($IsMacOS -or $IsWindows)) { Write-Info 'desktop app detection is implemented on macOS and Windows; -Check still reports CLI harnesses here' }
 	$detected = 0
 	$casks = 0
 	foreach ($entry in Get-DesktopAppsSelection) {
@@ -1088,9 +1230,19 @@ if ($Check) {
 				Write-Host ('[ok]       {0,-10} {1} (at {2} — add it to PATH, or run it through node-env)' -f $entry.Id, $entry.Label, $resolved)
 			}
 		} else {
-			# A CLI can be absent while its desktop app is installed — count that as installed, and say which surface matched.
-			$appEntry = $DesktopApps | Where-Object { $_.Id -eq $entry.Id -or $_.HarnessId -eq $entry.Id } | Select-Object -First 1
-			$found = if ($IsMacOS -and $appEntry) { Resolve-DesktopApp $appEntry } else { $null }
+			# A CLI can be absent while its desktop app is installed - count that as installed, and say which surface matched.
+			$appEntry = $null
+			$found = $null
+			if ($IsMacOS -or $IsWindows) {
+				foreach ($candidate in @($DesktopApps | Where-Object { $_.Id -eq $entry.Id -or $_.HarnessId -eq $entry.Id })) {
+					$candidateFound = Resolve-DesktopApp $candidate
+					if ($candidateFound) {
+						$appEntry = $candidate
+						$found = $candidateFound
+						break
+					}
+				}
+			}
 			if ($found) {
 				$installed++
 				[void]$reported.Add($appEntry.Id)
@@ -1101,7 +1253,7 @@ if ($Check) {
 			}
 		}
 	}
-	if ($IsMacOS) {
+	if ($IsMacOS -or $IsWindows) {
 		foreach ($entry in Get-DesktopAppsSelection) {
 			if ($reported.Contains($entry.Id)) { continue }
 			$found = Resolve-DesktopApp $entry
@@ -1119,18 +1271,44 @@ if ($Check) {
 
 if ($Uninstall) {
 	$failures = 0
+	$selectedRegistryIds = [System.Collections.Generic.HashSet[string]]::new()
 	foreach ($entry in $Selected) {
+		[void]$selectedRegistryIds.Add($entry.Id)
 		if (-not (Test-HarnessInstalled $entry)) {
-			Write-Info "[skip]      $($entry.Id) — not installed"
+			Write-Info "[skip]      $($entry.Id) - not installed"
 			continue
 		}
 		$override = if ($UninstallOverride.ContainsKey($entry.Id)) { $UninstallOverride[$entry.Id] } else { $null }
+		if ($override -and -not (Test-ToolPresent $override.Method)) { $override = $null }
 		$method = if ($override) { $override.Method } else { @($entry.Methods[$Platform])[0] }
 		if (-not (Test-ToolPresent $method)) {
-			Write-Info "[skip]      $($entry.Id) — uninstall tool missing: $method"
+			Write-Info "[skip]      $($entry.Id) - uninstall tool missing: $method"
 			continue
 		}
 		Invoke-Entry -Entry $entry -Methods @($method) -Action uninstall
+	}
+	if ($IsMacOS -or $IsWindows) {
+		foreach ($app in Get-DesktopAppsSelection) {
+			if ($selectedRegistryIds.Contains($app.Id)) { continue }
+			$found = Resolve-DesktopApp $app
+			if (-not $found) {
+				if ($Harness -and ($Harness -contains $app.Id)) { Write-Info "[skip]      $($app.Id) - not installed" }
+				continue
+			}
+			# Only Windows desktop apps have scripted uninstall metadata in this pass.
+			if (-not (Get-DesktopAppUninstall $app)) {
+				if ($Harness -and ($Harness -contains $app.Id)) { Write-Info "[manual]    $($app.Id) - needs a manual step" }
+				continue
+			}
+			$result = Invoke-DesktopAppUninstall -Entry $app
+			if ("$result" -eq 'manual') {
+				Write-Info "[manual]    $($app.Id) - needs a manual step"
+			} elseif (-not $result) {
+				$failures++
+			} else {
+				Write-Info "[ok]        $($app.Id) - uninstalled"
+			}
+		}
 	}
 	Write-Host "uninstall complete$(if ($PurgeData) { ' with data purge' } else { '' })$(if ($DryRun) { ' (dry run)' } else { '' })"
 	if ($failures -gt 0) {
