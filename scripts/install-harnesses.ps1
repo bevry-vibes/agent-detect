@@ -10,9 +10,11 @@ Interactive on a user machine: pick harnesses and actions from the multiselect. 
 Non-interactive on CI: pass -Yes (or run under CI=true) and every missing harness installs through its first available method — the flow the daemon runner uses.
 Pass -Upgrade to upgrade only the harnesses already installed, through each one's first available method; missing harnesses are reported and skipped.
 
-Method preference (policy — see CONTRIBUTING.md "per-harness install"):
+Method preference (policy - see CONTRIBUTING.md "per-harness install"):
 
 - Windows: scoop before winget before the app store; npm before custom installers
+  - exception: OpenCode Desktop uses the official direct NSIS installer (exe) only - never Scoop; the app self-updates into
+    %LOCALAPPDATA%\Programs\ai.opencode.desktop and a Scoop copy becomes stale and duplicates the install
 - macOS: homebrew before npm for the harnesses with a native tap; custom installers last
 - Linux: npm before anything; soar appimages before flatpak (both wait for verified package ids); custom installers last
   - a method whose tool is missing prompts to install it (non-interactive runs bootstrap it); if the tool cannot be added, the next method in the list is tried
@@ -128,8 +130,10 @@ $Registry = @(
 	# macOS prefers npm: the Homebrew formula lags the npm release, and Homebrew no longer bottles Intel macOS (CI runs macos-15-intel).
 	[pscustomobject]@{ Id = 'opencode'; Label = 'OpenCode'; Probe = 'opencode'; Methods = @{ Darwin = @('npm', 'brew'); Linux = @('npm', 'brew'); Windows = @('scoop', 'npm') } }
 	# OpenCode desktop folds onto the `opencode` harness rule via its `opencode-desktop` variation, so this row is installation-only.
-	# macOS uses the official cask, Windows the official NSIS installer, and Linux the rolling AppImage URL via soar (bootstrapping
-	# soar when absent) with the official RPM as fallback. The two Linux probes match that rule's desktop binary names.
+	# macOS uses the official cask, Windows the official NSIS installer only, and Linux the rolling AppImage URL via soar (bootstrapping
+	# soar when absent) with the official RPM as fallback. Never add a Windows Scoop method: the desktop app self-updates outside
+	# package managers into %LOCALAPPDATA%\Programs\ai.opencode.desktop, leaving a Scoop copy stale and duplicating the install.
+	# The two Linux probes match that rule's desktop binary names.
 	[pscustomobject]@{
 		Id = 'opencode-desktop'
 		Label = 'OpenCode desktop app'
@@ -1286,15 +1290,22 @@ if ($Apps) {
 	if (-not ($IsMacOS -or $IsWindows)) { Write-Info 'desktop app detection is implemented on macOS and Windows; -Check still reports CLI harnesses here' }
 	$detected = 0
 	$casks = 0
+	$duplicates = 0
 	foreach ($entry in Get-DesktopAppsSelection) {
-		foreach ($found in @(Resolve-DesktopApps $entry)) {
+		$foundApps = @(Resolve-DesktopApps $entry)
+		foreach ($found in $foundApps) {
 			$detected++
 			$source = Get-AppInstallSource -AppPath $found.Path -AppName $found.Name
 			if ($source -like 'Homebrew cask*') { $casks++ }
 			Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, $source)
 		}
+		if ($foundApps.Count -gt 1) {
+			$duplicates++
+			Write-Host ('[warn]     {0,-20} {1,-28} {2} installed copies - keep one canonical install' -f $entry.Id, $entry.Label, $foundApps.Count)
+		}
 	}
 	Write-Host "$detected desktop app(s) detected ($casks via Homebrew cask, $($detected - $casks) by other means)"
+	if ($duplicates -gt 0) { Write-Host "[warn] $duplicates desktop app(s) have multiple installed copies" }
 	exit 0
 }
 
@@ -1303,6 +1314,7 @@ if ($Apps) {
 if ($Check) {
 	$installed = 0
 	$missing = 0
+	$duplicates = 0
 	$reported = [System.Collections.Generic.HashSet[string]]::new()
 	foreach ($entry in $Selected) {
 		if (Test-HarnessInstalled $entry) {
@@ -1352,9 +1364,14 @@ if ($Check) {
 			foreach ($found in $foundApps) {
 				Write-Host ('[ok]       {0,-20} {1,-28} {2} ({3}; {4})' -f $entry.Id, $entry.Label, $found.Path, $found.Version, (Get-AppInstallSource -AppPath $found.Path -AppName $found.Name))
 			}
+			if ($foundApps.Count -gt 1) {
+				$duplicates++
+				Write-Host ('[warn]     {0,-20} {1,-28} {2} installed copies - keep one canonical install' -f $entry.Id, $entry.Label, $foundApps.Count)
+			}
 		}
 	}
 	Write-Host "$installed installed, $missing missing (CLI probes and desktop apps)"
+	if ($duplicates -gt 0) { Write-Host "[warn] $duplicates desktop app(s) have multiple installed copies" }
 	exit 0
 }
 
