@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · MiMo V2.6 Flash <opencode-opencode-mimov26flash@local>",
     "found": {
       "platform_id": "linux",
-      "harness_version": "2.4.2",
+      "harness_version": "2.6.6",
       "detectable": [
         "harness",
         "provider",
@@ -46,16 +46,40 @@
       ],
       "process_lineage": [
         {
-          "pid": 46721,
+          "pid": 3924,
           "name": "agent-detect-de"
         },
         {
-          "pid": 41784,
+          "pid": 3918,
           "name": "opencode-pty"
         },
         {
-          "pid": 4571,
-          "name": "systemd"
+          "pid": 3896,
+          "name": "opencode.exe"
+        },
+        {
+          "pid": 3888,
+          "name": "opencode"
+        },
+        {
+          "pid": 2974,
+          "name": "pwsh"
+        },
+        {
+          "pid": 2954,
+          "name": "pwsh"
+        },
+        {
+          "pid": 2194,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 2178,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 1986,
+          "name": "hosted-compute-"
         }
       ],
       "harness-urls": [
@@ -73,7 +97,7 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE",
+          "name": "OPENCODE_API_KEY",
           "value": "<redacted>"
         },
         {
@@ -104,8 +128,8 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795687563,
-    "harness_version": "2.4.2",
+    "updated_at": 1797761218,
+    "harness_version": "2.6.6",
     "capture_kind": "programmatic",
     "prompt_invocation": [
       "opencode",

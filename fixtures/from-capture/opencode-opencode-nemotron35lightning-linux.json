@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · Nemotron 3.5 Lightning <opencode-opencode-nemotron35lightning@local>",
     "found": {
       "platform_id": "linux",
-      "harness_version": "2.4.2",
+      "harness_version": "2.6.6",
       "detectable": [
         "harness",
         "provider",
@@ -46,16 +46,44 @@
       ],
       "process_lineage": [
         {
-          "pid": 46842,
+          "pid": 4056,
           "name": "agent-detect-de"
         },
         {
-          "pid": 41784,
+          "pid": 4051,
+          "name": "bash"
+        },
+        {
+          "pid": 4029,
           "name": "opencode-pty"
         },
         {
-          "pid": 4571,
-          "name": "systemd"
+          "pid": 4006,
+          "name": "opencode.exe"
+        },
+        {
+          "pid": 3997,
+          "name": "opencode"
+        },
+        {
+          "pid": 2974,
+          "name": "pwsh"
+        },
+        {
+          "pid": 2954,
+          "name": "pwsh"
+        },
+        {
+          "pid": 2194,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 2178,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 1986,
+          "name": "hosted-compute-"
         }
       ],
       "harness-urls": [
@@ -74,7 +102,7 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE",
+          "name": "OPENCODE_API_KEY",
           "value": "<redacted>"
         },
         {
@@ -105,8 +133,8 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795687577,
-    "harness_version": "2.4.2",
+    "updated_at": 1797761266,
+    "harness_version": "2.6.6",
     "capture_kind": "programmatic",
     "prompt_invocation": [
       "opencode",

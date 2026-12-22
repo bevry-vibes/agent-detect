@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · MiMo V2.6 Flash <opencode-opencode-mimov26flash@local>",
     "found": {
       "platform_id": "windows",
-      "harness_version": "2.4.1",
+      "harness_version": "2.6.6",
       "detectable": [
         "harness",
         "provider",
@@ -46,31 +46,63 @@
       ],
       "process_lineage": [
         {
-          "pid": 15004,
+          "pid": 7396,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 12544,
+          "pid": 4080,
           "name": "pwsh.exe"
         },
         {
-          "pid": 16292,
+          "pid": 3528,
           "name": "opencode-pty.exe"
         },
         {
-          "pid": 16608,
-          "name": "opencode-cli.exe"
-        },
-        {
-          "pid": 17652,
+          "pid": 10116,
           "name": "opencode.exe"
         },
         {
-          "pid": 7264,
-          "name": "explorer.exe"
+          "pid": 3856,
+          "name": "opencode.exe"
         },
         {
-          "pid": 7216,
+          "pid": 8056,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 2884,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2712,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 8488,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 6900,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 9840,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2624,
+          "name": "svchost.exe"
+        },
+        {
+          "pid": 936,
+          "name": "services.exe"
+        },
+        {
+          "pid": 844,
+          "name": "wininit.exe"
+        },
+        {
+          "pid": 704,
           "name": ""
         }
       ],
@@ -89,118 +121,20 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE",
+          "name": "OPENCODE_API_KEY",
           "value": "<redacted>"
         },
         {
           "dim": "provider",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.providerID",
           "value": "opencode"
         },
         {
           "dim": "model",
           "source": "session",
-          "name": [
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170,
-            170
-          ],
+          "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.id",
           "value": "mimo-v2.6-flash-free"
         }
@@ -218,18 +152,18 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795680907,
-    "harness_version": "2.4.1",
+    "updated_at": 1797761277,
+    "harness_version": "2.6.6",
     "capture_kind": "programmatic",
     "prompt_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "run",
       "--model",
       "opencode/mimo-v2.6-flash-free",
       "<prompt>"
     ],
     "version_invocation": [
-      "opencode.exe",
+      "opencode.cmd",
       "--version"
     ]
   }
