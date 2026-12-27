@@ -254,7 +254,7 @@ test "freshness: the committed index file equals a regeneration (the --check com
     var arena = arenaFor();
     defer arena.deinit();
     const a = arena.allocator();
-    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index-data.json", a, @enumFromInt(1 << 26)) catch {
+    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index-data.json", a, @fromBackingInt(@intCast(1 << 26))) catch {
         std.debug.print("fixtures/index-data.json is missing — it is the index's source of truth\n", .{});
         return error.TestUnexpectedResult;
     };
@@ -263,7 +263,7 @@ test "freshness: the committed index file equals a regeneration (the --check com
     const free = current.object.get("provider_map_to_free_models").?.object;
     const regenerated = try index_data.regenerate(a, current, free, combos);
     if (!index_data.valueEql(current, regenerated)) {
-        std.debug.print("fixtures/index-data.json is stale — run `zig build dev && ./zig-out/bin/agent-detect-dev fixtures index`\n", .{});
+        std.debug.print("fixtures/index-data.json is stale — run `./scripts/zig build dev && ./zig-out/bin/agent-detect-dev fixtures index`\n", .{});
         return error.TestUnexpectedResult;
     }
 }

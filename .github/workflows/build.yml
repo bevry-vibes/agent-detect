@@ -18,9 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # no explicit version: setup-zig reads minimum_zig_version from build.zig.zon
       - uses: step-security/setup-zig@v2
-        with:
-          version: 0.17.0
+
+      - name: verify the pinned Zig
+        run: test "$(zig version)" = "$(sed -n 's/.*minimum_zig_version = "\([^"]*\)".*/\1/p' build.zig.zon)"
 
       - name: cross-compile all targets
         run: zig build dist --prefix .
@@ -56,6 +58,12 @@ jobs:
           test "$OUT" = "not reciprocal"
           test "$RC" -eq 10
 
+      - name: release checksums
+        run: |
+          cd bin
+          find . -maxdepth 1 -type f ! -name checksums.txt -printf '%f\n' | LC_ALL=C sort | while IFS= read -r file; do sha256sum --text "$file"; done > checksums.txt
+          sha256sum -c checksums.txt
+
   # Pushing a calver-shaped tag (`<year>.<month>.<day>-<revision>`) publishes the release and marks it `latest` (`releases/latest/download/<asset>` resolves there), with the annotated tag's message as the body.
   # The tag name matches the version embedded in `build.zig.zon` exactly (no `v` prefix).
   release:
@@ -66,9 +74,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # no explicit version: setup-zig reads minimum_zig_version from build.zig.zon
       - uses: step-security/setup-zig@v2
-        with:
-          version: 0.17.0
+
+      - name: verify the pinned Zig
+        run: test "$(zig version)" = "$(sed -n 's/.*minimum_zig_version = "\([^"]*\)".*/\1/p' build.zig.zon)"
 
       - name: cross-compile all targets
         run: zig build dist --prefix .
@@ -102,6 +112,12 @@ jobs:
           set -e
           test "$OUT" = "not reciprocal"
           test "$RC" -eq 10
+
+      - name: release checksums
+        run: |
+          cd bin
+          find . -maxdepth 1 -type f ! -name checksums.txt -printf '%f\n' | LC_ALL=C sort | while IFS= read -r file; do sha256sum --text "$file"; done > checksums.txt
+          sha256sum -c checksums.txt
 
       # the annotated tag's message IS the release notes — a naked tag fails the job instead of publishing a bodyless release. actions/checkout peels the annotated tag to its target commit and records that as a lightweight `refs/tags/<name>`, so re-fetch the tag ref itself first (forced: it replaces checkout's peeled lightweight ref) — otherwise `git cat-file tag` reports "bad file". git cat-file then emits the raw tag object: header, then message, then the SSH/PGP signature armor — the first sed drops the header, the second the armor.
       - name: the release notes come from the tag — a naked tag fails here

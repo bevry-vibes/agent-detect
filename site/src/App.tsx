@@ -8,6 +8,7 @@ import {
   type AgentsFile,
   type IndexDataFile,
   type RegistryFile,
+  type ReleasesFile,
 } from "@/lib/registry";
 import { AgentPage } from "@/components/agent-page";
 import { EntityPage, type EntityDim } from "@/components/entity-page";
@@ -15,6 +16,7 @@ import { FilterBar, NO_FILTERS, type Filters } from "@/components/filter-bar";
 import { Hero, RegistryIntro } from "@/components/hero";
 import { IndexSection } from "@/components/index-section";
 import { ResultsTable } from "@/components/results-table";
+import { ReleasesPage } from "@/components/releases-page";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -24,7 +26,11 @@ type Dim = (typeof DIMS)[number];
 /** the three views — the index (the default), a combo's result page
  * (/agent/<id>), and an entity's detail page (/<dim>/<id>). The ids ride in
  * the path; the index filters ride in the query. */
-type View = { kind: "index" } | { kind: "agent"; id: string } | { kind: "entity"; dim: EntityDim; id: string };
+type View =
+  | { kind: "index" }
+  | { kind: "agent"; id: string }
+  | { kind: "entity"; dim: EntityDim; id: string }
+  | { kind: "releases" };
 
 /** a `?free=`/`?reciprocal=` value → its boolean, or null */
 function triBool(raw: string | null): boolean | null {
@@ -39,6 +45,7 @@ function triBool(raw: string | null): boolean | null {
 function viewPath(view: View): string {
   if (view.kind === "agent") return `/agent/${view.id}`;
   if (view.kind === "entity") return `/${view.dim}/${view.id}`;
+  if (view.kind === "releases") return "/releases";
   return "/";
 }
 
@@ -56,8 +63,19 @@ function viewPath(view: View): string {
  * `/harness/<input>` are entity detail pages — any input that resolves to a
  * rule (name, label, alias) canonicalises to the strict-slug id.
  */
+/** The pre-anchor permalinks: `/releases/<tag>` and `/releases/<yyyy-mm-dd>`
+ * are the anchored list. The worker 308s them in production; this keeps a
+ * static preview (and a back/forward entry) working too. */
+function legacyReleaseAnchor(pathname: string): string | null {
+  const match = /^\/releases\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+  const id = match[1]!;
+  return /^\d{4}\.\d{1,2}\.\d{1,2}-\d+$/.test(id) || /^\d{4}-\d{2}-\d{2}$/.test(id) ? id : null;
+}
+
 function parseView(pathname: string): View {
   const parts = pathname.split("/").filter((s) => s.length > 0);
+  if (parts[0] === "releases") return { kind: "releases" };
   if (parts[0] === "agent" && parts[1]) {
     const id = parts.slice(1).join("-").trim().toLowerCase();
     if (id) return { kind: "agent", id };
@@ -132,6 +150,7 @@ export default function App() {
   const [registry, setRegistry] = useState<RegistryFile | null>(null);
   const [combosFile, setCombosFile] = useState<AgentsFile | null>(null);
   const [indexFile, setIndexFile] = useState<IndexDataFile | null>(null);
+  const [releasesFile, setReleasesFile] = useState<ReleasesFile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>({ ...NO_FILTERS });
   const [view, setView] = useState<View>({ kind: "index" });
@@ -158,6 +177,8 @@ export default function App() {
   const reparse = useCallback(() => {
     const reg = registryRef.current;
     if (!reg) return;
+    const legacy = legacyReleaseAnchor(window.location.pathname);
+    if (legacy) history.replaceState(null, "", `/releases#${legacy}`);
     const view = parseView(window.location.pathname);
     // the legacy ?agent= param canonicalises to the /agent/<id> path
     const agentParam = new URLSearchParams(window.location.search).get("agent")?.trim().toLowerCase() || null;
@@ -180,11 +201,18 @@ export default function App() {
         if (!r.ok) throw new Error(`index: HTTP ${r.status}`);
         return r.json() as Promise<IndexDataFile>;
       }),
-    ]).then(([reg, cf, ix]) => {
+      fetch("/data/releases.json").then((r) => {
+        if (!r.ok) throw new Error(`releases: HTTP ${r.status}`);
+        return r.json() as Promise<ReleasesFile>;
+      }),
+    ]).then(([reg, cf, ix, rl]) => {
       registryRef.current = reg;
       setRegistry(reg);
       setCombosFile(cf);
       setIndexFile(ix);
+      setReleasesFile(rl);
+      const legacy = legacyReleaseAnchor(window.location.pathname);
+      if (legacy) history.replaceState(null, "", `/releases#${legacy}`);
       const view = parseView(window.location.pathname);
       const agentParam = new URLSearchParams(window.location.search).get("agent")?.trim().toLowerCase() || null;
       const effective: View = view.kind === "index" && agentParam ? { kind: "agent", id: agentParam } : view;
@@ -217,7 +245,9 @@ export default function App() {
    * page pushes. */
   const pushURL = (nextFilters: Filters, nextView: View, mode: "push" | "replace" = "push") => {
     const qs = buildSearch(nextFilters);
-    const url = `${viewPath(nextView)}${qs ? `?${qs}` : ""}${window.location.hash}`;
+    // the anchor belongs to the index sections; another view must not inherit it
+    const hash = nextView.kind === "index" ? window.location.hash : "";
+    const url = `${viewPath(nextView)}${qs ? `?${qs}` : ""}${hash}`;
     if (mode === "push") history.pushState(null, "", url);
     else history.replaceState(null, "", url);
   };
@@ -268,6 +298,15 @@ export default function App() {
     pushURL(next, { kind: "index" }, "push");
   };
 
+  /** the releases page is its own route; the homepage carries no section.
+   * The nav link stays live on the page itself, so it also clears any anchor
+   * and returns to the top of the list. */
+  const onReleases = () => {
+    setView({ kind: "releases" });
+    pushURL({ ...NO_FILTERS }, { kind: "releases" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
   // view transitions: a result or detail page opens at scroll 0 (its own
   // mount effect); returning to the homepage lands instantly on the registry
   // section (the index tables live inside it now). Explicit-instant — the
@@ -279,10 +318,18 @@ export default function App() {
     viewRef.current = viewKey;
     if (viewKey === "/") {
       document.getElementById("registry")?.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (viewKey === "/releases") {
+      // a new view opens at its own top; the nav's scroll happens before the
+      // list renders, so the effect is what actually lands it there
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [viewKey]);
 
   const onNavClick = (href: string): boolean => {
+    if (href === "/releases") {
+      onReleases();
+      return true;
+    }
     if (view.kind === "index") return false;
     // carry the anchor into the index url so the onHome push keeps it
     const qs = buildSearch(filters);
@@ -356,15 +403,21 @@ export default function App() {
         onHome={view.kind !== "index" ? () => onHome() : undefined}
         onNavClick={onNavClick}
         centerNav={
-          view.kind === "index"
-            ? [
+          view.kind === "agent" || view.kind === "entity"
+            ? [{ label: view.kind === "agent" ? "agent" : view.dim }]
+            : [
+                // cli and registry stay reachable from the releases page, and a
+                // nav click carries the anchor home. Releases stays a link even
+                // on its own page, so the reader can reset to the top of it.
                 { label: "cli", href: "#cli" },
                 { label: "registry", href: "#registry" },
+                { label: "releases", href: "/releases" },
               ]
-            : [{ label: view.kind === "agent" ? "agent" : view.dim }]
         }
       />
-      {view.kind === "agent" ? (
+      {view.kind === "releases" ? (
+        <ReleasesPage file={releasesFile} />
+      ) : view.kind === "agent" ? (
         <AgentPage
           row={selectedRow}
           agentId={view.id}
@@ -427,30 +480,27 @@ export default function App() {
       )}
 
       <footer className="text-muted-foreground border-t">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
-          <span className="flex flex-wrap items-center gap-1.5">
+        <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 text-xs sm:grid-cols-3 sm:items-center">
+          <span className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
             <GithubIcon className="size-3.5" />
             <a className="underline underline-offset-4" href="https://github.com/bevry-vibes/agent-detect" target="_blank" rel="noreferrer">
               bevry-vibes/agent-detect
             </a>
             {combosFile ? "·" : ""} RPL-1.5
-            {/* the latest calver release, baked in at vite build time from git */}
-            {__RELEASE_TAG__ && (
-              <>
-                {" · "}
-                <a
-                  className="underline underline-offset-4"
-                  href={`https://github.com/bevry-vibes/agent-detect/releases/tag/${__RELEASE_TAG__}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={`the latest release (${__RELEASE_DATE__})`}
-                >
-                  {__RELEASE_TAG__}
-                </a>
-              </>
-            )}
+            {/* the version you are looking at, baked in at vite build time from
+                git. Not a link: the menubar's releases entry is the homepage's
+                only route to the changelog. */}
+            {__RELEASE_TAG__ && <> · <span title={`this build is ${__RELEASE_TAG__} (${__RELEASE_DATE__})`}>{__RELEASE_TAG__}</span></>}
           </span>
-          <span className="flex gap-3">
+          <span className="flex flex-wrap items-center justify-center gap-3">
+            <a className="underline underline-offset-4" href="https://democratic-ai.bevry.me" target="_blank" rel="noreferrer">
+              democratic ai
+            </a>
+            <a className="underline underline-offset-4" href="https://github.com/bevry-vibes/ai-export" target="_blank" rel="noreferrer">
+              ai-export
+            </a>
+          </span>
+          <span className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
             <a className="underline underline-offset-4" href="/registry.json">registry.json</a>
             <a className="underline underline-offset-4" href="/data/index.json">index.json</a>
             <a className="underline underline-offset-4" href="/llms.txt">llms.txt</a>

@@ -2,6 +2,7 @@
 // The licence does not gate (the 2026-09-10 ruling): training, setting, and licence do not relate to each other — Grok Build is open licensed and still uploaded whole repositories.
 
 const std = @import("std");
+const builtin = @import("builtin");
 const testing = std.testing;
 const main = @import("main.zig");
 const core = @import("lib/core.zig");
@@ -394,6 +395,45 @@ test "canonicalIdFor: GitHub Copilot and its app alias resolve to its harness" {
     }
 }
 
+test "canonicalIdFor: opencode desktop and CLI spellings fold onto the opencode harness" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const forms = [_][]const u8{ "opencode", "OpenCode", "opencode-desktop", "OpenCode Desktop" };
+    for (forms) |form| {
+        const got = main.canonicalIdFor(a, HarnessRule, &main.rulesForHarnesses, form) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("opencode", got);
+    }
+    // the desktop app runs the CLI's service, so one rule covers both: pin the runtime markers opencode core exports to every
+    // tool shell/PTY and the desktop process names that let a non-tool shell match by lineage.
+    var opencode_rule: ?HarnessRule = null;
+    for (main.rulesForHarnesses) |r| {
+        if (std.mem.eql(u8, r.name, "opencode")) {
+            opencode_rule = r;
+            break;
+        }
+    }
+    const rule = opencode_rule orelse return error.TestUnexpectedResult;
+    const expected_markers = [_][]const u8{ "OPENCODE_API_KEY", "OPENCODE_MODEL", "OPENCODE", "OPENCODE_SESSION_ID", "OPENCODE_TERMINAL" };
+    for (expected_markers) |m| {
+        var found = false;
+        for (rule.env_markers) |actual| {
+            if (std.mem.eql(u8, actual, m)) found = true;
+        }
+        try testing.expect(found);
+    }
+    const windows_procs = [_][]const u8{ "opencode", "opencode.exe" };
+    const posix_procs = [_][]const u8{ "opencode", "opencode.exe", "opencode-pty", "opencode-desktop-linux", "opencode-desktop", "ai.opencode" };
+    const procs: []const []const u8 = if (builtin.os.tag == .windows) &windows_procs else &posix_procs;
+    for (procs) |p| {
+        var found = false;
+        for (rule.binary_names) |actual| {
+            if (std.mem.eql(u8, actual, p)) found = true;
+        }
+        try testing.expect(found);
+    }
+}
+
 test "canonicalIdFor: cline stays cline; cline-pass wins its aliases" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -440,6 +480,17 @@ test "canonicalIdFor: minimax-m3 aliases; deepseek-v4-flash free tier folds to t
     // the folded zai- spelling resolves to the canonical glm-4.7 rule
     const got5 = main.canonicalIdFor(a, ModelRule, &main.rulesForModels, "zai-glm-4.7") orelse return error.TestUnexpectedResult;
     try testing.expectEqualStrings("glm-4.7", got5);
+}
+
+test "canonicalIdFor: zcode provider variations resolve every raw store key" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const forms = [_][]const u8{ "builtin:zai-start-plan", "builtin:zai-coding-plan", "coding-plan:builtin:zai-coding-plan", "account:zai-individual-coding-plan" };
+    for (forms) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("zcode", got);
+    }
 }
 
 test "canonicalIdFor: empty/unknown input resolves null" {
@@ -542,6 +593,44 @@ test "canonicalIdFor: providers chutes and opencode-go resolve" {
     try testing.expectEqualStrings("opencode", oc);
 }
 
+test "canonicalIdFor: OpenCode Console/Zen spellings and the console-connected DeepSeek provider fold to their canonical rules" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    // Console is the Nov-2025 rename of Zen; the label slug resolves `opencode-console`, while `opencode-zen` / `opencode-free` stay as variations.
+    for ([_][]const u8{ "opencode", "OpenCode Console", "opencode-console", "OpenCode Zen", "opencode-zen", "opencode-free" }) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("opencode", got);
+    }
+    // OpenCode Console's connected DeepSeek provider (the workspace's own DeepSeek API key) is the same upstream surface.
+    for ([_][]const u8{ "console-deepseek", "deepseek-official", "DeepSeek" }) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("deepseek", got);
+    }
+}
+
+test "canonicalIdFor: the 2026-11-21 OpenCode catalogue refresh folds tier spellings, never merges distinct models" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const folds = [_][2][]const u8{
+        .{ "tidepool-alpha-free", "tidepool-alpha" },
+        .{ "muse-spark-1.3-contributor", "muse-spark-1.3" },
+        .{ "hy4-flash-free", "hy4-flash" },
+        .{ "kimi-k3.1-pro", "kimi-k3.1-pro" },
+        .{ "gemini-4-argon", "gemini-4-argon" },
+        .{ "claude-haiku-5-5", "claude-haiku-5-5" },
+        .{ "gpt-6-luna", "gpt-6-luna" },
+    };
+    for (folds) |pair| {
+        const got = main.canonicalIdFor(a, ModelRule, &main.rulesForModels, pair[0]) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings(pair[1], got);
+    }
+    // the paid K3.1 Pro tier stays distinct from the open-weight K3 rule
+    const k3 = main.canonicalIdFor(a, ModelRule, &main.rulesForModels, "kimi-k3") orelse return error.TestUnexpectedResult;
+    try testing.expectEqualStrings("kimi-k3", k3);
+}
+
 test "canonicalIdFor: the ollama individuation — ollama-cloud spellings resolve the cloud rule, never the local one" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
@@ -579,6 +668,13 @@ test "canonicalIdFor: catalog spellings fold to their canonical rules" {
         // DeepSeek's `deepseek-flash` API alias (ZCode's built-in DeepSeek model id) serves the V4.1 Flash 1017 checkpoint — the floating alias and the MMDD stamp both fold onto the V4.1 rule.
         .{ "deepseek-flash", "deepseek-v4.1-flash" },
         .{ "deepseek/deepseek-flash", "deepseek-v4.1-flash" },
+        // Cline's catalog spells the same checkpoint `~deepseek-flash-latest` / `~deepseek/deepseek-flash-latest` (its labels name V4.1 Flash 1017),
+        // and the selected OpenRouter setting appends the TEE serving-environment stamp as `:tee` (observed 2026-12-14).
+        .{ "~deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "~deepseek/deepseek-flash-latest", "deepseek-v4.1-flash" },
+        .{ "~deepseek/deepseek-flash-latest:tee", "deepseek-v4.1-flash" },
+        .{ "deepseek-flash-latest:tee", "deepseek-v4.1-flash" },
         .{ "DeepSeek-V4.1-Flash-1017", "deepseek-v4.1-flash" },
         .{ "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash" },
         .{ "deepseek-v4.1-flash", "deepseek-v4.1-flash" },
@@ -964,7 +1060,7 @@ test "buildDeclaredRaw: byte-stable against a committed from-identity fixture" {
     const raw = try core.buildDeclaredRaw(a, &d);
     const mine = try std.json.Stringify.valueAlloc(a, raw, .{ .whitespace = .indent_2 });
 
-    const fixture_bytes = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/from-identity/hermes-nvidia-gptoss20b.json", a, @enumFromInt(1 << 20)) catch |err| {
+    const fixture_bytes = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/from-identity/hermes-nvidia-gptoss20b.json", a, @fromBackingInt(@intCast(1 << 20))) catch |err| {
         // the corpus file is a build input, not a runtime dependency — a missing/unreadable one is a broken checkout, not a pass.
         return err;
     };

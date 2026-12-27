@@ -91,14 +91,29 @@ pub const rulesForModels = [_]ModelRule{
     // the 1017 MMDD release stamp folds per DESIGN #13 (slug-equal to DeepSeek-V4.1-Flash-1017, so one spelling covers both separators).
     // The retired `deepseek-v4-flash`/`-vision-exp` ids stay on the V4 rule: other provider catalogs still serve those weights, and the alias-to-checkpoint move is followed through `deepseek-flash`.
     // The opencode zen free-tier alias `deepseek-v4.1-flash-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid alias it rides).
-    .{ .name = "deepseek-v4.1-flash", .label = "DeepSeek V4.1 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash", "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE", "https://api-docs.deepseek.com/quick_start/pricing" }, .variations = &.{ "deepseek-flash", "DeepSeek-V4.1-Flash-1017", "deepseek-v4.1-flash-free" } },
+    // Cline's catalog spells the same checkpoint `~deepseek-flash-latest` (its display name is "DeepSeek Flash Latest (DeepSeek V4.1 Flash 1017)") and,
+    // under its OpenRouter provider, `~deepseek/deepseek-flash-latest` ("DeepSeek: DeepSeek Flash Latest"); the selected setting appends the TEE serving-environment
+    // stamp as `:tee` (observed 2026-12-14 in Cline's providers.json as `~deepseek/deepseek-flash-latest:tee`). The `~`/namespace markers are shed by
+    // `modelIdAfterNamespace` + `slugId`; the `-latest` alias and `:tee` stamp are recorded as variations per DESIGN #13 / CONTRIBUTING ("never trimmed
+    // programmatically, never added speculatively") — the Cline catalog's own label is the source tying them to V4.1 Flash 1017.
+    .{ .name = "deepseek-v4.1-flash", .label = "DeepSeek V4.1 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash", "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE", "https://api-docs.deepseek.com/quick_start/pricing" }, .variations = &.{ "deepseek-flash", "deepseek-flash-latest", "deepseek-flash-latest:tee", "DeepSeek-V4.1-Flash-1017", "deepseek-v4.1-flash-free" } },
     // mistral-large-3: open-weight — Mistral's Large 3 (v25.12) ships Apache-2.0 weights on HF; `closed` was only accurate for the Large 1/2 era.
     .{ .name = "mistral-large-3", .label = "Mistral Large 3", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512-BF16", "https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512-BF16/blob/main/LICENSE", "https://docs.mistral.ai/getting-started/models/models_overview/" } },
     // mistral-large-4: open-weight — Mistral Large 4 (Le Chonk), 1T total / 52B active; the final weights landed 2026-10-29 under the Mistral Ecosystem Open-Weight License (modified MIT, not SPDX → NOASSERTION).
     // variations: `mistral-large-latest` moved here when Mistral repointed the floating alias from Large 3.
     .{ .name = "mistral-large-4", .label = "Mistral Large 4", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B", "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/main/LICENSE", "https://mistral.ai/news/mistral-large-4-oss/" }, .variations = &.{ "mistral-large-latest", "Mistral-Large-4-1T-A52B" } },
+    // pixtral-large-2502: unverified — the February 2025 refresh of Pixtral Large, served on OpenRouter. The 2411 weights are MRL (non-commercial, not SPDX); no HF repository for 2502 was found → openness/license null (never-guess).
+    .{ .name = "pixtral-large-2502", .label = "Pixtral Large 2502", .openness = null, .license = null, .sources = &.{ "https://openrouter.ai/mistralai/pixtral-large-2502", "https://mistral.ai/licenses/MRL-0.1.md" } },
     // qwen3.7-plus: closed — API-only; no official weights. Same qwen.ai linkage as qwen3.8-max above.
     .{ .name = "qwen3.7-plus", .label = "Qwen3.7-Plus", .openness = "closed", .sources = &.{ "https://qwen.ai/", "https://qwen.ai/blog?id=qwen3.7-plus" } },
+    // qwen-plus / qwen3-coder-plus / qwen3.5-omni-plus / qwen-vl-plus / qwen-mt-plus / qwq-plus / qwen3-vl-plus: closed — API-only variants; no official weights. Each is a distinct policy surface from its open-weight base (qwen3.5, qwen3, qwen3-coder), so none fold into the base. Same qwen.ai linkage.
+    .{ .name = "qwen-plus", .label = "Qwen Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3-coder-plus", .label = "Qwen3 Coder Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3.5-omni-plus", .label = "Qwen3.5 Omni Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen-vl-plus", .label = "Qwen-VL Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen-mt-plus", .label = "Qwen MT Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwq-plus", .label = "QwQ Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
+    .{ .name = "qwen3-vl-plus", .label = "Qwen3-VL Plus", .openness = "closed", .sources = &.{"https://qwen.ai/"} },
     // deepseek-v4-pro: open-weight — the larger sibling of deepseek-v4-flash; HF card + MIT LICENSE.
     // variations: the same MMDD release-date stamp as the flash sibling, here 0813 (catalogued: `deepseek/deepseek-v4-pro-0813`, HF `deepseek-ai/DeepSeek-V4-Pro-0813`) — folded per DESIGN #13 so the dated id can never land as its own rule;
     // the tdpsk_ spelling is AutoClaw's channel prefix + the 202606 YYYYMM stamp (observed in the runtime config catalog, 2026-09-06) — same folding.
@@ -137,7 +152,7 @@ pub const rulesForModels = [_]ModelRule{
     // gemma-4-31b: open-weight — Google Gemma 4 family; HF card + LICENSE (Apache-2.0 per the HF tag).
     // variations: Chutes serves this as a "-turbo" TEE spelling (observed: chutes/google/gemma-4-31B-turbo-TEE);
     // no `turbo` repo exists on HF — the official 31B is `gemma-4-31B-it`, so the spelling is a serving variant, folded per DESIGN #13.
-    .{ .name = "gemma-4-31b", .label = "Gemma 4 31B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/google/gemma-4-31b-it", "https://huggingface.co/google/gemma-4-31b-it/blob/main/LICENSE" }, .variations = &.{ "gemma-4-31B-turbo-TEE", "gemma-4-31b-it" } },
+    .{ .name = "gemma-4-31b", .label = "Gemma 4 31B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/google/gemma-4-31b-it", "https://huggingface.co/google/gemma-4-31b-it/blob/main/LICENSE" }, .variations = &.{ "gemma-4-31B-turbo-TEE", "gemma-4-31b-it", "gemma-4-31b-it:free" } },
     // gemini-3.5-flash: closed — Google Gemini 3.5 Flash; API-only, no weights.
     .{ .name = "gemini-3.5-flash", .label = "Gemini 3.5 Flash", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
     // grok-4.5: closed — xAI Grok 4.5; API-only, no weights.
@@ -160,7 +175,7 @@ pub const rulesForModels = [_]ModelRule{
     // + LICENSE.
     // variations: the opencode zen free-tier spelling `nemotron-3-ultra-free` folds here per DESIGN #13 (tier spellings are variations).
     // open_training: the zen free period names the NVIDIA free endpoints as training ("your use is logged ... to improve NVIDIA products and services"); the paid spelling escapes it, so opt-out (informational — the reciprocity conjunct consumes only the closed axis).
-    .{ .name = "nemotron-3-ultra", .label = "Nemotron 3 Ultra", .openness = "open-weight", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B", "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B/blob/main/LICENSE" }, .variations = &.{"nemotron-3-ultra-free"} },
+    .{ .name = "nemotron-3-ultra", .label = "Nemotron 3 Ultra", .openness = "open-weight", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B", "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B/blob/main/LICENSE" }, .variations = &.{ "nemotron-3-ultra-free", "nemotron-3-ultra-550b-a55b:free" } },
     // qwen3-coder: open-weight — Alibaba Qwen3 Coder; HF card + LICENSE.
     // variations: hyper's serving id spelling (observed: the hyper catalog's `qwen3-coder-480b-a35b-instruct-int4-mixed-ar`), and the opencode `alibaba/` catalog's 480b serving id.
     .{ .name = "qwen3-coder", .label = "Qwen3 Coder", .openness = "open-weight", .sources = &.{ "https://huggingface.co/Qwen/Qwen3-Coder", "https://huggingface.co/Qwen/Qwen3-Coder/blob/main/LICENSE" }, .variations = &.{ "qwen3-coder-480b-a35b-instruct-int4-mixed-ar", "qwen3-coder-480b-a35b-instruct" } },
@@ -200,6 +215,10 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "phi-4-mini", .label = "Phi-4 Mini", .openness = "open-weight", .sources = &.{ "https://huggingface.co/microsoft/phi-4-mini-instruct", "https://huggingface.co/microsoft/phi-4-mini-instruct/blob/main/LICENSE" } },
     // command-a: open-weight — Cohere Command A; HF card + LICENSE.
     .{ .name = "command-a", .label = "Command A", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereForAI/c4ai-command-a-03-2025", "https://huggingface.co/CohereForAI/c4ai-command-a-03-2025/blob/main/LICENSE" } },
+    // command-a-plus: open-weight — Cohere Command A+ (05-2026); the HF card is gated (the API returns 401), so weights are available on access, not public. Same Cohere HF linkage as command-a, distinct model.
+    .{ .name = "command-a-plus", .label = "Command A Plus", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereLabs/c4ai-command-a-plus-05-2026", "https://huggingface.co/CohereLabs/c4ai-command-a-plus-05-2026/blob/main/LICENSE" } },
+    // command-r-plus: open-weight — Cohere Command R+ (08-2024); HF card + LICENSE.
+    .{ .name = "command-r-plus", .label = "Command R Plus", .openness = "open-weight", .sources = &.{ "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024", "https://huggingface.co/CohereLabs/c4ai-command-r-plus-08-2024/blob/main/LICENSE" } },
     // north-mini-code: open-weight — Cohere Labs North Mini Code; Apache-2.0 (added by the 2026-09-20 free-axis refresh — free on OpenRouter, clears the evergreen set).
     // variations: the free-tier spellings (observed on Kilo Gateway: `cohere/north-mini-code:free` → `northminicodefree`).
     .{ .name = "north-mini-code", .label = "North Mini Code", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/North-Mini-Code-1.0", "https://huggingface.co/CohereLabs/North-Mini-Code-1.0/blob/main/LICENSE" }, .variations = &.{ "north-mini-code:free", "cohere/north-mini-code:free" } },
@@ -210,7 +229,7 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "ling-3.0-flash-vl", .label = "Ling 3.0 Flash VL", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/inclusionAI/Ling-3.0-flash-VL", "https://huggingface.co/inclusionAI/Ling-3.0-flash-VL/blob/main/LICENSE" } },
     // dots-3-note-preview: open-weight — dots-studio Dots3 Note (preview); Apache-2.0 (added by the 2026-09-20 free-axis refresh — free on OpenRouter and ZenMux, clears the evergreen set).
     // The free model may train on prompts/responses per Kilo's free-tier policy opt-in; the paid model does not train (never).
-    .{ .name = "dots-3-note-preview", .label = "Dots 3 Note Preview", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/dots-studio/dots3-note-prev", "https://huggingface.co/dots-studio/dots3-note-prev/blob/main/LICENSE" }, .open_training = "opt-in", .closed_training = "never", .variations = &.{"dots3-note-prev", "dots-3-note-preview:free", "dots-studio/dots-3-note-preview:free"} },
+    .{ .name = "dots-3-note-preview", .label = "Dots 3 Note Preview", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/dots-studio/dots3-note-prev", "https://huggingface.co/dots-studio/dots3-note-prev/blob/main/LICENSE" }, .open_training = "opt-in", .closed_training = "never", .variations = &.{ "dots3-note-prev", "dots-3-note-preview:free", "dots-studio/dots-3-note-preview:free" } },
     // nex-n2.5-mini / nex-n2.5-pro: open-weight — Nex AGI N2.5; Apache-2.0 (added by the 2026-09-20 free-axis refresh — free on OpenRouter, clear the evergreen set).
     .{ .name = "nex-n2.5-mini", .label = "Nex N2.5 Mini", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/nex-agi/Nex-N2.5-mini", "https://huggingface.co/nex-agi/Nex-N2.5-mini/blob/main/LICENSE" } },
     .{ .name = "nex-n2.5-pro", .label = "Nex N2.5 Pro", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/nex-agi/Nex-N2.5-Pro", "https://huggingface.co/nex-agi/Nex-N2.5-Pro/blob/main/LICENSE" } },
@@ -268,8 +287,6 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "claude-sonnet-5", .label = "Claude Sonnet 5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/sonnet", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     // claude-opus-5: closed — Anthropic Claude Opus 5; API-only, no weights.
     .{ .name = "claude-opus-5", .label = "Claude Opus 5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
-    // claude-opus-5.5: closed. API-only, no weights. Claude Code records the API id `claude-opus-5-5`, which slugs to this rule.
-    .{ .name = "claude-opus-5.5", .label = "Claude Opus 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     // gemini-2.5-pro: closed — Google Gemini 2.5 Pro; API-only, no weights.
     .{ .name = "gemini-2.5-pro", .label = "Gemini 2.5 Pro", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
     // qwen3.5-397b-a17b: open-weight — the MoE flagship of the Qwen3.5 open line (Apache-2.0 per HF tag);
@@ -299,7 +316,7 @@ pub const rulesForModels = [_]ModelRule{
     // nemotron-3.5-lightning: open-weight — NVIDIA Nemotron 3.5 Lightning 30B A3B; the NVIDIA Open Model License is custom (not SPDX) → NOASSERTION (added by the 2026-09-20 free-axis refresh — free on OpenRouter and NIM, clears the evergreen set).
     // variations: the opencode zen free-tier spelling `nemotron-3.5-lightning-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid lane it rides).
     // open_training: the zen free period names the NVIDIA free endpoints as training ("your use is logged ... to improve NVIDIA products and services"); the paid spelling escapes it, so opt-out (informational — the reciprocity conjunct consumes only the closed axis).
-    .{ .name = "nemotron-3.5-lightning", .label = "Nemotron 3.5 Lightning", .openness = "open-weight", .license = "NOASSERTION", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/blob/main/LICENSE" }, .variations = &.{"nemotron-3.5-lightning-30b-a3b", "nemotron-3.5-lightning-free"} },
+    .{ .name = "nemotron-3.5-lightning", .label = "Nemotron 3.5 Lightning", .openness = "open-weight", .license = "NOASSERTION", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/blob/main/LICENSE" }, .variations = &.{ "nemotron-3.5-lightning-30b-a3b", "nemotron-3.5-lightning-free" } },
     // glm-5: open-weight — Z.ai GLM 5; HF card + MIT LICENSE. No "Pure Open" claim on the card (like glm-5.1), so the conservative open-weight tier. Observed on opencode-go (bare id, evergreen z-ai/glm-5) — no serving-variant spellings yet.
     .{ .name = "glm-5", .label = "GLM 5", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5", "https://huggingface.co/zai-org/GLM-5/blob/main/LICENSE" } },
     // glm-5.3: open-weight — Z.ai GLM 5.3; LICENSE is a custom "GLM-5.3 License" (© 2026 Z.AI; not plain MIT, not SPDX → NOASSERTION).
@@ -309,8 +326,12 @@ pub const rulesForModels = [_]ModelRule{
     // glm-5.3-flash: open-weight — Z.ai GLM 5.3 Flash; HF card + MIT LICENSE.
     // Observed on opencode-go (bare id).
     // variations: AutoClaw's channel spelling (also the app's configured imageModel; observed 2026-09-06).
-    // variations: the opencode zen free-tier spelling `glm-5.3-flash-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid alias it rides).
-    .{ .name = "glm-5.3-flash", .label = "GLM 5.3 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3-Flash", "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE" }, .variations = &.{ "glm-5.3-flash:cloud", "zai_glm-5.3-flash", "glm-5.3-flash-free" } },
+    // variations: the opencode zen free-tier spelling `glm-5.3-flash-free` folds here per DESIGN #13 (tier spellings are variations — same weights as the paid alias it rides);
+    // `zai_glm-5.3-flash` is AutoClaw's catalog spelling; `zai-glm-5-3-flash-vibe-free` is Vibe Desktop's live session id for its Mistral-hosted free GLM 5.3 Flash tier (observed 2026-12-03 in `~/.vibe/logs/session/unified/<id>/meta.json` `config.active_model`).
+    .{ .name = "glm-5.3-flash", .label = "GLM 5.3 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3-Flash", "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE" }, .variations = &.{ "glm-5.3-flash:cloud", "zai_glm-5.3-flash", "zai-glm-5-3-flash-vibe-free", "glm-5.3-flash-free", "glm-5.3-flashx", "glm-5.3-flashx-legal" } },
+    // glm-5.4: weights promised — Z.ai's first Loop Transformer flagship (2026-11-23); it reached the GLM Coding Plan and ZCode on 23 November, but the blog still says the weights will be open-sourced responsibly after completion, so no HF repo exists yet → openness/license null (never-guess; not `closed`, since open weights are announced).
+    // variations: the `[1m]` context spelling the coding-plan clients use.
+    .{ .name = "glm-5.4", .label = "GLM 5.4", .openness = null, .license = null, .sources = &.{ "https://z.ai/blog/glm-5.4", "https://x.com/Zai_org/status/2124811995912286352" }, .variations = &.{"glm-5.4[1m]"} },
     // glm-5-turbo: closed — Z.ai's "Faster GLM-5 lane" (released 2026-03-16); a distinct official API id (docs.z.ai model page, OpenRouter z-ai/glm-5-turbo) with no public weights (HF zai-org/GLM-5-Turbo does not exist; models.dev records open_weights: false) → closed, license NONE.
     // variations: AutoClaw's channel spelling (observed in the runtime config catalog, 2026-09-06).
     .{ .name = "glm-5-turbo", .label = "GLM-5-Turbo", .openness = "closed", .license = "NONE", .sources = &.{ "https://docs.z.ai/guides/llm/glm-5-turbo", "https://openrouter.ai/z-ai/glm-5-turbo" }, .variations = &.{"zai_glm-5-turbo"} },
@@ -357,8 +378,10 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "kilo-auto-frontier", .label = "Auto Frontier", .openness = null, .license = null, .closed_training = "NOASSERTION", .sources = &.{"https://kilo.ai/docs/code-with-ai/agents/auto-model"} },
     // kilo-auto-small: Kilo Gateway's "Auto Small" rotating selector. Routes requests to small models; the concrete upstream model is not fixed by the selection.
     .{ .name = "kilo-auto-small", .label = "Auto Small", .openness = null, .license = null, .closed_training = "NOASSERTION", .sources = &.{"https://kilo.ai/docs/code-with-ai/agents/auto-model"} },
-    // ernie-5.5-flash-preview: Baidu ERNIE 5.5 Flash Preview; open weights under the Baidu PaddlePaddle License (custom, not SPDX → NOASSERTION). The free model may train on prompts/responses per Baidu's policy opt-in; the paid ERNIE 5.5 Flash Preview does not train (never).
-    .{ .name = "ernie-5.5-flash-preview", .label = "ERNIE 5.5 Flash Preview", .openness = "open-weight", .license = "NOASSERTION", .open_training = "opt-in", .closed_training = "never", .sources = &.{"https://ernie.baidu.com/privacy/en"}, .variations = &.{"ernie-5.5-flash-preview:free", "baidu/ernie-5.5-flash-preview:free"} },
+    // ernie-5.5-flash-preview: open-weight — Baidu ERNIE 5.5 Flash Preview (280B total / 14B active, 1M context); the Preview weights landed on HF on 2026-11-23 under Apache-2.0. The Base remains under Baidu's own terms. The free model may train on prompts/responses per Baidu's policy opt-in; the paid ERNIE 5.5 Flash Preview does not train (never).
+    .{ .name = "ernie-5.5-flash-preview", .label = "ERNIE 5.5 Flash Preview", .openness = "open-weight", .license = "Apache-2.0", .open_training = "opt-in", .closed_training = "never", .sources = &.{ "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview", "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/blob/main/LICENSE", "https://ernie.baidu.com/privacy/en" }, .variations = &.{ "ernie-5.5-flash-preview:free", "baidu/ernie-5.5-flash-preview:free" } },
+    // ernie-light-dt-1.0: unverified — Baidu's ERNIE-Light-DT 1.0 (the decision-transformer line) served on OpenRouter; no public weight repository was found → openness/license null (never-guess).
+    .{ .name = "ernie-light-dt-1.0", .label = "ERNIE-Light-DT 1.0", .openness = null, .license = null, .sources = &.{"https://openrouter.ai/baidu/ernie-light-dt-1.0-intl"} },
     // lfm-3-1.7b: open-weight — LiquidAI LFM3-1.7B; the LFM Open License v1.0 is custom (not SPDX → NOASSERTION). The free Kilo tier may train on prompts/responses (opt-in); the paid spelling does not (never).
     .{ .name = "lfm-3-1.7b", .label = "LFM3 1.7B", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/LiquidAI/LFM3-1.7B", "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE" }, .open_training = "opt-in", .closed_training = "never", .variations = &.{ "lfm-3-1.7b:free", "liquid/lfm-3-1.7b:free" } },
     // nemotron-3-5-super-vl: open-weight — NVIDIA Nemotron 3.5 Super VL (120B A12B); vision-language model; HF card + LICENSE under NVIDIA Open Model License (custom, not SPDX → NOASSERTION). Free on Cline Pass (2026-10).
@@ -366,29 +389,33 @@ pub const rulesForModels = [_]ModelRule{
     // open_training: the zen free period names the NVIDIA free endpoints as training ("your use is logged ... to improve NVIDIA products and services"); the paid spelling escapes it, so opt-out (informational — the reciprocity conjunct consumes only the closed axis).
     .{ .name = "nemotron-3-5-super-vl", .label = "Nemotron 3.5 Super VL", .openness = "open-weight", .license = "NOASSERTION", .open_training = "opt-out", .sources = &.{ "https://huggingface.co/nvidia/Nemotron-3.5-Super-VL-120B-A12B", "https://huggingface.co/nvidia/Nemotron-3.5-Super-VL-120B-A12B/blob/main/LICENSE" }, .variations = &.{"nemotron-3.5-super-vl-free"} },
     // reflection-beam: open-weight — Reflection AI Beam (501B A23B); weights released 2026-10-16 under Apache-2.0. Free on Cline Pass (2026-10).
-    .{ .name = "reflection-beam", .label = "Reflection Beam", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Beam-1.0-501B-A23B", "https://huggingface.co/reflection/Beam-1.0-501B-A23B/blob/main/LICENSE", "https://huggingface.co/blog/reflection-beam" }, .variations = &.{ "beam-free", "reflection-beam-free" } },
+    .{ .name = "reflection-beam", .label = "Reflection Beam", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Beam-1.0-501B-A23B", "https://huggingface.co/reflection/Beam-1.0-501B-A23B/blob/main/LICENSE", "https://huggingface.co/blog/reflection-beam" }, .variations = &.{ "beam-free", "reflection-beam-free", "beam-contributor" } },
     // solar-mini-4: closed — Upstage Solar Mini 4 (35B/3B active); API-only, no public weights → NONE. Free on Cline Pass (2026-10).
-    .{ .name = "solar-mini-4", .label = "Solar Mini 4", .openness = "closed", .license = "NONE", .sources = &.{ "https://console.upstage.ai/docs/models/solar-mini-4" } },
+    .{ .name = "solar-mini-4", .label = "Solar Mini 4", .openness = "closed", .license = "NONE", .sources = &.{"https://console.upstage.ai/docs/models/solar-mini-4"} },
+    // solar-mini-4-5: closed — Upstage Solar Mini 4.5 (34B total / 3B active), released 2026-12-03; API-only, no public weights (self-hosting on request) → NONE. The 90% promotional discount through 2026-12-15 is a price event, not a free tier; the `:free` suffix folds here per DESIGN #13 (tier spellings are variations — same weights as the paid lane it rides). The deprecated `solar-mini-4-5-preview` and the versioned build `solar-mini-4-5-261203` route/are this model per the Upstage catalog.
+    .{ .name = "solar-mini-4-5", .label = "Solar Mini 4.5", .openness = "closed", .license = "NONE", .sources = &.{"https://console.upstage.ai/docs/models/solar-mini-4-5"}, .variations = &.{"solar-mini-4-5:free", "solar-mini-4-5-261203", "solar-mini-4-5-preview"} },
     // mimo-v2.6-pro: open-weight — Xiaomi MiMo V2.6 Pro (the larger sibling of the Flash); MIT weights on HF, released 2026-10-28.
     .{ .name = "mimo-v2.6-pro", .label = "MiMo V2.6 Pro", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL", "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/LICENSE", "https://mimo.xiaomi.com/mimo-v2-6" }, .variations = &.{"MiMo-V2.6-Pro-RL"} },
     // mimo-v2.6-flash: open-weight — Xiaomi MiMo V2.6 Flash; the weights are downloadable (open-weight per the conservative hosted-API tier).
     // The opencode zen free period trains: "MiMo-V2.6-Flash Free: During its free period, collected data may be used to improve the model." (https://opencode.ai/docs/zen) — the billing rule routes the escape (the paid spelling) to opt-out, like the MiMo-V2.5 Free exception (informational — the reciprocity conjunct consumes only the closed axis).
     // The license is unverified (no public weights-license doc sourced for the V2.6 card yet) → null; the openness is sourced from the catalog's open_weights + the zen model page.
     .{ .name = "mimo-v2.6-flash", .label = "MiMo V2.6 Flash", .openness = "open-weight", .sources = &.{"https://opencode.ai/docs/zen"}, .open_training = "opt-out", .variations = &.{"mimo-v2.6-flash-free"} },
-    // flint-40b: open-weight — Recursive's Flint 40B (MoE, ~2.5B active params); the weights are downloadable (open-weight per the conservative hosted-API tier).
+    // flint-40b: open-weight — Recursive's Flint 40B (39.8B total / ~2.5B active); the HF card and Apache-2.0 LICENSE confirm the downloadable weights.
     // The opencode zen free period trains: "Flint 40B Free: During its free period, collected data may be used to improve the model. Data is retained for 30 days." (https://opencode.ai/docs/zen) — the billing rule routes the escape (the paid spelling) to opt-out, like the MiMo-V2.5 Free exception (informational — the reciprocity conjunct consumes only the closed axis).
-    // The license is unverified (no public weights-license doc sourced yet) → null; the openness is sourced from the catalog's open_weights + the zen model page.
-    .{ .name = "flint-40b", .label = "Flint 40B", .openness = "open-weight", .sources = &.{"https://opencode.ai/docs/zen"}, .open_training = "opt-out", .variations = &.{"flint-40b-free"} },
+    // variations: the opencode free id `flint-40b-free`, plus OpenRouter's `flint-v1.0` release spelling (same Flint 40B weights; the tier spelling folds per DESIGN #13).
+    .{ .name = "flint-40b", .label = "Flint 40B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/RecursiveSI/flint", "https://huggingface.co/RecursiveSI/flint/blob/main/LICENSE", "https://opencode.ai/docs/zen" }, .open_training = "opt-out", .variations = &.{ "flint-40b-free", "flint-v1.0", "flint-v1.0:free", "recursive/flint-v1.0:free" } },
     // iceman: OpenCode Zen's stealth model (listed 2026-11-06); openness unverified → null (never-guess).
     // The zen docs name it a free-period exception that DOES train ("collected data is retained and used to improve the model") — the training is known, but the axis depends on the unverified openness, so the closed axis records NOASSERTION (the Big Pickle precedent).
-    // variations: the served free id `iceman-free` folds here per DESIGN #13 (tier spellings are variations).
-    .{ .name = "iceman", .label = "Iceman", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .closed_training = "NOASSERTION", .variations = &.{"iceman-free"} },
+    // variations: the served free ids `iceman-free` (Zen) and `iceman-contributor-free` (Go) fold here per DESIGN #13 (tier spellings are variations).
+    .{ .name = "iceman", .label = "Iceman", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .closed_training = "NOASSERTION", .variations = &.{ "iceman-free", "iceman-contributor-free" } },
     // glyph-cluster: stealth model served on Kilo Gateway as `stealth/glyph-cluster` (early access, rotating/upstream details undisclosed). Openness, license, and training posture unverified from local evidence alone → never-guess.
     .{ .name = "glyph-cluster", .label = "Glyph Cluster", .openness = null, .license = null, .sources = &.{"https://kilo.ai/docs"}, .variations = &.{"stealth/glyph-cluster"} },
     // inkling-2-small: open-weight — Thinking Machines' second-generation Inkling (594B total / 17B active); the Apache-2.0 weights landed 2026-11-12 (the 2026-11-05 launch was hosted-only).
     // The opencode zen free period retains data and may use it for model training, and the surface exposes no paid spelling to escape it → enforced on the closed axis; the self-hosted open weights train nothing.
     // variations: the served free id `inkling-2-small-free` folds here per DESIGN #13.
     .{ .name = "inkling-2-small", .label = "Inkling 2 Small", .openness = "open-weight", .license = "Apache-2.0", .open_training = "never", .closed_training = "enforced", .sources = &.{ "https://thinkingmachines.ai/news/inkling-2-small/", "https://thinkingmachines.ai/model-card/inkling-2-small/", "https://huggingface.co/thinkingmachines/Inkling-2-Small", "https://huggingface.co/thinkingmachines/Inkling-2-Small/blob/main/LICENSE", "https://opencode.ai/docs/zen" }, .variations = &.{"inkling-2-small-free"} },
+    // inkling-2-mini: open-weight — Thinking Machines' compact Inkling 2 (a looped transformer); Apache-2.0 weights landed 2026-11-17 and OpenRouter began serving it 2026-11-21.
+    .{ .name = "inkling-2-mini", .label = "Inkling 2 Mini", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/thinkingmachines/Inkling-2-Mini", "https://openrouter.ai/thinkingmachines/inkling-2-mini" } },
     // jev-1.13: closed — TypeSafe AI's System One decision model (API-only, no public weights) → NONE.
     // TypeSafe's docs state Jev is not trained on customer requests or responses (and not fine-tuned on customer data), so the closed axis is never; TypeSafe serves no open models, so the open axis stays null (the exclusively-closed convention).
     // variations: the opencode zen free spelling `jev-1.13-free`, and the official versioned id `jev-1.13.0`.
@@ -397,6 +424,162 @@ pub const rulesForModels = [_]ModelRule{
     // The opencode zen free period follows a zero-retention policy and does not train on data, so no model-intrinsic training pair.
     // variations: the served free id `longcat-2.5-free` folds here per DESIGN #13.
     .{ .name = "longcat-2.5", .label = "LongCat 2.5", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/meituan-longcat/LongCat-2.5", "https://huggingface.co/meituan-longcat/LongCat-2.5/blob/main/LICENSE" }, .variations = &.{"longcat-2.5-free"} },
+    // qwen4-max: closed — Alibaba's Qwen4 flagship (2026-11-16, 2.4T total / 71B active, 1M context); API-only on QwenCloud and Alibaba products. Alibaba says smaller Qwen4 models will get open weights, but Qwen4-Max itself will not → NONE.
+    .{ .name = "qwen4-max", .label = "Qwen4-Max", .openness = "closed", .license = "NONE", .sources = &.{ "https://qwen.ai/blog?id=qwen4-max", "https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen4-max" } },
+
+    // qwen4-35b-a3b: open-weight — Qwen4-35B-A3B (35B total / 3B active, native 1M context, multimodal) under Apache-2.0 on HF; the Ollama catalog serves it as `qwen4`.
+    .{ .name = "qwen4-35b-a3b", .label = "Qwen4-35B-A3B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/Qwen/Qwen4-35B-A3B", "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE" }, .variations = &.{"qwen4"} },
+
+    // minicpm5-15b-a2.5b: open-weight — OpenBMB's MiniCPM5 15B-parameter (2.5B active) on-device agent MoE; Apache-2.0.
+    .{ .name = "minicpm5-15b-a2.5b", .label = "MiniCPM5 15B-A2.5B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B", "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B/blob/main/LICENSE" }, .variations = &.{"minicpm5"} },
+    // medgemma-2-e4b-it / medgemma-2-26b-a4b-it: open-weight — Google's MedGemma 2 medical multimodal models under the custom Health AI Developer Foundations licence (not SPDX → NOASSERTION); gated on Hugging Face.
+    .{ .name = "medgemma-2-e4b-it", .label = "MedGemma 2 E4B", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/google/medgemma-2-E4B-it" }, .variations = &.{"medgemma-2-4b-it"} },
+    .{ .name = "medgemma-2-26b-a4b-it", .label = "MedGemma 2 26B-A4B", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/google/medgemma-2-26B-A4B-it" } },
+    // hy4: open-weight — Tencent published the Hy4 weights on 2026-10-29 (770B total / 49B active, 1M context) under the custom Tencent Hy License, which is not SPDX → NOASSERTION.
+    .{ .name = "hy4", .label = "Hy4", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/tencent/Hy4", "https://huggingface.co/tencent/Hy4/blob/main/LICENSE", "https://hy.tencent.ai/research/hy4" } },
+    // hy4-flash: open-weight — Tencent published the weights on 2026-11-17 (220B total, 64B Engram, 12B active, 1M context, text+image input) under the Tencent Hy License, a custom non-SPDX licence → NOASSERTION.
+    // variations: the opencode zen/go free-tier spelling `hy4-flash-free` folds here per DESIGN #13.
+    .{ .name = "hy4-flash", .label = "Hy4 Flash", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/tencent/Hy4-flash", "https://huggingface.co/tencent/Hy4-flash/blob/main/LICENSE", "https://hy.tencent.ai/research/hy4-flash" }, .variations = &.{"hy4-flash-free"} },
+    // ling-3.2-flash: closed — inclusionAI/Ant Ling's native-multimodal MoE (560B total / 25B active, 1M context, released 2026-11-05); hosted on Ant Ling and OpenRouter.
+    // No weights are published: the inclusionAI HF org lists Ling 3.1 and earlier, and the 3.2 repo endpoints do not resolve → NONE.
+    // variations: the OpenRouter free-tier spelling `ling-3.2-flash:free` folds here per DESIGN #13.
+    .{ .name = "ling-3.2-flash", .label = "Ling 3.2 Flash", .openness = "closed", .license = "NONE", .sources = &.{ "https://developer.ant-ling.com/", "https://openrouter.ai/inclusionai/ling-3.2-flash", "https://huggingface.co/inclusionAI" }, .variations = &.{"ling-3.2-flash:free"} },
+    // lingsante-3.1-flash / -air-vl / pulse-1.0: open-weight — Ant Ling's LingSante 3.1 medical family (InclusionAI), MIT weights on HF (2026-11-19/20). The flash ships an MXFP4 build; the air-VL is a 124B/5.5B multimodal model; Pulse 1.0 is the embedding model.
+    .{ .name = "lingsante-3.1-flash", .label = "LingSante 3.1 Flash", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/inclusionAI/LingSante-3.1-flash", "https://huggingface.co/inclusionAI/LingSante-3.1-flash-MXFP4", "https://x.com/AntLingAGI" } },
+    .{ .name = "lingsante-3.1-air-vl", .label = "LingSante 3.1 Air VL", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/inclusionAI/LingSante-3.1-air-VL", "https://x.com/AntLingAGI" } },
+    .{ .name = "lingsante-pulse-1.0", .label = "LingSante Pulse 1.0", .openness = "open-weight", .license = "MIT", .sources = &.{"https://huggingface.co/inclusionAI/LingSante-Pulse-1.0"} },
+    // nex-n2.6: open-weight — Nex AGI's N2.6 (2026-11-10, image-text-to-text); Apache-2.0 weights on HF.
+    .{ .name = "nex-n2.6", .label = "Nex N2.6", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/nex-agi/Nex-N2.6", "https://huggingface.co/nex-agi/Nex-N2.6/blob/main/LICENSE" } },
+    // gemma-4-26b-a4b: open-weight — Google Gemma 4 26B A4B IT (MoE, ~4B active); Apache-2.0 weights on HF.
+    // variations: the HF `-it` suffix spelling and the OpenRouter free-tier spelling `gemma-4-26b-a4b-it:free` fold here per DESIGN #13.
+    .{ .name = "gemma-4-26b-a4b", .label = "Gemma 4 26B A4B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/google/gemma-4-26B-A4B-it", "https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/LICENSE" }, .variations = &.{ "gemma-4-26b-a4b-it", "gemma-4-26b-a4b-it:free" } },
+    // particle-1: closed — Particle AI's token-efficient coding model (2026-10-28), a DeepSeek V4.1 Flash post-train served only through the Particle API, OpenRouter, and Vercel AI Gateway; no weights are published → NONE.
+    // variations: the OpenRouter free-tier spelling `particle-1:free` folds here per DESIGN #13.
+    .{ .name = "particle-1", .label = "Particle-1", .openness = "closed", .license = "NONE", .sources = &.{ "https://particle.ai/blog/introducing-particle-1", "https://openrouter.ai/particle-ai/particle-1" }, .variations = &.{"particle-1:free"} },
+    // 2026-11-21 OpenCode Go / OpenCode Console catalogue refresh.
+    // The Console gateway (formerly Zen, renamed Nov 2025) is a pay-as-you-go surface with a much larger catalog than the flat-rate Go subscription; both are routed by OpenCode and documented at docs/zen. Every rule below was observed in the live CLI catalog (opencode-go / opencode).
+    // Rule-only unless noted: the paid tiers are deliberately not from-captured yet (no tokens spent on Kimi K3.1 Pro / Gemini 4 Argon and friends).
+    // kimi-k3.1-pro: Moonshot's K3.1 Pro tier; no weights-license doc sourced for this spelling → null (never-guess), not folded into kimi-k3 (a distinct paid tier).
+    .{ .name = "kimi-k3.1-pro", .label = "Kimi K3.1 Pro", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
+    // gemini-4-argon: closed — Google Gemini API-only, no weights (same source set as gemini-3-pro).
+    .{ .name = "gemini-4-argon", .label = "Gemini 4 Argon", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
+    // gemini-4-neon / -carbon / -hydrogen: closed — the rest of the Gemini 4 API-only line.
+    .{ .name = "gemini-4-neon", .label = "Gemini 4 Neon", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
+    .{ .name = "gemini-4-carbon", .label = "Gemini 4 Carbon", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
+    .{ .name = "gemini-4-hydrogen", .label = "Gemini 4 Hydrogen", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
+    // gemini-omni-1.2-flash: closed — Google's omni-modal Flash line, served on OpenRouter; no weights (the Gemini API family).
+    .{ .name = "gemini-omni-1.2-flash", .label = "Gemini Omni 1.2 Flash", .openness = "closed", .sources = &.{ "https://deepmind.google/models/", "https://ai.google.dev/gemini-api/docs/models" } },
+    // claude-* 5.5 refresh: closed — Anthropic API-only, no weights (same source set as claude-sonnet-5).
+    .{ .name = "claude-haiku-5-5", .label = "Claude Haiku 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/haiku", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    .{ .name = "claude-sonnet-5-5", .label = "Claude Sonnet 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/sonnet", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    .{ .name = "claude-opus-5-5", .label = "Claude Opus 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    .{ .name = "claude-fable-5-2", .label = "Claude Fable 5.2", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    // gpt-6 / 6.1 / 6.2 line: closed — OpenAI API-only, no weights (same source set as gpt-4o).
+    .{ .name = "gpt-6-luna", .label = "GPT-6 Luna", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" } },
+    .{ .name = "gpt-6-sol", .label = "GPT-6 Sol", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" } },
+    .{ .name = "gpt-6-astra", .label = "GPT-6 Astra", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" } },
+    .{ .name = "gpt-6.1-sol", .label = "GPT-6.1 Sol", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" } },
+    .{ .name = "gpt-6.2-sol", .label = "GPT-6.2 Sol", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" } },
+    .{ .name = "gpt-6.2-astra", .label = "GPT-6.2 Astra", .openness = "closed", .sources = &.{ "https://openai.com/api/pricing/", "https://platform.openai.com/docs/models" }, .variations = &.{"gpt-6.2-astra-pro"} },
+    // grok-4.7 / grok-build-0.1: closed — xAI API-only, no weights (same source set as grok-3).
+    .{ .name = "grok-4.7", .label = "Grok 4.7", .openness = "closed", .sources = &.{ "https://x.ai/grok", "https://docs.x.ai/docs/models" } },
+    .{ .name = "grok-build-0.1", .label = "Grok Build 0.1", .openness = "closed", .sources = &.{ "https://x.ai/grok", "https://docs.x.ai/docs/models" } },
+    // qwen3.5-plus / qwen3.6-plus: closed — API-only Plus tiers (Qwen publishes open weights for base sizes, not Plus), same qwen.ai linkage as qwen3.7-plus.
+    .{ .name = "qwen3.5-plus", .label = "Qwen3.5-Plus", .openness = "closed", .sources = &.{ "https://qwen.ai/", "https://qwen.ai/blog?id=qwen3.5-plus" } },
+    .{ .name = "qwen3.6-plus", .label = "Qwen3.6-Plus", .openness = "closed", .sources = &.{ "https://qwen.ai/", "https://qwen.ai/blog?id=qwen3.6-plus" } },
+    // muse-spark-1.3: openness/license unverified for this generation → null (never-guess).
+    // variations: the Go catalog's `muse-spark-1.3-contributor` (the contributor-tier spelling, same fold as the 1.2 rule).
+    .{ .name = "muse-spark-1.3", .label = "Muse Spark 1.3", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"muse-spark-1.3-contributor"} },
+    // muse-ember-1.0 / muse-wonder-1.0: newer Muse families; openness/license unverified → null (never-guess).
+    .{ .name = "muse-ember-1.0", .label = "Muse Ember 1.0", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"muse-ember"} },
+    // muse-ember-1.1: openness/license unverified → null (never-guess), same posture as the 1.0 sibling.
+    // variations: OpenRouter's free-tier spelling `meta/muse-ember-1.1:free` (observed 2026-12-11 in a live Freehand session config; the namespace sheds in applyModel, the `:free` stamp folds here).
+    .{ .name = "muse-ember-1.1", .label = "Muse Ember 1.1", .openness = null, .sources = &.{"https://openrouter.ai/meta/muse-ember-1.1:free"}, .variations = &.{"muse-ember-1.1:free"} },
+    .{ .name = "muse-wonder-1.0", .label = "Muse Wonder", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
+    // step-5-preview: StepFun's preview tier; no public weights-license doc sourced → null (never-guess), not folded into step-3.7-flash.
+    .{ .name = "step-5-preview", .label = "Step 5 Preview", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
+    // longcat-2.0: Meituan's previous-generation LongCat; no weights-license doc sourced for this spelling → null (never-guess), distinct from longcat-2.5.
+    .{ .name = "longcat-2.0", .label = "LongCat-2.0", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
+    // tidepool-alpha: Console's newest free-tier stealth model; openness/license unverified → null (never-guess). The zen zero-retention policy applies (it is not one of the named training free periods), so no model-intrinsic training pair.
+    // variations: the served free id `tidepool-alpha-free` folds here per DESIGN #13.
+    .{ .name = "tidepool-alpha", .label = "Tidepool Alpha", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"tidepool-alpha-free"} },
+    // daisyrose-27b: open-weight — RadixArk's DaisyRose 27B (a Qwen3.5/3.8-derived RL-tuned multimodal model); Apache-2.0 weights on HF (2026-11-18) and served on OpenRouter from 2026-11-21.
+    .{ .name = "daisyrose-27b", .label = "DaisyRose 27B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/RadixArk/DaisyRose-27B", "https://huggingface.co/RadixArk/DaisyRose-27B/blob/main/LICENSE", "https://openrouter.ai/radixark/daisyrose-27b" } },
+    // ripple-65b-preview: open-weight — Ricursive AI's Ripple 65B Preview; Apache-2.0 weights on HF (2026-11-04) and served on OpenRouter.
+    .{ .name = "ripple-65b-preview", .label = "Ripple 65B Preview", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/ricursiveAI/Ripple-65B-Preview", "https://openrouter.ai/ricursiveai/ripple-65b-preview" } },
+    // motif-3: open-weight — Motif Technologies' Motif 3; MIT weights on HF and served on OpenRouter.
+    .{ .name = "motif-3", .label = "Motif 3", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/Motif-Technologies/Motif-3", "https://openrouter.ai/motif-technologies/motif-3" } },
+    // midm-k-3.0-pro: unverified — KT's Mi:dm K 3.0 Pro, served on OpenRouter; no public weight repository was found → openness/license null (never-guess).
+    .{ .name = "midm-k-3.0-pro", .label = "Mi:dm K 3.0 Pro", .openness = null, .license = null, .sources = &.{"https://openrouter.ai/kt/midm-k-3.0-pro"} },
+
+    // minimax-m4: weights promised, not released — MiniMax's 2.74T-parameter (66B active) M4, announced 2026-12-03 with a 1M context; hosted on MiniMax, OpenRouter, OpenCode Go, Kilo, and Vercel. The announcement says "Open weights to follow", so openness/license stay null (never-guess; not `closed`, since the release is announced).
+    .{ .name = "minimax-m4", .label = "MiniMax M4", .openness = null, .license = null, .sources = &.{ "https://x.com/MiniMax_AI/status/2128508504067436763", "https://openrouter.ai/minimax/minimax-m4" } },
+
+    // 2026-12-03 sweep — open-weight releases verified from Hugging Face cards and licences.
+    // amazon-ergo: open-weight — Amazon FMR's 1.1T-parameter (55B active) MoE for software engineering; the Amazon Ergo Open-Weights License is custom (not SPDX → NOASSERTION), with a $20M model-as-a-service threshold and an acceptable-use policy.
+    .{ .name = "amazon-ergo", .label = "Amazon Ergo", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/Amazon-FMR/Ergo", "https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md" }, .variations = &.{"ergo"} },
+    // cactus-mirage: open-weight — Cactus Compute's 22 MB on-device vision model; Apache-2.0 card and LICENSE.
+    .{ .name = "cactus-mirage", .label = "Cactus Mirage", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/Cactus-Compute/mirage", "https://huggingface.co/Cactus-Compute/mirage/blob/main/LICENSE" }, .variations = &.{"mirage"} },
+    // sperid-idol: open-weight — Sperid Labs' image-to-3D Gaussian-splat model; Apache-2.0 card and project page.
+    .{ .name = "sperid-idol", .label = "Sperid Idol", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/speridlabs/idol", "https://speridlabs.com/research/idol" }, .variations = &.{ "idol", "idol-turbo" } },
+    // xiaomi-lens-0: open-weight — Xiaomi Research's 4B visual-grounding model built on Qwen3.5-4B; Apache-2.0 card and paper.
+    .{ .name = "xiaomi-lens-0", .label = "Xiaomi-Lens-0", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/xiaomi-research/xiaomi-lens-0", "https://arxiv.org/abs/2610.23279" }, .variations = &.{"xiaomi-lens"} },
+    // velvet-voice: open-weight — Yatharth Sharma's one-step flow-matching TTS; CC-BY-4.0 card and GitHub.
+    .{ .name = "velvet-voice", .label = "VelvetVoice", .openness = "open-weight", .license = "CC-BY-4.0", .sources = &.{ "https://huggingface.co/YatharthS/VelvetVoice", "https://github.com/ysharma3501/VelvetVoice" } },
+    // earlybird: open-weight — Sahil Mahendrakar's 29M predictive streaming ASR, fine-tuned from Moonshine Tiny; MIT card and paper.
+    .{ .name = "earlybird", .label = "Earlybird", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/sahilmahendrakar/Earlybird-29M", "https://arxiv.org/abs/2611.14421" }, .variations = &.{"earlybird-29m"} },
+    // paradee: open-weight — Sahil Mahendrakar's 8M multilingual TTS distilled from Kokoro-82M; Apache-2.0 card and GitHub.
+    .{ .name = "paradee", .label = "Paradee", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3", "https://github.com/sahilmahendrakar/paradee" }, .variations = &.{ "paradee-8m", "paradee-8m-v1.3" } },
+    // hy-mt3: open-weight — Tencent's 30B-A3B (3B active) multilingual translation family; Apache-2.0 card and LICENSE.
+    .{ .name = "hy-mt3", .label = "Hy-MT3", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/Hy-MT3-30B-A3B", "https://huggingface.co/tencent/Hy-MT3-30B-A3B/blob/main/LICENSE" }, .variations = &.{ "hy-mt3-30b-a3b", "hy-mt3-7b", "hy-mt3-1.8b" } },
+    // omnievie: open-weight — Tencent's 4.5B multi-vector multimodal embedding; Apache-2.0 card and paper.
+    .{ .name = "omnievie", .label = "OmniEVIE", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/OmniEVIE-4B", "https://arxiv.org/abs/2611.32203" }, .variations = &.{"omnievie-4b"} },
+    // wemm-video: open-weight — Tencent's 35B-A3B bilingual audio-visual understanding family; Apache-2.0 card and paper.
+    .{ .name = "wemm-video", .label = "WeMM-Video", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/WeMM-Video-35BA3B", "https://arxiv.org/abs/2611.26409" }, .variations = &.{ "wemm-video-35b-a3b", "wemm-video-2b", "wemm-video-4b", "wemm-video-9b" } },
+    // wepocketmodel: open-weight — Tencent's 4.5B on-device vision-language family; Apache-2.0 card and paper.
+    .{ .name = "wepocketmodel", .label = "WePocketModel", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/tencent/WePocketModel1.0-4B", "https://arxiv.org/abs/2611.27365" }, .variations = &.{ "wepocketmodel-1.0-4b", "wepocketmodel-1.0-2b" } },
+    // dr-tulu2: open-weight — Ai2's 4B deep-research agent; Apache-2.0 card, datasets, and code.
+    .{ .name = "dr-tulu2", .label = "DR Tulu 2", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/allenai/DR-Tulu2-4B", "https://allenai.org/papers/dr-tulu2" }, .variations = &.{"dr-tulu2-4b"} },
+    // singvl-s1-27b: open-weight — Ant Ling's 27B multimodal decision model; Apache-2.0 card.
+    .{ .name = "singvl-s1-27b", .label = "SingVL S1 27B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{"https://huggingface.co/inclusionAI/SingVL_S1_27B"} },
+    // skill-venus-embedding: open-weight — Ant Ling's 0.6B agent-skill retrieval embedding; Apache-2.0 card and paper.
+    .{ .name = "skill-venus-embedding", .label = "Skill-Venus Embedding", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/inclusionAI/Skill-Venus-Embedding-0.6B", "https://arxiv.org/abs/2611.38132" }, .variations = &.{"skill-venus-embedding-0.6b"} },
+    // zwz2-27b-qwen3-8: open-weight — Ant Ling's ZwZ2 visual-reasoning model rebased on Qwen3.8-27B; the card declares no licence, so the licence stays null (never-guess) while the weights are downloadable.
+    .{ .name = "zwz2-27b-qwen3-8", .label = "ZwZ2 27B Qwen3.8", .openness = "open-weight", .sources = &.{ "https://huggingface.co/inclusionAI/ZwZ2-27B-Qwen3.8", "https://arxiv.org/abs/2610.37037" } },
+    // ming-image-0-2-design / -layer: open-weight — Ant Ling's 6B visual-design generator and its layer-decomposition companion; MIT cards.
+    .{ .name = "ming-image-0-2-design", .label = "Ming-Image 0.2 Design", .openness = "open-weight", .license = "MIT", .sources = &.{"https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"} },
+    .{ .name = "ming-image-0-2-design-layer", .label = "Ming-Image 0.2 Design-Layer", .openness = "open-weight", .license = "MIT", .sources = &.{"https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer"} },
+    // unlimited-svg: open-weight — Baidu's 3.3B image-to-SVG vision model; MIT card and GitHub.
+    .{ .name = "unlimited-svg", .label = "Unlimited SVG", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/baidu/Unlimited-SVG", "https://github.com/baidu/Unlimited-SVG" } },
+    // qwen-audio-3.1-jev: open-weight — Qwen's 34.8B audio decision model (Qwen3.5-35B-A3B backbone); CC-BY-NC-SA-4.0 card and paper, so non-commercial.
+    .{ .name = "qwen-audio-3-1-jev", .label = "Qwen-Audio-3.1-Jev", .openness = "open-weight", .license = "CC-BY-NC-SA-4.0", .sources = &.{ "https://huggingface.co/FunAudioLLM/Qwen-Audio-3.1-Jev", "https://arxiv.org/abs/2610.21614" }, .variations = &.{"qwen-audio-3.1-jev-tiny"} },
+    // ocr-decision: open-weight — davanstrien's 0.8B Apache-2.0 decision model for OCR pipelines.
+    .{ .name = "ocr-decision", .label = "OCR Decision 0.8B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{"https://huggingface.co/davanstrien/ocr-decision-0.8b"} },
+    // iris-content-guard / iris-cyber-probe: open-weight — Reflection's Apache-2.0 safety classifier and Beam activation probe.
+    .{ .name = "iris-content-guard", .label = "Iris Content Guard", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Iris-Content-Guard", "https://reflection.ai/blog/iris-content-guard" } },
+    .{ .name = "iris-cyber-probe", .label = "Iris Cyber Probe", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/reflection/Iris-Cyber-Probe", "https://reflection.ai/blog/iris-cyber-probe" } },
+    // mistral-multimodal-embed-1b: open-weight — Mistral's 1.24B Clipstral dual encoder; Apache-2.0 card and paper.
+    .{ .name = "mistral-multimodal-embed-1b", .label = "Mistral Multimodal Embed 1B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B", "https://arxiv.org/abs/2611.40240" }, .variations = &.{"clipstral"} },
+    // step-5: StepFun's final Step 5 flagship; the stealth id HungerG was this model, but no public weights repository is published yet → openness/license null (never-guess).
+    // variations: the retired stealth spellings hungerg / hungerg-free fold here.
+    .{ .name = "step-5", .label = "Step 5", .openness = null, .license = null, .sources = &.{ "https://platform.stepfun.ai/", "https://opencode.ai/docs/zen" }, .variations = &.{ "hungerg", "hungerg-free" } },
+    // seaglass-alpha: OpenCode Console's newest free-tier stealth model; openness/license unverified → null (never-guess). The zen zero-retention policy applies (it is not one of the named training free periods), so no model-intrinsic training pair.
+    .{ .name = "seaglass-alpha", .label = "Seaglass Alpha", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"seaglass-alpha-free"} },
+
+    // subq-savant-1.4: OpenCode Console/Go free-tier stealth model (listed 2026-12-04); openness/license unverified → null (never-guess). No training statement was found, so the closed axis records NOASSERTION rather than a guess.
+    .{ .name = "subq-savant-1.4", .label = "SubQ Savant 1.4", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .closed_training = "NOASSERTION", .variations = &.{"subq-savant-1.4-free"} },
+    // tinsel-alpha: OpenCode Console's free-tier stealth model (listed 2026-12-04); Stealth Models says the maker is unknown → openness/license null (never-guess). No training statement was found, so the closed axis records NOASSERTION.
+    .{ .name = "tinsel-alpha", .label = "Tinsel Alpha", .openness = null, .sources = &.{ "https://opencode.ai/docs/zen", "https://stealthmodels.com/benchmarks/models/tinsel-alpha" }, .closed_training = "never", .variations = &.{"tinsel-alpha-free"} },
+    // cohere-transcribe-2.0 / -nano: open-weight — Cohere's Apache-2.0 speech-recognition releases (2B and sub-1B) with word-level timestamps and language detection.
+    .{ .name = "cohere-transcribe-2.0", .label = "Cohere Transcribe 2.0", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/cohere-transcribe-2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0/blob/main/LICENSE" }, .variations = &.{"cohere-transcribe-2"} },
+    .{ .name = "cohere-transcribe-2.0-nano", .label = "Cohere Transcribe 2.0 Nano", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano/blob/main/LICENSE" }, .variations = &.{"cohere-transcribe-nano"} },
+
+    // search-asr: open-weight — Qwen Audio's 31.7B entity-aware speech agent (built on Qwen3-Omni-30B-A3B-Instruct) that searches the web to verify names; Apache-2.0.
+    .{ .name = "search-asr", .label = "Search-ASR", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/FunAudioLLM/Search-ASR", "https://huggingface.co/FunAudioLLM/Search-ASR/blob/main/LICENSE" } },
+    // lingdt-decision-fast-1.0: open-weight — Ant Digital's non-autoregressive decision model on Ling-3.0-tiny; the weights are downloadable but the repository declares no licence → null (never-guess).
+    .{ .name = "lingdt-decision-fast-1.0", .label = "LingDT Decision Fast 1.0", .openness = "open-weight", .sources = &.{ "https://huggingface.co/antdigital-ai/LingDT-Decision-Fast-1.0", "https://openrouter.ai/antdigital/lingdt-decision-fast-1.0:free" }, .variations = &.{"lingdt-decision-fast"} },
+    // jev-1.14: closed — TypeSafe AI's System One decision model (API-only, no public weights) → NONE; TypeSafe does not train on customer requests or responses.
+    .{ .name = "jev-1.14", .label = "Jev 1.14", .openness = "closed", .license = "NONE", .closed_training = "never", .sources = &.{ "https://docs.typesafe.ai/models", "https://typesafe.ai/legal/privacy-policy" } },
 };
 
 /// one provider.
@@ -440,7 +623,8 @@ pub const rulesForProviders = [_]ProviderRule{
     // Same data-handling policy as `deepseek-flash`; mirrors it so the direct provider id resolves the same policies.
     // Unflagged 2026-09-28 (the scandal doctrine overhaul, research/scandals.md): the flag's legs all dissolved under the matrix — the PIPC Korea transfer fed no model (a serving-layer flow, out of scope) and was redeemed (PIPC noted lack of intent; transfers blocked, the Korea annex shipped, the app restored); the Garante ban attaches to the same lane; the disclosure misdirection redeemed with it; and the distillation findings were always liberation (R1/V3 ship MIT).
     // deepseek-official is dsh's route key for the first-party DeepSeek API (observed in its request/header events); it is the `deepseek` surface, not a separate provider.
-    .{ .name = "deepseek", .label = "DeepSeek", .closed_training = "never", .open_training = "never", .sources = &.{ "https://api-docs.deepseek.com/quick_start/pricing", "https://platform.deepseek.com" }, .variations = &.{"deepseek-official"} },
+    // console-deepseek is OpenCode Console's connected DeepSeek provider (the workspace's own DeepSeek API key; models `deepseek-flash` / `deepseek-v4-pro`) — the same upstream DeepSeek surface, so the config-key spelling folds here.
+    .{ .name = "deepseek", .label = "DeepSeek", .closed_training = "never", .open_training = "never", .sources = &.{ "https://api-docs.deepseek.com/quick_start/pricing", "https://platform.deepseek.com" }, .variations = &.{ "deepseek-official", "console-deepseek" } },
     // anthropic: never/null — Anthropic's Commercial Terms state "Anthropic may not train models on Customer Content from the Services" (API tier); no open-weight Anthropic models exist, so open_training stays null.
     // reciprocity_scandal (D10, the fair-use purpose test — every taking fed closed Claude, not weights that ship back): (a) the LibGen/PiLiMi ~7M pirated books behind the $1.5B settlement (approved Jul 2026); (b) the Reddit scrape suit; (b) the 2025 consumer default-training window; (b) the Bedrock `provider_data_share` 30-day mandatory-retention episode (Aug–Sep 2026, walked back Sep 1). The compilation: research/scandals.md.
     .{ .name = "anthropic", .label = "Anthropic", .closed_training = "never", .open_training = null, .sources = &.{ "https://www.anthropic.com/legal/commercial-terms", "https://trust.anthropic.com/" }, .reciprocity_scandal = true, .reciprocity_scandal_sources = &.{ "https://authorsguild.org/advocacy/artificial-intelligence/what-authors-need-to-know-about-the-anthropic-settlement/", "https://www.reuters.com/world/us/judge-approves-anthropics-15-billion-settlement-copyright-lawsuit-2026-07-20/", "https://www.cnbc.com/2026/09/01/anthropic-data-retention.html" } },
@@ -460,13 +644,13 @@ pub const rulesForProviders = [_]ProviderRule{
     // "the opt-in-by-model successor"): `muse-spark-1.2` carries closed_training NOASSERTION + the `-contributor` variation. The provider
     // axes record the default surface: never on both (the observed contributor tiers serve open-weight labs' models; no documented closed trainer).
     .{ .name = "openrouter", .label = "OpenRouter", .closed_training = "never", .open_training = "never", .sources = &.{ "https://openrouter.ai/privacy", "https://openrouter.ai/terms" } },
-    // opencode: never/never — OpenCode Zen (models.dev key `opencode`, the name every index uses; https://opencode.ai/zen/v1), one rule for the keyless free tier and the subscribed tier — the tiers differ only in auth, share the catalog, and free-vs-paid rides model-id spellings (`opencode/nemotron-3-ultra-free`) per DESIGN #13.
+    // opencode: never/never — OpenCode Console (renamed from Zen in Nov 2025; models.dev key `opencode`, the name every index uses; https://opencode.ai/zen/v1), the pay-as-you-go inference gateway with a large multi-provider catalog — one rule for the keyless free tier and the credited tier, which differ only in auth and share the catalog; free-vs-paid rides model-id spellings (`opencode/nemotron-3-ultra-free`) per DESIGN #13.
     // The zen docs carry the same data statement the Go subscription cites: "Our providers follow a zero-retention policy and do not use your data for model training" — the provider default surface is zero-training. The named free-period exceptions that DO train (Big Pickle; Iceman Free; Inkling 2 Small Free; MiMo-V2.5 Free; MiMo-V2.6-Flash Free; Flint 40B Free; the Nemotron 3 Ultra / 3.5 Lightning / 3.5 Super VL free endpoints) are model-intrinsic (a model's own free period), so they live on the model rules' training pairs per the model-intrinsic rule (CONTRIBUTING, "the opt-in-by-model successor"): `big-pickle` / `iceman` closed NOASSERTION (openness unverified), `inkling-2-small` open enforced (the free hosted route trains; the self-hosted open weights do not), `mimo-v2.5` / `mimo-v2.6-flash` / `flint-40b` / `nemotron-3-ultra` / `nemotron-3.5-lightning` / `nemotron-3-5-super-vl` open opt-out (the billing rule — escaping the free period's training takes the paid spelling).
-    // variation folds the retired `opencode-free` rule (hermes's keyless-tier profile key; the zen spelling also resolves natively through the label).
-    // Folded 2026-09-07 per .plans/1788716755355 (D4); values sourced 2026-09-07 (previously null/null — the same docs/zen page already carried the statement).
+    // variations: `opencode-free` folds the retired hermes keyless-tier rule; `opencode-zen` keeps the pre-rename spelling resolving after the label became "OpenCode Console" (the label slug now resolves `opencode-console`).
+    // Folded 2026-09-07 per .plans/1788716755355 (D4); values sourced 2026-09-07 (previously null/null — the same docs/zen page already carried the statement). Renamed 2026-11-21 to match the Console rebrand.
     // The Go subscription is individuated as `opencode-go`.
-    .{ .name = "opencode", .label = "OpenCode Zen", .closed_training = "never", .open_training = "never", .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"opencode-free"} },
-    // opencode-go: never/never — OpenCode Zen's "Go" subscription tier (base https://opencode.ai/zen/go/v1).
+    .{ .name = "opencode", .label = "OpenCode Console", .closed_training = "never", .open_training = "never", .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{ "opencode-free", "opencode-zen" } },
+    // opencode-go: never/never — OpenCode's flat-rate "Go" subscription tier (base https://opencode.ai/zen/go/v1), with a curated open-weight roster and rolling usage limits (the hy4-flash-free tier is the unlimited flagship).
     // Zen docs: "Our providers follow a zero-retention policy and do not use your data for model training" — the tier's default surface is zero-training. The named free-period exceptions that DO train (Big Pickle; Iceman Free; Inkling 2 Small Free; MiMo-V2.5 Free; the Nemotron 3 Ultra / 3.5 Lightning / 3.5 Super VL free endpoints) are model-intrinsic and live on the model rules' training pairs per the model-intrinsic rule (CONTRIBUTING, "the opt-in-by-model successor"): `big-pickle` / `iceman` closed NOASSERTION (openness unverified), `inkling-2-small` open enforced (the free hosted route trains; the self-hosted open weights do not), `mimo-v2.5` / `nemotron-3-ultra` / `nemotron-3.5-lightning` / `nemotron-3-5-super-vl` open opt-out.
     // opencode.ai/privacy and /terms return 404, so docs/zen is the only policy doc.
     // catalog (unauth, 33 ids, 2026-08-29) recorded in the former map CSV (deleted 2026-09-30 — the pair lives on in fixtures/index-data.json; the cells' provider-side spellings only in git history).
@@ -489,8 +673,8 @@ pub const rulesForProviders = [_]ProviderRule{
     // `cloudflare-ai-gateway` (models.dev's sibling key) is known-unruled — the same clause governs it whenever a harness is observed reaching it.
     .{ .name = "cloudflare-workers-ai", .label = "Cloudflare Workers AI", .closed_training = "opt-in", .open_training = "opt-in", .sources = &.{ "https://www.cloudflare.com/service-specific-terms-developer-platform/", "https://developers.cloudflare.com/workers-ai/" } },
     // zcode: mirrors `zai` (both training axes; the policy evidence lives on the zai rule) — the ZCode desktop app's bundled coding-plan provider (its session stores record providerId `builtin:zai-start-plan`, and the ZAI_* env the app exports points at api.z.ai).
-    // variation: the app's internal provider key, so session evidence resolves through the standard alias fold.
-    .{ .name = "zcode", .label = "ZCode", .closed_training = "opt-in", .open_training = "opt-in", .sources = &.{ "https://docs.z.ai/legal-agreement/terms-of-use", "https://docs.z.ai/legal-agreement/privacy-policy" }, .variations = &.{"builtin:zai-start-plan"} },
+    // variations: the app's internal provider keys, so session evidence from the SQLite store and rollout files resolves through the standard alias fold.
+    .{ .name = "zcode", .label = "ZCode", .closed_training = "opt-in", .open_training = "opt-in", .sources = &.{ "https://docs.z.ai/legal-agreement/terms-of-use", "https://docs.z.ai/legal-agreement/privacy-policy" }, .variations = &.{ "builtin:zai-start-plan", "builtin:zai-coding-plan", "coding-plan:builtin:zai-coding-plan", "account:zai-individual-coding-plan" } },
     // autoclaw: mirrors `zai` (both training axes; the policy evidence lives on the zai rule) — AutoClaw's bundled Z.ai channel (the desktop app's subscription surface; the runtime config keys it "zai" with baseUrl https://autoglm-api.autoglm.ai/autoclaw-proxy/proxy/autoclaw and X-Product: autoclaw / X-Channel: zai headers, observed 2026-09-06).
     // Individuated from `zai` (the zcode precedent) because the served catalog spellings are AutoClaw-specific (zaicoding_glm-5.3, zai_glm-5.3-flash, tdpsk_deepseek-v4-*-2026MM, zai_glm-5-turbo) and folding them into the `zai` row would mark direct-api.z.ai combos feasible for other harnesses (kilo's zai row is the direct API).
     // A user-configured DIRECT z.ai baseUrl (api.z.ai) resolves to `zai` — detectAutoClaw reads models.providers[key].baseUrl to decide the surface.
@@ -696,7 +880,13 @@ const kilo_env = [_][]const u8{ "KILO_API_KEY", "KILO", "KILO_MODEL" };
 const omp_env = [_][]const u8{"OMP_API_KEY"};
 const reasonix_env = [_][]const u8{"REASONIX_API_KEY"};
 const crush_env = [_][]const u8{"CRUSH_API_KEY"};
-const opencode_env = [_][]const u8{ "OPENCODE_API_KEY", "OPENCODE_MODEL" };
+// opencode: OPENCODE_API_KEY / OPENCODE_MODEL are the launcher's own markers (the latter is also allowlisted as the model answer).
+// The desktop app runs the same CLI service and exports no launcher markers to its tool shells; what both surfaces always carry are the
+// env vars opencode core itself sets for every shell command (AGENT=1, OPENCODE=1, AI_AGENT=opencode, OPENCODE_SESSION_ID=<id>) and
+// every PTY (OPENCODE_TERMINAL=1). Those fold the desktop surface onto this one harness rule (DESIGN #18: detection does not differ,
+// so no second `<product>-desktop` rule); AI_AGENT stays excluded because pi and other agents set it too.
+// New markers are appended so existing captures keep their first-match evidence claim.
+const opencode_env = [_][]const u8{ "OPENCODE_API_KEY", "OPENCODE_MODEL", "OPENCODE", "OPENCODE_SESSION_ID", "OPENCODE_TERMINAL" };
 // dsh: DSH_HOME/DSH_PROFILE are the profile-aware home selectors; DSH_API_KEY is a marker only (never allowlisted, so its value stays redacted).
 const dsh_env = [_][]const u8{ "DSH_HOME", "DSH_PROFILE", "DSH_API_KEY" };
 // codewhale: the documented runtime overrides (docs/CONFIGURATION.md "Environment variables").
@@ -719,6 +909,10 @@ const autoclaw_env = [_][]const u8{ "AUTOCLAW_MODEL_BROKER_OPENAI_BASE_URL", "AU
 const zed_env = [_][]const u8{ "ZED_TERM", "ZED_ENVIRONMENT" };
 // Claude Code exports both to every child process (observed in a desktop session: CLAUDECODE=1, CLAUDE_CODE_ENTRYPOINT=claude-desktop).
 const claude_code_env = [_][]const u8{ "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT" };
+// Freehand — the runtime writes FREEHAND_SESSION=<session dir> into every bash tool's env (runtime/agent.py tool_bash) and both
+// variables are in shellenv CORE_ENV, so they reach every child process of a session even under a "core" shell-environment policy.
+// Values are local paths (not secrets) but stay unallowlisted: the raw block records presence, not the path.
+const freehand_env = [_][]const u8{ "FREEHAND_SESSION", "FREEHAND_HOME" };
 
 pub const rulesForHarnesses = [_]HarnessRule{
     // cline: Apache-2.0 — https://github.com/cline/cline ships an Apache-2.0 LICENSE (Cline Bot Inc.'s open-source VS Code / JetBrains agent).
@@ -785,10 +979,13 @@ pub const rulesForHarnesses = [_]HarnessRule{
         &[_][]const u8{"crush"} },
     // opencode: MIT — https://github.com/anomalyco/opencode (formerly sst/opencode) ships a MIT LICENSE; default branch is `dev`, so the LICENSE blob URL is branch-qualified.
     // training (the D4 sweep, 2026-09-12): never/never — the CLI stores no code or context data ("OpenCode does not store any of your code or context data"; sharing is manual-only); the zen provider training is the opencode/opencode-go provider dims.
-    .{ .name = "opencode", .label = "OpenCode", .license = "MIT", .license_sources = &.{ "https://github.com/anomalyco/opencode", "https://github.com/anomalyco/opencode/blob/dev/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{"https://opencode.ai/legal/privacy-policy"}, .env_markers = &opencode_env, .binary_names = if (builtin.os.tag == .windows)
+    // binary_names: the npm-distilled CLI is named `opencode.exe` even on linux/macos (seen in the CLI fixtures' lineage), so the POSIX
+    // branch needs it too; `opencode-pty` is its shell daemon. The desktop names are the observed linux app/wrapper process basenames —
+    // they let a shell launched from the desktop app match by lineage even when opencode's tool-shell env wasn't inherited.
+    .{ .name = "opencode", .label = "OpenCode", .license = "MIT", .license_sources = &.{ "https://github.com/anomalyco/opencode", "https://github.com/anomalyco/opencode/blob/dev/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{"https://opencode.ai/legal/privacy-policy"}, .env_markers = &opencode_env, .variations = &.{"opencode-desktop"}, .binary_names = if (builtin.os.tag == .windows)
         &[_][]const u8{ "opencode", "opencode.exe" }
     else
-        &[_][]const u8{"opencode"} },
+        &[_][]const u8{ "opencode", "opencode.exe", "opencode-pty", "opencode-desktop-linux", "opencode-desktop", "ai.opencode" } },
     // dsh: MIT — https://github.com/deepseek-ai/deepseek-harness (default branch `master`) ships a MIT LICENSE (Copyright 2026 DeepSeek).
     // training: NOASSERTION/NOASSERTION — the repo ships SAFETY.md but no statement about training on user conversations; never guess. DeepSeek's API policy is the provider dim.
     .{ .name = "dsh", .label = "DeepSeek Harness", .license = "MIT", .license_sources = &.{ "https://github.com/deepseek-ai/deepseek-harness", "https://github.com/deepseek-ai/deepseek-harness/blob/master/LICENSE" }, .open_training = "NOASSERTION", .closed_training = "NOASSERTION", .training_sources = &.{ "https://github.com/deepseek-ai/deepseek-harness", "https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md" }, .env_markers = &dsh_env, .binary_names = if (builtin.os.tag == .windows)
@@ -808,8 +1005,10 @@ pub const rulesForHarnesses = [_]HarnessRule{
     else
         &[_][]const u8{"mcode"}, .variations = &.{"mcode"} },
     // vibe: Apache-2.0 — https://github.com/mistralai/mistral-vibe ships an Apache-2.0 LICENSE (the Vibe CLI for Mistral models).
-    // training (the D4 sweep, 2026-09-12): never/never — the CLI telemetry is content-free by construction (the code comments forbid prompts, paths, and error messages in events); Mistral's API training is the mistral provider dim.
-    .{ .name = "vibe", .label = "Vibe", .license = "Apache-2.0", .license_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://github.com/mistralai/mistral-vibe/blob/main/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://legal.mistral.ai/terms/privacy-policy" }, .env_markers = &vibe_env, .binary_names = if (builtin.os.tag == .windows)
+    // training: the CLI's telemetry is content-free by construction (the code comments forbid prompts, paths, and error messages in events), but the harness rule also covers the Desktop app,
+    // whose interactions train Mistral's models unless the user opts out — Mistral's Help Center: "Vibe: users are not opted out by default and can opt out at any time in their settings"
+    // (the desktop toggle "Allow the use of your interactions with Vibe to train Mistral's AI models" defaults on). opt-out/opt-out mirrors the mistral provider row (same policy).
+    .{ .name = "vibe", .label = "Vibe", .license = "Apache-2.0", .license_sources = &.{ "https://github.com/mistralai/mistral-vibe", "https://github.com/mistralai/mistral-vibe/blob/main/LICENSE" }, .open_training = "opt-out", .closed_training = "opt-out", .training_sources = &.{ "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training", "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models" }, .env_markers = &vibe_env, .binary_names = if (builtin.os.tag == .windows)
         &[_][]const u8{ "vibe", "vibe.exe" }
     else
         &[_][]const u8{"vibe"} },
@@ -886,6 +1085,18 @@ pub const rulesForHarnesses = [_]HarnessRule{
         &[_][]const u8{ "zed", "zed.exe" }
     else
         &[_][]const u8{"zed"} },
+    // freehand: MIT — https://github.com/microsoft/FreeHand ships an MIT LICENSE (Microsoft Corporation; the PyPI package is `freehand-ai`).
+    // training: never/never — the security doc states "No telemetry. Freehand sends no analytics or usage reports." and the only external
+    // request beyond the model service the user configured (the provider dim) is interface favicons; there is no data-sharing toggle to read.
+    // Declared late (after zed) for the same leak reason as the other late rules: FREEHAND_SESSION rides every tool shell of a Freehand
+    // session, so a cline or goose session started inside Freehand still matches its own rule first.
+    // The CLI is a uv-tool Python entry point (`freehand` → python + script path), so on POSIX the ancestry name is `python` and the env
+    // markers above are the live signal; binary_names still names the concrete executable for the daemon guard and invocation validation
+    // (and matches the `.exe` shim ancestry on Windows).
+    .{ .name = "freehand", .label = "Freehand", .license = "MIT", .license_sources = &.{ "https://github.com/microsoft/FreeHand", "https://github.com/microsoft/FreeHand/blob/main/LICENSE" }, .open_training = "never", .closed_training = "never", .training_sources = &.{ "https://github.com/microsoft/FreeHand/blob/main/docs/security.md", "https://github.com/microsoft/FreeHand" }, .env_markers = &freehand_env, .binary_names = if (builtin.os.tag == .windows)
+        &[_][]const u8{ "freehand", "freehand.exe" }
+    else
+        &[_][]const u8{"freehand"} },
     // github-copilot: NONE — GitHub Copilot (the desktop app) is closed-source; the product page and Terms of Service establish the product and its terms.
     // Its runtime has no headless launcher, so captures are manual.
     // Declared last (after zed) for the same leak reason as the other desktop apps: COPILOT_AGENT_SESSION_ID is exported into every child session of the app,
@@ -900,35 +1111,35 @@ pub const rulesForHarnesses = [_]HarnessRule{
 /// Names NOT on this list emit an empty string for the value slot — secrets like `KIMI_API_KEY` and `MINIMAX_API_KEY` are redacted by default.
 /// Maintainers add names here when they have decided the value is safe to write to disk.
 const env_value_allowlist = [_][]const u8{
-    "CLINE_BUILD_ENV",              "CLINE_NO_INTERACTIVE",                  "CLINE_WRAPPER_PATH",
-    "CLINE_RUN_AS_HUB_DAEMON",      "CLINE_CONNECTOR_CLI_LAUNCH",            "KIMI_CODE_HOME",
-    "MMX_CONFIG_DIR",               "PI_CODING_AGENT",
+    "CLINE_BUILD_ENV",                          "CLINE_NO_INTERACTIVE",         "CLINE_WRAPPER_PATH",
+    "CLINE_RUN_AS_HUB_DAEMON",                  "CLINE_CONNECTOR_CLI_LAUNCH",   "KIMI_CODE_HOME",
+    "MMX_CONFIG_DIR",                           "PI_CODING_AGENT",
     // launcher-provided model selectors — the values are model ids / provider ids, not secrets, so fixtures can carry the exact value the detector read (evidence-claim value matching needs it).
-                          "KILO_MODEL",
-    "OPENCODE_MODEL",               "VIBE_ACTIVE_MODEL",                     "VIBE_ACTIVE_PROVIDER",
-    "PI_PROVIDER",                  "PI_MODEL",                              "CURSOR_MODEL",
-    "COPILOT_MODEL",                "GOOSE_WORKING_DIR",                     "GOOSE_TERMINAL",
-    "GOOSE_MODE",                   "USERPROFILE",                           "HOME",
+                 "KILO_MODEL",
+    "OPENCODE_MODEL",                           "VIBE_ACTIVE_MODEL",            "VIBE_ACTIVE_PROVIDER",
+    "PI_PROVIDER",                              "PI_MODEL",                     "CURSOR_MODEL",
+    "COPILOT_MODEL",                            "GOOSE_WORKING_DIR",            "GOOSE_TERMINAL",
+    "GOOSE_MODE",                               "USERPROFILE",                  "HOME",
     "APPDATA",
     // dsh / CodeWhale / MiniMax Code — home selectors, model selectors, and telemetry switches;
     // the API-key markers (DSH_API_KEY, CODEWHALE_API_KEY) stay off this list, so their values are redacted.
-    "DSH_HOME", "DSH_PROFILE",
-    "CODEWHALE_HOME", "CODEWHALE_CONFIG_PATH", "CODEWHALE_PROVIDER",
-    "CODEWHALE_MODEL", "CODEWHALE_TELEMETRY",
-    "MINIMAX_DATA_DIR", "MAVIS_DATA_DIR", "MCODE_DISABLE_TELEMETRY",
+                                     "DSH_HOME",                     "DSH_PROFILE",
+    "CODEWHALE_HOME",                           "CODEWHALE_CONFIG_PATH",        "CODEWHALE_PROVIDER",
+    "CODEWHALE_MODEL",                          "CODEWHALE_TELEMETRY",          "MINIMAX_DATA_DIR",
+    "MAVIS_DATA_DIR",                           "MCODE_DISABLE_TELEMETRY",
     // ZCode desktop-app markers — app version/env/label and service URLs only; the values are non-secret operational facts.
-                         "ZCODE_APP_VERSION",                     "ZCODE_BASE_URL",
-    "ZCODE_ENV",                    "ZCODE_PROCESS_LABEL",                   "ZCODE_RUNTIME_ENV",
-    "ZAI_BUSINESS_BASE_URL",        "ZAI_OAUTH_ORIGIN",
+         "ZCODE_APP_VERSION",
+    "ZCODE_BASE_URL",                           "ZCODE_ENV",                    "ZCODE_PROCESS_LABEL",
+    "ZCODE_RUNTIME_ENV",                        "ZAI_BUSINESS_BASE_URL",        "ZAI_OAUTH_ORIGIN",
     // Hermes markers — the values are "true"/profile names, non-secret.
-                         "HERMES_AGENT",
-    "HERMES_PROFILE",
+    "HERMES_AGENT",                             "HERMES_PROFILE",
     // AutoClaw markers — fixed non-secret operational facts (enum-ish decision knobs / feature flags); the URL/endpoint markers (AUTOCLAW_MODEL_BROKER_*_BASE_URL, AUTOCLAW_MODEL_TRACE_ENDPOINT) stay off this list.
-                  "AUTOCLAW_SAFETY_DEFAULT_DECISION",      "AUTOCLAW_LEGAL_RUNTIME_MANIFEST_DISABLED",
-    "AUTOCLAW_THINKING_STREAM",     "AUTOCLAW_AUTO_LEGAL_FLOATING_REMINDER", "AUTOCLAW_DISABLE_LEGACY_EXEC_APPROVALS",
-    "AUTOCLAW_ZCODE_PLUGIN_EVENTS",
+                  "AUTOCLAW_SAFETY_DEFAULT_DECISION",
+    "AUTOCLAW_LEGAL_RUNTIME_MANIFEST_DISABLED", "AUTOCLAW_THINKING_STREAM",     "AUTOCLAW_AUTO_LEGAL_FLOATING_REMINDER",
+    "AUTOCLAW_DISABLE_LEGACY_EXEC_APPROVALS",   "AUTOCLAW_ZCODE_PLUGIN_EVENTS",
     // Zed markers — fixed non-secret terminal/environment facts.
-    "ZED_TERM", "ZED_ENVIRONMENT",
+    "ZED_TERM",
+    "ZED_ENVIRONMENT",
     // Claude Code markers and provider switches: flags and the entrypoint name. ANTHROPIC_BASE_URL stays redacted.
     "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",

@@ -1,9 +1,10 @@
 // tools/build_data.ts — generates the website's data files from the repo's
 // own sources; the website is a consumer of the committed state, never a
 // fork of it:
-//   1. the rule tables are dumped from src/lib/rules.zig via `zig run` on a
-//      temp copy (the tables are data-only and compile standalone), so alias
-//      sets + policy fields can never drift from the CLI's;
+//   1. the rule tables are dumped from src/lib/rules.zig via the repo's pinned
+//      toolchain (`scripts/zig`) on a temp copy (the tables are data-only and
+//      compile standalone), so alias sets + policy fields can never drift from
+//      the CLI's;
 //   2. fixtures/index-data.json — the committed index — is copied verbatim to
 //      data/index.json (the site's rule index / #index section);
 //   3. the from-identity channel (fixtures/from-identity, one 3-part
@@ -23,13 +24,17 @@
 //   index.json              — the committed index file, verbatim
 //   agents.json             — one row per agent
 //   agents/<agent_id>.json  — the agent's from-identity fixture, verbatim
+//   releases.json           — the annotated calver tags, read from git (the
+//                             tag message IS the published release body)
 
+import { fromFileUrl } from "@std/path";
 import { slugId, trailerEmail } from "../src/lib/registry.ts";
 import {
   AgentsFileSchema,
   IdentityFileSchema,
   IndexDataFileSchema,
   RegistryFileSchema,
+  ReleasesFileSchema,
   type AgentRow,
   type Platform,
 } from "../src/lib/schemas.ts";
@@ -62,7 +67,31 @@ pub fn main(init: std.process.Init) u8 {
 const PLATFORMS: Platform[] = ["darwin", "linux", "windows"];
 
 function path(url: URL): string {
-  return url.pathname;
+  // `URL.pathname` is `/C:/...` on Windows (a leading slash and forward slashes),
+  // which Deno's fs APIs reject; `fromFileUrl` yields the native path and keeps
+  // the trailing separator these callers rely on.
+  return fromFileUrl(url);
+}
+
+async function resolveZig(): Promise<string> {
+  const wrapper = fromFileUrl(new URL("../../scripts/zig.ps1", import.meta.url));
+  const cmd = new Deno.Command("pwsh", {
+    args: ["-NoProfile", "-File", wrapper, "--toolchain-path"],
+    stdout: "piped",
+    stderr: "piped",
+  });
+  let out: Deno.CommandOutput;
+  try {
+    out = await cmd.output();
+  } catch (error) {
+    throw new Error(
+      `could not run pwsh (required by scripts/zig.ps1): ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  if (!out.success) {
+    throw new Error(`could not resolve the pinned zig toolchain:\n${new TextDecoder().decode(out.stderr)}`);
+  }
+  return new TextDecoder().decode(out.stdout).trim();
 }
 
 async function dumpRules(): Promise<
@@ -72,7 +101,8 @@ async function dumpRules(): Promise<
   try {
     await Deno.copyFile(path(repoDir) + "src/lib/rules.zig", tmp + "/rules.zig");
     await Deno.writeTextFile(tmp + "/dump.zig", ZIG_DUMP);
-    const cmd = new Deno.Command("zig", {
+    const zig = await resolveZig();
+    const cmd = new Deno.Command(zig, {
       args: ["run", "dump.zig"],
       cwd: tmp,
       stdout: "piped",
@@ -156,6 +186,60 @@ async function readCapturePlatforms(warnings: string[]): Promise<Map<string, Pla
   return platforms;
 }
 
+async function readReleases(warnings: string[]): Promise<{ tag: string; date: string; body: string; url: string }[]> {
+  const git = async (args: string[]): Promise<string> => {
+    const out = await new Deno.Command("git", {
+      args: ["-C", path(repoDir), ...args],
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    if (!out.success) throw new Error(new TextDecoder().decode(out.stderr).trim());
+    return new TextDecoder().decode(out.stdout);
+  };
+  // a shallow clone or an exported tree carries no tags: the site still builds, and the section is simply empty.
+  let listing: string;
+  try {
+    listing = await git(["for-each-ref", "--sort=-taggerdate", "--format=%(refname:short)%09%(taggerdate:iso-strict)", "refs/tags"]);
+  } catch (err) {
+    warnings.push(`skipping releases: git tags unavailable (${err})`);
+    return [];
+  }
+  const releases: { tag: string; date: string; body: string; url: string }[] = [];
+  for (const line of listing.split("\n")) {
+    const [tag, date] = line.split("\t");
+    if (!tag || !date) continue;
+    if (!/^\d{4}\.\d{1,2}\.\d{1,2}-\d+$/.test(tag)) continue;
+    // the tag's message is the canonical note. Tags cut before that rule carry
+    // only a title, so a `releases/<tag>.md` overlay writes the notes after the
+    // fact — the tag stays immutable, and the file is what the site and the
+    // GitHub release body both show.
+    let body = "";
+    try {
+      body = (await Deno.readTextFile(`${path(repoDir)}releases/${tag}.md`)).trim();
+    } catch {
+      // no overlay for this tag
+    }
+    if (body.length === 0) {
+      let object: string;
+      try {
+        object = await git(["cat-file", "tag", tag]);
+      } catch {
+        warnings.push(`skipping releases/${tag}: not an annotated tag, so it carries no release notes`);
+        continue;
+      }
+      // the tag object's header ends at the first blank line; the signature armor follows the message.
+      const message = object.slice(object.indexOf("\n\n") + 2);
+      body = message.split(/^-----BEGIN [A-Z ]*SIGNATURE-----$/m)[0]!.trim();
+    }
+    if (body.length === 0) {
+      warnings.push(`skipping releases/${tag}: the tag carries no release notes`);
+      continue;
+    }
+    releases.push({ tag, date, body, url: `https://github.com/bevry-vibes/agent-detect/releases/tag/${tag}` });
+  }
+  return releases;
+}
+
 async function main() {
   const warnings: string[] = [];
   const generated_at = Math.floor(Date.now() / 1000);
@@ -180,6 +264,9 @@ async function main() {
 
   console.log("reading the committed index…");
   const indexData = JSON.parse(await Deno.readTextFile(path(repoDir) + "fixtures/index-data.json"));
+
+  console.log("reading the release tags…");
+  const releases = await readReleases(warnings);
 
   await Deno.mkdir(path(siteDir) + "public/data/agents", { recursive: true });
   const rows: AgentRow[] = [];
@@ -214,15 +301,18 @@ async function main() {
 
   const registry = { generated_at, harnesses, providers, models };
   const agentsFile = { generated_at, agents: rows };
+  const releasesFile = { generated_at, releases };
 
   // pre-write validation — the schemas are the boundary
   RegistryFileSchema.parse(registry);
   AgentsFileSchema.parse(agentsFile);
   IndexDataFileSchema.parse(indexData);
+  ReleasesFileSchema.parse(releasesFile);
 
   await Deno.writeTextFile(path(siteDir) + "public/data/index.json", JSON.stringify(indexData));
   await Deno.writeTextFile(path(siteDir) + "public/data/registry.json", JSON.stringify(registry));
   await Deno.writeTextFile(path(siteDir) + "public/data/agents.json", JSON.stringify(agentsFile));
+  await Deno.writeTextFile(path(siteDir) + "public/data/releases.json", JSON.stringify(releasesFile));
 
   for (const w of warnings) console.warn("warn:", w);
   const domains = new Set([...emails].map((e) => e.split("@")[1] ?? ""));

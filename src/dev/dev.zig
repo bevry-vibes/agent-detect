@@ -183,7 +183,7 @@ pub const dev = if (build_options.dev) struct {
         \\control: write pause/resume/stop/restart to fixtures/daemon.ctl
         \\(checked every ~1s; the daemon clears it after acting). restart
         \\finishes in-flight work, then reboots onto the current build —
-        \\write it after `zig build dev` replaced the executable. Ctrl+C
+        \\write it after `./scripts/zig build dev` replaced the executable. Ctrl+C
         \\is the graceful stop.
         \\
         \\subcommands (see each subcommand's `--help` for its flags — modes,
@@ -455,7 +455,7 @@ pub const dev = if (build_options.dev) struct {
     fn indexLoad(io: std.Io, a: std.mem.Allocator) !std.json.Value {
         var idx_buf: [std.fs.max_path_bytes]u8 = undefined;
         const index_path = fixturesJoin("index.json", &idx_buf) orelse return error.IndexStoreError;
-        const data = std.Io.Dir.cwd().readFileAlloc(io, index_path, a, @enumFromInt(1 << 26)) catch |err| switch (err) {
+        const data = std.Io.Dir.cwd().readFileAlloc(io, index_path, a, @fromBackingInt(@intCast(1 << 26))) catch |err| switch (err) {
             error.FileNotFound => return emptyRoot(a),
             else => return error.IndexStoreError,
         };
@@ -597,7 +597,7 @@ pub const dev = if (build_options.dev) struct {
             cf.valid_stem = true;
         } else |_| {}
         const path = try channelPath(a, folder, stem);
-        const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @enumFromInt(1 << 24)) catch return cf;
+        const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 24))) catch return cf;
         // no `a.free(data)` — the returned Value aliases the parsed buffer (see zig.md: freeing an aliased arena slice clobbers it).
         const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return cf;
         if (parsed.value != .object) return cf;
@@ -1738,6 +1738,21 @@ pub const dev = if (build_options.dev) struct {
         return term == .exited and term.exited == 0;
     }
 
+    /// Once the queue drains, prune ai-export's noise sessions if the tool is available. Never runs while work remains.
+    const NoiseCleanup = enum { skipped, ok, failed };
+    fn runNoiseCleanup(io: std.Io) NoiseCleanup {
+        var child = std.process.spawn(io, .{
+            .argv = &.{ "ai-export", "noise", "delete", "--from-harness" },
+            .stdout = .ignore,
+            .stderr = .ignore,
+        }) catch |err| {
+            if (err == error.FileNotFound) return .skipped;
+            return .failed;
+        };
+        const term = child.wait(io) catch return .failed;
+        return if (term == .exited and term.exited == 0) .ok else .failed;
+    }
+
     /// run an invocation's `version_invocation` and return the first version token its stdout yields, or null when it doesn't run or no token matches.
     /// Zero-token: version calls invoke the harness binary directly, they never touch a model API.
     fn launchVersion(io: std.Io, a: std.mem.Allocator, launch: []const []const u8) ?[]const u8 {
@@ -2839,7 +2854,7 @@ pub const dev = if (build_options.dev) struct {
         var idx_buf: [std.fs.max_path_bytes]u8 = undefined;
         const data_path = fixturesJoin("index-data.json", &idx_buf) orelse return error.IndexStoreError;
         var current: ?std.json.Value = null;
-        if (std.Io.Dir.cwd().readFileAlloc(io, data_path, a, @enumFromInt(1 << 26)) catch |err| switch (err) {
+        if (std.Io.Dir.cwd().readFileAlloc(io, data_path, a, @fromBackingInt(@intCast(1 << 26))) catch |err| switch (err) {
             error.FileNotFound => null,
             else => return error.IndexStoreError,
         }) |data| {
@@ -3135,7 +3150,23 @@ pub const dev = if (build_options.dev) struct {
     /// Success = child exit 0 AND the post-check passing; failures land in known_but_failed (truncated + redacted) and damp this daemon session — retry via `fixtures queue --refresh`.
     /// A successful capture clears the combo's known_but_failed entry.
     /// Token-consuming — user-confirmed only.
-    fn runOneComboCapture(a: std.mem.Allocator, io: std.Io, init: std.process.Init, damped: *std.StringHashMap(void), fixture_id: []const u8, timeout_seconds: u64) !CaptureOutcome {
+    /// Launch-time-only reasoning reduction for capture workers. These flags are not written to the invocation of
+/// record, so fixtures and --stale-by-invocation are unaffected. Only harnesses with a documented, safe flag are
+/// included; opencode/kimi-code have no generic disable flag and are left alone.
+fn minimalThinkingArgs(fixture_id: []const u8) []const []const u8 {
+    if (std.mem.startsWith(u8, fixture_id, "cline-")) return &.{"--thinking", "none"};
+    if (std.mem.startsWith(u8, fixture_id, "pi-")) return &.{"--thinking", "off"};
+    if (std.mem.startsWith(u8, fixture_id, "omp-")) return &.{"--thinking", "off"};
+    if (std.mem.startsWith(u8, fixture_id, "freehand-")) return &.{"--effort", "low"};
+    if (std.mem.startsWith(u8, fixture_id, "reasonix-")) return &.{"--effort", "low"};
+    if (std.mem.startsWith(u8, fixture_id, "vibe-")) return &.{"--thinking", "off"};
+    if (std.mem.startsWith(u8, fixture_id, "copilot-")) return &.{"--reasoning-effort", "none"};
+    if (std.mem.startsWith(u8, fixture_id, "hermes-")) return &.{"--reasoning", "none"};
+    if (std.mem.startsWith(u8, fixture_id, "claude-")) return &.{"--effort", "low"};
+    return &.{};
+}
+
+fn runOneComboCapture(a: std.mem.Allocator, io: std.Io, init: std.process.Init, damped: *std.StringHashMap(void), fixture_id: []const u8, timeout_seconds: u64) !CaptureOutcome {
         const attempt_started = unixNow(io);
         const parts = try splitFixtureId(a, fixture_id);
         const h = parts[0];
@@ -3185,7 +3216,9 @@ pub const dev = if (build_options.dev) struct {
 
         // spawn the invocation verbatim — its argv[0] IS the concrete binary for this platform, so there is no name cycling (a failed spawn is an artifact failure, not a name miss).
         var argv_buf: [32][]const u8 = undefined;
-        if (launch.len == 0 or launch.len > argv_buf.len) {
+        const thinking_args = minimalThinkingArgs(fixture_id);
+        const argv_len = launch.len + thinking_args.len;
+        if (launch.len == 0 or argv_len > argv_buf.len) {
             daemonWriteErr(io, "daemon: from-capture: malformed prompt_invocation for ");
             daemonWriteErr(io, fixture_id);
             daemonWriteErr(io, "\n");
@@ -3252,23 +3285,56 @@ pub const dev = if (build_options.dev) struct {
             damped.put(fixture_id, {}) catch {};
             return .other;
         };
-        defer child_env.deinit();
+        var key_text_owned: ?[]u8 = null;
+        defer {
+            child_env.deinit();
+            if (key_text_owned) |kt| a.free(kt);
+        }
+        // A maintainer-provided key file is read only into the worker's child env (never the daemon's own env,
+        // where OPENCODE_API_KEY would trip the in-agent marker guard). Values are never logged.
+        if (init.environ_map.get("AGENT_DETECT_KEY_FILE")) |key_file| {
+            const key_text = std.Io.Dir.cwd().readFileAlloc(io, key_file, a, @fromBackingInt(@intCast(1 << 20))) catch null;
+            if (key_text) |text| {
+                key_text_owned = key_text;
+                var lines = std.mem.splitScalar(u8, text, '\n');
+                while (lines.next()) |raw| {
+                    const line = std.mem.trim(u8, raw, " \t\r");
+                    if (line.len == 0 or line[0] == '#') continue;
+                    const eq = std.mem.indexOfScalar(u8, line, '=') orelse continue;
+                    const key = std.mem.trim(u8, line[0..eq], " \t");
+                    var value = std.mem.trim(u8, line[eq + 1 ..], " \t");
+                    if (value.len >= 2 and ((value[0] == '"' and value[value.len - 1] == '"') or (value[0] == '\'' and value[value.len - 1] == '\''))) {
+                        value = value[1 .. value.len - 1];
+                    }
+                    if (std.mem.eql(u8, key, "OPENROUTER_API_KEY") or std.mem.eql(u8, key, "OPENCODE_API_KEY")) {
+                        child_env.put(key, value) catch {};
+                    }
+                }
+            }
+        }
         const repo_dir = std.process.currentPathAlloc(io, a) catch "";
         const abs_fixtures = std.fmt.allocPrint(a, "{s}/fixtures", .{repo_dir}) catch null;
         if (abs_fixtures) |af| {
             child_env.put("AGENT_DETECT_FIXTURES_DIR", af) catch {};
             a.free(af);
         }
-        for (launch, 0..) |arg, idx| {
-            // the file saves the `"<prompt>"` placeholder; the daemon interpolates the real launch prompt at spawn time.
-            argv_buf[idx] = if (std.mem.eql(u8, arg, "<prompt>")) launch_prompt.? else arg;
+        // Goose has no CLI reasoning flag; its env config is the supported per-run control.
+        if (std.mem.startsWith(u8, fixture_id, "goose-")) {
+            child_env.put("GOOSE_THINKING_EFFORT", "none") catch {};
+        }
+        // Minimal-thinking flags sit immediately after argv[0]; the recorded invocation of record stays verbatim.
+        argv_buf[0] = launch[0];
+        for (thinking_args, 0..) |arg, idx| argv_buf[idx + 1] = arg;
+        for (launch[1..], 0..) |arg, idx| {
+            const at = 1 + thinking_args.len + idx;
+            argv_buf[at] = if (std.mem.eql(u8, arg, "<prompt>")) launch_prompt.? else arg;
         }
         // the exact spawn command (quoted argv) in the daemon log, the only place the interpolated prompt is visible.
         {
             var cmd: std.ArrayList(u8) = .empty;
             defer cmd.deinit(a);
             try cmd.appendSlice(a, "  command: ");
-            for (argv_buf[0..launch.len], 0..) |arg, i| {
+            for (argv_buf[0..argv_len], 0..) |arg, i| {
                 if (i > 0) try cmd.append(a, ' ');
                 try cmd.append(a, '"');
                 try cmd.appendSlice(a, arg);
@@ -3306,7 +3372,7 @@ pub const dev = if (build_options.dev) struct {
             daemonWrite(io, m);
         }
         const child = std.process.spawn(io, .{
-            .argv = argv_buf[0..launch.len],
+            .argv = argv_buf[0..argv_len],
             .cwd = .{ .path = workdir.? },
             .environ_map = &child_env,
             .stdout = .pipe,
@@ -3646,6 +3712,8 @@ pub const dev = if (build_options.dev) struct {
         // the near-instant from-identity pacing (2026-09-20): identity work is zero-token, so it paces at 0.25s instead of the poll interval — `tick_ns` carries the matching tick so the sleep never overshoots the pace.
         const identity_pace_ns: u64 = @as(u64, 250) * std.time.ns_per_ms;
         var tick_ns: u64 = std.time.ns_per_s;
+        // Noise cleanup runs once on each transition into an empty queue, not on every idle heartbeat.
+        var queue_was_empty = false;
         // the per-iteration arena: every poll's pick + worker allocations come from here and reset once the iteration is done — the daemon used to draw everything from the process-lifetime arena, and a long drain (each pick re-expands the whole channel universe, thousands of parsed files) OOM'd at 6.7G within minutes once the identity fast path raised the poll rate (observed 2026-09-21).
         // Cross-iteration state lives on the outer arena instead: the damped/skips sets dupe their keys, and the pending-capture pick is kept alive by gating the reset (it only fires when the loop is idle with no pending job).
         var iter_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
@@ -3671,7 +3739,7 @@ pub const dev = if (build_options.dev) struct {
                     stop_requested = true;
                     daemonWrite(io, "daemon: stop requested — finishing in-flight work then exiting\n");
                 } else if (std.mem.eql(u8, c, "restart")) {
-                    // drains exactly like stop, then reboots instead of exiting — the pick-up-the-new-build path (write restart after `zig build dev` replaced the executable).
+                    // drains exactly like stop, then reboots instead of exiting — the pick-up-the-new-build path (write restart after `./scripts/zig build dev` replaced the executable).
                     stop_requested = true;
                     restart_requested = true;
                     daemonWrite(io, "daemon: restart requested — finishing in-flight work, then rebooting onto the current build\n");
@@ -3710,7 +3778,10 @@ pub const dev = if (build_options.dev) struct {
                         daemonWrite(io, "daemon: starting capture for ");
                         daemonWrite(io, job.candidate.fixture_id);
                         daemonWrite(io, "\n");
-                        const outcome = runOneComboCapture(a, io, init, &damped, job.candidate.fixture_id, capture_timeout_seconds) catch |err| blk: {
+                        // the damped set lives on the outer arena; dupe the iteration-arena fixture id
+                        // before the worker stores it as a key (the next idle tick resets the iteration arena).
+                        const fid_outer = try a.dupe(u8, job.candidate.fixture_id);
+                        const outcome = runOneComboCapture(a, io, init, &damped, fid_outer, capture_timeout_seconds) catch |err| blk: {
                             daemonWriteErr(io, "daemon: capture worker error: ");
                             daemonWriteErr(io, @errorName(err));
                             daemonWriteErr(io, "\n");
@@ -3781,6 +3852,7 @@ pub const dev = if (build_options.dev) struct {
                             break :blk null;
                         };
                         if (pick) |p| {
+                            queue_was_empty = false;
                             const desc = try describeQueueEntry(ia, p.entry);
                             var msg_buf: [320]u8 = undefined;
                             const m = std.fmt.bufPrint(msg_buf[0..], "daemon: processing {s} [{s}]\n", .{ desc, p.entry.mode }) catch "daemon: processing\n";
@@ -3834,6 +3906,14 @@ pub const dev = if (build_options.dev) struct {
                             }
                         } else {
                             next_poll = std.Io.Clock.Timestamp.fromNow(io, .{ .raw = .{ .nanoseconds = @as(i96, poll_seconds) * std.time.ns_per_s }, .clock = .boot });
+                            if (!queue_was_empty) {
+                                switch (runNoiseCleanup(io)) {
+                                    .ok => daemonWrite(io, "daemon: ai-export noise delete: ok\n"),
+                                    .skipped => daemonWrite(io, "daemon: ai-export noise delete: ai-export not in PATH\n"),
+                                    .failed => daemonWriteErr(io, "daemon: ai-export noise delete failed\n"),
+                                }
+                            }
+                            queue_was_empty = true;
                             daemonWrite(io, "daemon: idle, queue empty\n");
                         }
                     }
@@ -3889,7 +3969,7 @@ pub const dev = if (build_options.dev) struct {
     fn selfPath(io: std.Io, buf: *[std.fs.max_path_bytes]u8) ?[]const u8 {
         var len = std.process.executablePath(io, buf) catch return null;
         if (len == 0) return null;
-        // a replaced-on-disk binary reads "/proc/self/exe" with the kernel's " (deleted)" suffix — the restart flow's whole point is execing after `zig build dev` renamed over the running file, so strip it
+        // a replaced-on-disk binary reads "/proc/self/exe" with the kernel's " (deleted)" suffix — the restart flow's whole point is execing after `./scripts/zig build dev` renamed over the running file, so strip it
         const deleted = " (deleted)";
         if (len >= deleted.len and std.mem.eql(u8, buf[len - deleted.len .. len], deleted)) {
             len -= deleted.len;
@@ -3923,7 +4003,7 @@ pub const dev = if (build_options.dev) struct {
 
     /// read `fixtures/daemon.ctl`, clear it, and return the action word (`pause` / `resume` / `stop` / `restart`) or null when absent/empty. The daemon clears the file after acting (decision #12).
     fn readControlAction(a: std.mem.Allocator, io: std.Io) ?[]const u8 {
-        const data = std.Io.Dir.cwd().readFileAlloc(io, "fixtures/daemon.ctl", a, @enumFromInt(4096)) catch return null;
+        const data = std.Io.Dir.cwd().readFileAlloc(io, "fixtures/daemon.ctl", a, @fromBackingInt(@intCast(4096))) catch return null;
         // no `a.free(data)` — the returned word aliases `data` (Zig 0.16 arena free-list would reclaim it into the daemon's next allocations, clobbering the action word mid-use).
         std.Io.Dir.cwd().deleteFile(io, "fixtures/daemon.ctl") catch {};
         const t = std.mem.trim(u8, data, " \t\r\n");
@@ -3932,7 +4012,7 @@ pub const dev = if (build_options.dev) struct {
         return null;
     }
 
-    /// reboot the daemon onto the current build — the `restart` control action. The typical use: `zig build dev` replaced the executable while the daemon runs, and the daemon must pick the new build up.
+    /// reboot the daemon onto the current build — the `restart` control action. The typical use: `./scripts/zig build dev` replaced the executable while the daemon runs, and the daemon must pick the new build up.
     /// POSIX execs itself with the original argv (same pid, same fds, same terminal — the foreground relationship and Ctrl+C survive the reboot);
     /// Windows has no exec, so it spawns a copy with inherited stdio and exits (the copy is independent — stop it via `fixtures/daemon.ctl` or its printed pid).
     /// Returns only on failure.

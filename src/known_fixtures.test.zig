@@ -65,14 +65,14 @@ fn discoverStems(a: std.mem.Allocator) ![][]u8 {
 /// Load a channel file as a parsed JSON value, or null if the file is missing/unparseable (callers iterate the features a file may not carry — the envelope test is what flags unparseable files).
 fn readChannelParsed(a: std.mem.Allocator, folder: []const u8, stem: []const u8) !?std.json.Value {
     const path = try std.fmt.allocPrint(a, "{s}/{s}.json", .{ folder, stem });
-    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, path, a, @enumFromInt(1 << 20)) catch return null;
+    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return null;
     const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return null;
     return parsed.value;
 }
 
 /// Load the committed `fixtures/index.json` store. The store is committed — absent or unparseable is a broken tree, not a skip.
 fn readIndexParsed(a: std.mem.Allocator) !std.json.Value {
-    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index.json", a, @enumFromInt(1 << 26)) catch return error.MissingStore;
+    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index.json", a, @fromBackingInt(@intCast(1 << 26))) catch return error.MissingStore;
     const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return error.InvalidStore;
     if (parsed.value != .object) return error.InvalidStore;
     return parsed.value;
@@ -674,7 +674,7 @@ test "fixtures: fixture JSON is pretty-printed (outputs/meta envelope, identify 
     const stems = try discoverFolderStems(aa, identity_dir);
     for (stems) |stem| {
         const path = try std.fmt.allocPrint(aa, "{s}/{s}.json", .{ identity_dir, stem });
-        const data = std.Io.Dir.cwd().readFileAlloc(testing.io, path, aa, @enumFromInt(1 << 20)) catch continue;
+        const data = std.Io.Dir.cwd().readFileAlloc(testing.io, path, aa, @fromBackingInt(@intCast(1 << 20))) catch continue;
 
         // 1. the envelope objects; identify field per line.
         try testing.expect(std.mem.indexOf(u8, data, "\"outputs\":") != null);
@@ -1149,8 +1149,41 @@ test "coverage: every harness/provider/model rule appears in ≥1 fixture stem" 
         "nex-n2.5-pro",           "inkling",                    "inkling-small",
         "nemotron-3.5-lightning",
         // the 2026-10-29 opencode-zen free-period sweep — the new free-period exception rules (flint-40b; mimo-v2.6-flash) land rule-only until the free sweeps fixture them (the free-grid combos are derivable; the sweep is user-run via the daemon).
-        "flint-40b",
-        "mimo-v2.6-flash",
+        "flint-40b",                  "mimo-v2.6-flash",
+        // the 2026-11-17 catalogue refresh — the newly released hosted/open-weight models land rule-only until the free sweeps fixture them.
+        "qwen4-max",              "hy4",                        "hy4-flash",
+        "ling-3.2-flash",         "nex-n2.6",                   "gemma-4-26b-a4b",
+        "particle-1",
+        // the 2026-11-21 OpenCode Go / Console catalogue refresh — the newly observed models land rule-only until their sweeps fixture them; the paid tiers (Kimi K3.1 Pro, Gemini 4 Argon, …) are deliberately not from-captured yet.
+        "kimi-k3.1-pro",          "gemini-4-argon",             "gemini-4-neon",
+        "gemini-4-carbon",        "gemini-4-hydrogen",          "claude-haiku-5-5",
+        "claude-sonnet-5-5",      "claude-opus-5-5",            "claude-fable-5-2",
+        "gpt-6-luna",             "gpt-6-sol",                  "gpt-6-astra",
+        "gpt-6.1-sol",            "gpt-6.2-sol",                "gpt-6.2-astra",
+        "grok-4.7",               "grok-build-0.1",             "qwen3.5-plus",
+        "qwen3.6-plus",           "muse-spark-1.3",             "muse-ember-1.0",
+        "muse-wonder-1.0",        "step-5-preview",             "longcat-2.0",
+        "tidepool-alpha",
+        // the 2026-11-23 source sweep — the newly observed models (open weights on HF, or served on OpenRouter) land rule-only until their sweeps fixture them.
+        "glm-5.4",                "inkling-2-mini",             "daisyrose-27b",
+        "ripple-65b-preview",     "motif-3",                    "midm-k-3.0-pro",
+        "pixtral-large-2502",     "gemini-omni-1.2-flash",      "ernie-light-dt-1.0",
+        "lingsante-3.1-flash",    "lingsante-3.1-air-vl",       "lingsante-pulse-1.0",
+        // the 2026-12-03 sweep — the new open-weight records and the OpenCode catalogue changes land rule-only until their sweeps fixture them.
+        "amazon-ergo",            "cactus-mirage",              "sperid-idol",
+        "xiaomi-lens-0",          "velvet-voice",               "earlybird",
+        "paradee",                "hy-mt3",                     "omnievie",
+        "wemm-video",             "wepocketmodel",              "dr-tulu2",
+        "singvl-s1-27b",          "skill-venus-embedding",      "zwz2-27b-qwen3-8",
+        "ming-image-0-2-design",  "ming-image-0-2-design-layer", "unlimited-svg",
+        "qwen-audio-3-1-jev",     "ocr-decision",               "iris-content-guard",
+        "iris-cyber-probe",       "mistral-multimodal-embed-1b", "step-5",
+        "seaglass-alpha",         "jev-1.14",
+        // the 2026-12-04 MiniMax M4 announcement — hosted-only for now; weights are promised, so the rule is rule-only.
+        "minimax-m4",             "qwen4-35b-a3b",             "minicpm5-15b-a2.5b",
+        "medgemma-2-e4b-it",      "medgemma-2-26b-a4b-it",      "subq-savant-1.4",
+        "tinsel-alpha",          "cohere-transcribe-2.0",      "cohere-transcribe-2.0-nano",
+        "search-asr",            "lingdt-decision-fast-1.0",
     };
     for (main.rulesForProviders) |rr| {
         var exempt = false;
@@ -1186,13 +1219,26 @@ test "coverage: every harness/provider/model rule appears in ≥1 fixture stem" 
     }
 }
 
+/// Free-listed models whose served id carries no tier marker: the provider grants the free
+/// period on the plain model id (OpenCode Console's `big-pickle`), so the free map is the
+/// authoritative signal and the argv heuristic does not apply.
+fn freeSignalExempt(provider: []const u8, model: []const u8) bool {
+    const exempt = [_][]const u8{"opencode|bigpickle"};
+    var buf: [128]u8 = undefined;
+    const key = std.fmt.bufPrint(&buf, "{s}|{s}", .{ provider, model }) catch return false;
+    for (exempt) |e| {
+        if (std.mem.eql(u8, e, key)) return true;
+    }
+    return false;
+}
+
 test "the index file's provider_map_to_free_models: free entries resolve to known rules, and curated capture files carry a free-signal in their launch model spec" {
     // The free map is the free-axis source of truth (the free-grid CSV's successor): one row per provider with ≥1 free model, values the free model slugs.
     // Every fixtured (provider, model) row that is free-listed must carry a free signal (`:free`, `-free`, `free/`) in its meta.prompt_invocation model spec — files whose launch implies the model via harness config are exempt.
     var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index-data.json", a, @enumFromInt(1 << 26)) catch {
+    const data = std.Io.Dir.cwd().readFileAlloc(testing.io, "fixtures/index-data.json", a, @fromBackingInt(@intCast(1 << 26))) catch {
         std.debug.print("fixtures/index-data.json is missing — it is the index's source of truth\n", .{});
         return error.MissingIndexData;
     };
@@ -1256,7 +1302,7 @@ test "the index file's provider_map_to_free_models: free entries resolve to know
                         has_free_signal = true;
                     }
                 }
-                if (has_model_spec and !has_free_signal) {
+                if (has_model_spec and !has_free_signal and !freeSignalExempt(provider, mv.string)) {
                     std.debug.print("fixture {s} is free-listed but its meta.prompt_invocation carries no free signal\n", .{stem});
                     return error.MissingFreeSignal;
                 }

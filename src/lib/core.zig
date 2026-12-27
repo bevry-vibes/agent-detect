@@ -457,12 +457,24 @@ fn ancestorsWindows(a: std.mem.Allocator) !Ancestry {
                 .name = try exeName16(a, &entry.szExeFile),
             });
             if (Process32NextW(snap, &entry) == 0) break;
+            if (procs.items.len >= 65536) break;
         }
     }
     var pids: std.ArrayList(u32) = .empty;
     var names: std.ArrayList([]const u8) = .empty;
     var pid: u32 = w.GetCurrentProcessId();
-    while (pid != 0) {
+    // Parent links in a single process snapshot are not acyclic: a parent PID can be reused between the
+    // snapshot and now, closing a cycle. Bound the walk and stop on repeats so ancestry can never spin.
+    var hops: usize = 0;
+    while (pid != 0 and hops < 128) : (hops += 1) {
+        var repeated = false;
+        for (pids.items) |seen| {
+            if (seen == pid) {
+                repeated = true;
+                break;
+            }
+        }
+        if (repeated) break;
         try pids.append(a, pid);
         var name: []const u8 = "";
         var next: u32 = 0;
@@ -485,7 +497,16 @@ fn ancestorsLinux(a: std.mem.Allocator, io: std.Io) !Ancestry {
     var pids: std.ArrayList(u32) = .empty;
     var names: std.ArrayList([]const u8) = .empty;
     var pid: u32 = @intCast(std.os.linux.getpid());
-    while (pid > 1) {
+    var hops: usize = 0;
+    while (pid > 1 and hops < 128) : (hops += 1) {
+        var repeated = false;
+        for (pids.items) |seen| {
+            if (seen == pid) {
+                repeated = true;
+                break;
+            }
+        }
+        if (repeated) break;
         try pids.append(a, pid);
         // `/proc` pseudo-files report st_size = 0, so a size-hinted read (`Dir.readFileAlloc` — a bare reader) hits immediate EOF and returns nothing on Linux.
         // Use readProcFile (explicitly buffered reader) instead.
@@ -606,7 +627,7 @@ fn loadSessions(a: std.mem.Allocator, io: std.Io, sessions_root: []const u8) []S
     while (it.next(io) catch null) |ent| {
         if (ent.kind != .directory) continue;
         const path = std.fmt.allocPrint(a, "{s}/{s}/{s}.json", .{ sessions_root, ent.name, ent.name }) catch continue;
-        const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch continue;
+        const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch continue;
         const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch continue;
         if (parsed.value != .object) continue;
         const o = parsed.value.object;
@@ -661,7 +682,7 @@ const LastMsg = struct { id: ?[]const u8, provider: ?[]const u8 };
 
 fn lastModelInfo(a: std.mem.Allocator, io: std.Io, messages_path: []const u8) LastMsg {
     const none = LastMsg{ .id = null, .provider = null };
-    const data = std.Io.Dir.cwd().readFileAlloc(io, messages_path, a, @enumFromInt(512 << 20)) catch return none;
+    const data = std.Io.Dir.cwd().readFileAlloc(io, messages_path, a, @fromBackingInt(@intCast(512 << 20))) catch return none;
     const p = std.mem.findLast(u8, data, "\"modelInfo\"") orelse return none;
     return .{
         .id = extractAfter(data, p, "\"id\""),
@@ -678,7 +699,7 @@ fn detectCline(a: std.mem.Allocator, io: std.Io, anc: Ancestry, home: []const u8
     const prov_path = try std.fmt.allocPrint(a, "{s}/.cline/data/settings/providers.json", .{home});
     var config_fields = std.ArrayList(FieldObservation).empty;
     defer config_fields.deinit(a);
-    if (cwd_dir.readFileAlloc(io, prov_path, a, @enumFromInt(1 << 20)) catch null) |pdata| {
+    if (cwd_dir.readFileAlloc(io, prov_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |pdata| {
         if (std.json.parseFromSlice(std.json.Value, a, pdata, .{}) catch null) |parsed| {
             if (parsed.value == .object) {
                 const root = parsed.value.object;
@@ -822,7 +843,7 @@ fn detectGoose(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ
     else
         return;
     var active: ?[]const u8 = null;
-    if (cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch null) |ydata| {
+    if (cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |ydata| {
         // pass 1: active_provider (top-level key)
         var lines = std.mem.splitScalar(u8, ydata, '\n');
         while (lines.next()) |raw| {
@@ -921,7 +942,7 @@ fn detectKimi(a: std.mem.Allocator, io: std.Io, home: []const u8, d: *Detection)
     if (home.len == 0) return;
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(a, "{s}/.kimi-code/config.toml", .{home});
-    if (cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch null) |data| {
+    if (cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |data| {
         var lines = std.mem.splitScalar(u8, data, '\n');
         while (lines.next()) |raw| {
             const t = std.mem.trim(u8, raw, " \t\r");
@@ -963,7 +984,7 @@ fn detectMmx(a: std.mem.Allocator, io: std.Io, home: []const u8, d: *Detection) 
     if (home.len > 0) {
         const cwd_dir = std.Io.Dir.cwd();
         const path = try std.fmt.allocPrint(a, "{s}/.mmx/config.json", .{home});
-        if (cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch null) |cdata| {
+        if (cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |cdata| {
             if (std.json.parseFromSlice(std.json.Value, a, cdata, .{}) catch null) |parsed| {
                 if (parsed.value == .object) {
                     const o = parsed.value.object;
@@ -1046,7 +1067,7 @@ fn codewhaleNewestSession(a: std.mem.Allocator, io: std.Io, sessions_root: []con
         if (!std.mem.endsWith(u8, ent.name, ".json")) continue;
         if (std.mem.eql(u8, ent.name, "session_boot_owners.json")) continue;
         const path = std.fmt.allocPrint(a, "{s}/{s}", .{ sessions_root, ent.name }) catch continue;
-        const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch continue;
+        const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch continue;
         const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch continue;
         if (parsed.value != .object) continue;
         const meta = parsed.value.object.get("metadata") orelse continue;
@@ -1122,7 +1143,7 @@ fn detectCodewhale(a: std.mem.Allocator, io: std.Io, env: *const std.process.Env
     if (d.provider_name == null or d.model_name == null) {
         const config_path = if (env.get("CODEWHALE_CONFIG_PATH")) |p| p else try std.fmt.allocPrint(a, "{s}/config.toml", .{root});
         const cwd_dir = std.Io.Dir.cwd();
-        if (cwd_dir.readFileAlloc(io, config_path, a, @enumFromInt(1 << 20)) catch null) |data| {
+        if (cwd_dir.readFileAlloc(io, config_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |data| {
             var fields = std.ArrayList(FieldObservation).empty;
             defer fields.deinit(a);
             var lines = std.mem.splitScalar(u8, data, '\n');
@@ -1237,7 +1258,7 @@ fn dshNewestSession(a: std.mem.Allocator, io: std.Io, root: []const u8, cwd: []c
 }
 
 fn dshReadSession(a: std.mem.Allocator, io: std.Io, path: []const u8) ![]u8 {
-    const data = try std.Io.Dir.cwd().readFileAlloc(io, path, a, @enumFromInt(64 << 20));
+    const data = try std.Io.Dir.cwd().readFileAlloc(io, path, a, @fromBackingInt(@intCast(64 << 20)));
     if (!std.mem.endsWith(u8, path, ".zstd")) return data;
     var in: std.Io.Reader = .fixed(data);
     var z = std.compress.zstd.Decompress.init(&in, &.{}, .{});
@@ -1365,7 +1386,7 @@ fn detectMinimaxCode(a: std.mem.Allocator, io: std.Io, env: *const std.process.E
 
     const config_path = try std.fmt.allocPrint(a, "{s}/config.yaml", .{data_dir});
     const cwd_dir = std.Io.Dir.cwd();
-    if (cwd_dir.readFileAlloc(io, config_path, a, @enumFromInt(1 << 20)) catch null) |data| {
+    if (cwd_dir.readFileAlloc(io, config_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |data| {
         var fields = std.ArrayList(FieldObservation).empty;
         defer fields.deinit(a);
         var lines = std.mem.splitScalar(u8, data, '\n');
@@ -1448,7 +1469,7 @@ fn detectQwen(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.
     if (home.len == 0) return;
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(a, "{s}/.qwen/settings.json", .{home});
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
     defer a.free(data);
 
     // parse top-level JSON: { "model": { "name": "MiniMax-M3" }, "security": { "auth": { "selectedType": "openai" } } }
@@ -1522,7 +1543,7 @@ fn detectOmp(a: std.mem.Allocator, io: std.Io, home: []const u8, d: *Detection) 
     if (home.len == 0) return;
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fs.path.join(a, &.{ home, ".omp/agent/config.yml" });
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
     defer a.free(data);
 
     // omp's config is YAML where parent + child key can be on separate lines: modelRoles: default: minimax-code/MiniMax-M3
@@ -1587,7 +1608,7 @@ fn detectReasonix(a: std.mem.Allocator, io: std.Io, env: *const std.process.Envi
     if (home.len == 0) return;
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fs.path.join(a, &.{ home, ".reasonix/config.toml" });
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
     defer a.free(data);
 
     // Naive parser: scan top-level lines for `default_model = "<value>"`.
@@ -1734,7 +1755,7 @@ fn detectCrushFromDb(a: std.mem.Allocator, io: std.Io, env: *const std.process.E
 fn detectCrushFromCrushJson(a: std.mem.Allocator, io: std.Io, base: []const u8, d: *Detection) !bool {
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fs.path.join(a, &.{ base, "crush.json" });
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return false;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return false;
     defer a.free(data);
     const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return false;
     defer parsed.deinit();
@@ -1883,11 +1904,35 @@ fn detectActiveSessionModel(a: std.mem.Allocator, io: std.Io, db: []const u8, di
 /// newest message in a non-archived session for the quoted `dir_lit`, reading the message `data` JSON and the session row's `model` JSON in one row.
 /// `msg_table` / `sess_table` select the store shape (`session_message`/`session_v2` or `message`/`session`) — both share the `session_id` join and column names.
 fn activeSessionModelFrom(a: std.mem.Allocator, io: std.Io, db: []const u8, dir_lit: []const u8, msg_table: []const u8, sess_table: []const u8) !?ActiveSessionModel {
+    const where = try std.fmt.allocPrint(a, "s.directory={s} AND s.time_archived IS NULL", .{dir_lit});
+    defer a.free(where);
+    return activeSessionModelWhere(a, io, db, msg_table, sess_table, where);
+}
+
+/// Resolve the model for an exact session id, regardless of the current directory.
+/// The shell's `OPENCODE_SESSION_ID` names the session the command belongs to; the cwd
+/// is only a fallback because several sessions can share one directory.
+fn activeSessionModelByID(a: std.mem.Allocator, io: std.Io, db: []const u8, session_id: []const u8) !?ActiveSessionModel {
+    if (db.len == 0 or session_id.len == 0) return null;
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return null;
+    const id_lit = try sqlStringLit(a, session_id);
+    defer a.free(id_lit);
+    const where = try std.fmt.allocPrint(a, "m.session_id={s} AND s.time_archived IS NULL", .{id_lit});
+    defer a.free(where);
+    // v2 store first (opencode ≥ 2.2), then the legacy pair (kilo; the same file keeps the empty legacy tables).
+    if (try activeSessionModelWhere(a, io, db, "session_message", "session_v2", where)) |mm| return mm;
+    if (try activeSessionModelWhere(a, io, db, "message", "session", where)) |mm| return mm;
+    return null;
+}
+
+/// read the newest row matching `where`, preferring the message `data` JSON over the session row's `model` JSON.
+/// `msg_table` / `sess_table` select the store shape; `where` is the complete SQL predicate (caller owns it).
+fn activeSessionModelWhere(a: std.mem.Allocator, io: std.Io, db: []const u8, msg_table: []const u8, sess_table: []const u8, where: []const u8) !?ActiveSessionModel {
     const sql = try std.fmt.allocPrint(a,
         \\SELECT m.data, s.model FROM {s} m JOIN {s} s ON s.id = m.session_id
-        \\WHERE s.directory={s} AND s.time_archived IS NULL
+        \\WHERE {s}
         \\ORDER BY m.time_created DESC LIMIT 1
-    , .{ msg_table, sess_table, dir_lit });
+    , .{ msg_table, sess_table, where });
     defer a.free(sql);
 
     const out = kiloSqliteJson(a, io, db, sql) catch |err| {
@@ -2011,39 +2056,29 @@ fn stripBuildStamp(a: std.mem.Allocator, name: []const u8) []const u8 {
     return a.dupe(u8, name[0..dash]) catch name;
 }
 
-fn detectOpencode(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
-    // opencode doesn't persist current-model in a config file.
-    // The launcher sets OPENCODE_MODEL="<provider>/<model>"; in a real session opencode stores the model in sqlite (`opencode.db`, `session.model` JSON with `providerID`/`id`), so fall back to the latest session when the env var is absent.
-    if (env.get("OPENCODE_MODEL")) |model_full| {
-        if (model_full.len == 0) return;
-        const slash = std.mem.findScalar(u8, model_full, '/');
-        if (slash) |i| {
-            const prov = model_full[0..i];
-            const model_only = model_full[i + 1 ..];
-            d.provider_name = prov;
-            d.provider_label = providerForName(prov) orelse try titleCase(a, prov);
-            try applyProviderMeta(a, d, prov);
-            try applyModel(a, d, model_only, model_full);
-        } else {
-            d.provider_name = "anthropic";
-            d.provider_label = "Anthropic";
-            try applyProviderMeta(a, d, "anthropic");
-            try applyModel(a, d, model_full, model_full);
-        }
-        // opencode has no config file — the OPENCODE_MODEL value lives in raw.env_vars, not in a fake config_file entry.
-        try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "OPENCODE_MODEL", .value = model_full });
-        try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "OPENCODE_MODEL", .value = model_full });
-        return;
+/// apply an OPENCODE_MODEL="<provider>/<model>" marker (the launcher's requested model).
+fn applyOpencodeEnvModel(a: std.mem.Allocator, d: *Detection, model_full: []const u8) !void {
+    const slash = std.mem.findScalar(u8, model_full, '/');
+    if (slash) |i| {
+        const prov = model_full[0..i];
+        const model_only = model_full[i + 1 ..];
+        d.provider_name = prov;
+        d.provider_label = providerForName(prov) orelse try titleCase(a, prov);
+        try applyProviderMeta(a, d, prov);
+        try applyModel(a, d, model_only, model_full);
+    } else {
+        d.provider_name = "anthropic";
+        d.provider_label = "Anthropic";
+        try applyProviderMeta(a, d, "anthropic");
+        try applyModel(a, d, model_full, model_full);
     }
+    // opencode has no config file — the OPENCODE_MODEL value lives in raw.env_vars, not in a fake config_file entry.
+    try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "OPENCODE_MODEL", .value = model_full });
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "OPENCODE_MODEL", .value = model_full });
+}
 
-    // real opencode session: the active session's model in the sqlite store (`~/.local/share/opencode/opencode.db`).
-    // Same schema as kilo's — active = non-archived session for the cwd with the newest message;
-    // model read from that message's data (written at creation time), not the lazily-written session.model column.
-    if (home.len == 0) return;
-    const dir = currentDir(a, io, env) orelse return;
-    const db = try std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" });
-    defer a.free(db);
-    const mm = (try detectActiveSessionModel(a, io, db, dir)) orelse return;
+/// apply a provider + model read from the live opencode session store.
+fn applyOpencodeSessionModel(a: std.mem.Allocator, d: *Detection, db: []const u8, mm: ActiveSessionModel) !void {
     try setProvider(a, d, mm.provider_id);
     try applyModel(a, d, stripBuildStamp(a, mm.model_full), mm.model_full);
     // decision #11: the live session store is the source for both dims.
@@ -2056,6 +2091,39 @@ fn detectOpencode(a: std.mem.Allocator, io: std.Io, env: *const std.process.Envi
     d.raw.session_files = obs;
     try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "session", .name = db, .field = "session.model.providerID", .value = mm.provider_id });
     try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = db, .field = "session.model.id", .value = mm.model_full });
+}
+
+fn detectOpencode(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    // opencode doesn't persist current-model in a config file.
+    // The exact session named by the shell is authoritative. The cwd is only a
+    // fallback: several sessions can share a directory, and the newest message
+    // there may belong to a different model.
+    if (home.len > 0) {
+        const db = try std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" });
+        defer a.free(db);
+        if (env.get("OPENCODE_SESSION_ID")) |session_id| {
+            if (session_id.len > 0) {
+                if (try activeSessionModelByID(a, io, db, session_id)) |mm| {
+                    try applyOpencodeSessionModel(a, d, db, mm);
+                    return;
+                }
+            }
+        }
+        // The launcher's requested model is the next-best marker when the
+        // session store is absent or has not recorded the session yet.
+        if (env.get("OPENCODE_MODEL")) |model_full| {
+            if (model_full.len > 0) try applyOpencodeEnvModel(a, d, model_full);
+            return;
+        }
+        // Last resort: the newest message in a non-archived session for the cwd.
+        const dir = currentDir(a, io, env) orelse return;
+        const mm = (try detectActiveSessionModel(a, io, db, dir)) orelse return;
+        try applyOpencodeSessionModel(a, d, db, mm);
+        return;
+    }
+    if (env.get("OPENCODE_MODEL")) |model_full| {
+        if (model_full.len > 0) try applyOpencodeEnvModel(a, d, model_full);
+    }
 }
 
 /// quote a path into a SQL string literal (single-quote doubling; backslashes normalized to forward slashes on Windows, mirroring detectActiveSessionModel). Caller frees.
@@ -2181,7 +2249,7 @@ fn detectHermes(a: std.mem.Allocator, io: std.Io, env: *const std.process.Enviro
     if (home.len == 0) return;
     const cfg_home = env.get("HERMES_HOME") orelse try std.fmt.allocPrint(a, "{s}/.hermes", .{home});
     const path = try std.fmt.allocPrint(a, "{s}/config.yaml", .{cfg_home});
-    const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return;
+    const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
     var in_model_block = false;
     var model_default: ?[]const u8 = null;
     var model_provider: ?[]const u8 = null;
@@ -2234,30 +2302,144 @@ fn hermesSqliteJson(a: std.mem.Allocator, io: std.Io, db: []const u8, sql: []con
 }
 
 fn detectVibe(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
-    _ = io;
     // vibe's documented override: VIBE_ACTIVE_MODEL=<name> sets the active model without going through the config.
     // Launcher uses this to capture whatever model the user is currently running.
     // Mistral Vibe is a Mistral product, so the underlying provider is Mistral unless the launcher overrides it (VIBE_ACTIVE_PROVIDER).
-    const model_name = env.get("VIBE_ACTIVE_MODEL") orelse return;
-    if (model_name.len == 0) return;
+    if (env.get("VIBE_ACTIVE_MODEL")) |model_name| {
+        if (model_name.len > 0) {
+            const provider_id = env.get("VIBE_ACTIVE_PROVIDER") orelse "mistral";
+            d.provider_name = provider_id;
+            d.provider_label = providerForName(provider_id) orelse "Mistral";
+            try applyProviderMeta(a, d, provider_id);
+            try applyModel(a, d, model_name, model_name);
+
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = provider_id });
+            try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "VIBE_ACTIVE_MODEL", .value = model_name });
+
+            var fields = std.ArrayList(FieldObservation).empty;
+            defer fields.deinit(a);
+            try fields.append(a, .{ .dotted_path = "VIBE_ACTIVE_MODEL", .value = model_name });
+            if (home.len > 0) {
+                const path = try std.fs.path.join(a, &.{ home, ".vibe/config.toml" });
+                const obs = try a.alloc(FileObservation, 1);
+                obs[0] = .{ .path = path, .fields = try fields.toOwnedSlice(a) };
+                d.raw.config_files = obs;
+            }
+            return;
+        }
+    }
+    // Desktop sessions carry no launcher vars (VIBE_SESSION is just an in-Vibe flag): resolve from the live desktop session store instead.
+    try detectVibeFromSessions(a, io, env, home, d);
+}
+
+/// A Vibe Desktop session resolved from the live session store.
+const VibeSessionModel = struct {
+    model: []const u8,
+    /// the meta.json path the model was read from — the evidence claim's source.
+    meta_path: []const u8,
+    cwd_match: bool,
+    mtime: i128,
+};
+
+/// The active model from a unified session meta.json: `config.active_model`, falling back to `config.model_name`; absent/non-string/empty → null.
+fn vibeModelFromMeta(root: std.json.Value) ?[]const u8 {
+    if (root != .object) return null;
+    const config = root.object.get("config") orelse return null;
+    if (config != .object) return null;
+    for ([_][]const u8{ "active_model", "model_name" }) |key| {
+        const v = config.object.get(key) orelse continue;
+        if (v != .string) continue;
+        if (v.string.len == 0) continue;
+        return v.string;
+    }
+    return null;
+}
+
+/// The session's working directory from a unified session meta.json: `environment.working_directory`, falling back to `origin_directory`; absent/non-string/empty → null.
+fn vibeWorkingDirFromMeta(root: std.json.Value) ?[]const u8 {
+    if (root != .object) return null;
+    for ([_][]const u8{ "environment.working_directory", "origin_directory" }) |dotted| {
+        var node = root;
+        var found = true;
+        var it = std.mem.splitScalar(u8, dotted, '.');
+        while (it.next()) |key| {
+            if (node != .object or node.object.get(key) == null) {
+                found = false;
+                break;
+            }
+            node = node.object.get(key).?;
+        }
+        if (found and node == .string and node.string.len > 0) return node.string;
+    }
+    return null;
+}
+
+/// `<session-id>.lock.json` → the session id; anything else (directories like `left-turns`, bare locks, foreign names) → null.
+fn vibeSessionIdFromLockName(name: []const u8) ?[]const u8 {
+    if (!std.mem.endsWith(u8, name, ".lock.json")) return null;
+    const id = name[0 .. name.len - ".lock.json".len];
+    if (id.len == 0) return null;
+    if (std.mem.indexOfAny(u8, id, "/\\") != null) return null;
+    return id;
+}
+
+/// Resolve the model from Vibe Desktop's live session store, read-only.
+/// Ladder (per active-session lock at `~/.vibe/logs/session/active/<id>.lock.json`):
+/// 1. the session whose meta.json working directory matches the current cwd — several desktop windows can be active at once, and the newest message elsewhere may belong to a different model;
+/// 2. otherwise the newest lock by mtime (same convention as the dsh resolver).
+/// The meta.json `config.active_model` is the session's model (falling back to `config.model_name`).
+/// Mistral Vibe is a Mistral product, so the underlying provider is Mistral unless the launcher override (VIBE_ACTIVE_PROVIDER) pins another.
+/// Partial/absent → the caller leaves the dims unresolved (never-guess).
+fn detectVibeFromSessions(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    if (home.len == 0) return;
+    const active_dir = try std.fs.path.join(a, &.{ home, ".vibe/logs/session/active" });
+    const cwd_dir = std.Io.Dir.cwd();
+    var dir = cwd_dir.openDir(io, active_dir, .{ .iterate = true }) catch return;
+    defer dir.close(io);
+
+    const cwd = currentDir(a, io, env);
+    var best: ?VibeSessionModel = null;
+    var it = dir.iterate();
+    while (it.next(io) catch null) |ent| {
+        if (ent.kind != .file) continue;
+        const session_id = vibeSessionIdFromLockName(ent.name) orelse continue;
+        const meta_path = try std.fmt.allocPrint(a, "{s}/.vibe/logs/session/unified/{s}/meta.json", .{ home, session_id });
+        const data = cwd_dir.readFileAlloc(io, meta_path, a, @fromBackingInt(@intCast(1 << 20))) catch continue;
+        defer a.free(data);
+        const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch continue;
+        defer parsed.deinit();
+        const model = vibeModelFromMeta(parsed.value) orelse continue;
+        const working = vibeWorkingDirFromMeta(parsed.value);
+        const cwd_match = cwd != null and working != null and std.mem.eql(u8, cwd.?, working.?);
+        const lock_path = try std.fmt.allocPrint(a, "{s}/{s}", .{ active_dir, ent.name });
+        const mtime: i128 = if (cwd_dir.statFile(io, lock_path, .{})) |st| st.mtime.nanoseconds else |_| 0;
+        const wins = best == null or
+            (cwd_match and !best.?.cwd_match) or
+            (cwd_match == best.?.cwd_match and mtime > best.?.mtime);
+        if (wins) {
+            best = .{ .model = model, .meta_path = meta_path, .cwd_match = cwd_match, .mtime = mtime };
+        }
+    }
+    const session = best orelse return;
+
     const provider_id = env.get("VIBE_ACTIVE_PROVIDER") orelse "mistral";
     d.provider_name = provider_id;
     d.provider_label = providerForName(provider_id) orelse "Mistral";
     try applyProviderMeta(a, d, provider_id);
-    try applyModel(a, d, model_name, model_name);
+    try applyModel(a, d, session.model, session.model);
 
-    try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = provider_id });
-    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "env", .name = "VIBE_ACTIVE_MODEL", .value = model_name });
-
+    if (env.get("VIBE_ACTIVE_PROVIDER")) |p| {
+        try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "VIBE_ACTIVE_PROVIDER", .value = p });
+    }
+    // decision #11: the live session store is the source for both dims — the model is read from meta.json, the provider is the Mistral-product default derived from that same read (the store carries no provider field of its own).
     var fields = std.ArrayList(FieldObservation).empty;
     defer fields.deinit(a);
-    try fields.append(a, .{ .dotted_path = "VIBE_ACTIVE_MODEL", .value = model_name });
-    if (home.len > 0) {
-        const path = try std.fs.path.join(a, &.{ home, ".vibe/config.toml" });
-        const obs = try a.alloc(FileObservation, 1);
-        obs[0] = .{ .path = path, .fields = try fields.toOwnedSlice(a) };
-        d.raw.config_files = obs;
-    }
+    try fields.append(a, .{ .dotted_path = "config.active_model", .value = session.model });
+    const obs = try a.alloc(FileObservation, 1);
+    obs[0] = .{ .path = session.meta_path, .fields = try fields.toOwnedSlice(a) };
+    d.raw.session_files = obs;
+    try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "session", .name = session.meta_path, .field = "config.active_model", .value = provider_id });
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = session.meta_path, .field = "config.active_model", .value = session.model });
 }
 
 fn detectPi(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
@@ -2282,7 +2464,7 @@ fn detectPi(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Ma
     if (home.len == 0) return;
     const cwd_dir = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(a, "{s}/.pi/agent/settings.json", .{home});
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 20)) catch return;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
     defer a.free(data);
 
     const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return;
@@ -2335,7 +2517,7 @@ fn zcodeCustomProviderFromConfig(a: std.mem.Allocator, io: std.Io, home: []const
     if (key.len == 0) return null;
     const cwd_dir = std.Io.Dir.cwd();
     const path = std.fmt.allocPrint(a, "{s}/.zcode/v2/config.json", .{home}) catch return null;
-    const data = cwd_dir.readFileAlloc(io, path, a, @enumFromInt(1 << 22)) catch return null;
+    const data = cwd_dir.readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 22))) catch return null;
     const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return null;
     defer parsed.deinit();
     if (parsed.value != .object) return null;
@@ -2542,7 +2724,7 @@ fn detectZcode(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ
     const settings_path = try std.fmt.allocPrint(a, "{s}/.zcode/v2/setting.json", .{home});
     var config_fields = std.ArrayList(FieldObservation).empty;
     defer config_fields.deinit(a);
-    if (cwd_dir.readFileAlloc(io, settings_path, a, @enumFromInt(1 << 20)) catch null) |sdata| {
+    if (cwd_dir.readFileAlloc(io, settings_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |sdata| {
         if (std.json.parseFromSlice(std.json.Value, a, sdata, .{}) catch null) |parsed| {
             defer parsed.deinit();
             if (parsed.value == .object) {
@@ -2641,7 +2823,7 @@ fn detectAutoClaw(a: std.mem.Allocator, io: std.Io, env: *const std.process.Envi
         agent_id = if (std.mem.findScalar(u8, rest, ':')) |i| rest[0..i] else rest;
         if (full_key.len > 0 and agent_id.len > 0) {
             const store_path = try std.fmt.allocPrint(a, "{s}/agents/{s}/sessions/sessions.json", .{ state, agent_id });
-            if (cwd_dir.readFileAlloc(io, store_path, a, @enumFromInt(1 << 20)) catch null) |sdata| {
+            if (cwd_dir.readFileAlloc(io, store_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |sdata| {
                 defer a.free(sdata);
                 if (std.json.parseFromSlice(std.json.Value, a, sdata, .{}) catch null) |parsed| {
                     defer parsed.deinit();
@@ -2659,7 +2841,7 @@ fn detectAutoClaw(a: std.mem.Allocator, io: std.Io, env: *const std.process.Envi
         }
     }
     if (session_file) |sf| {
-        if (cwd_dir.readFileAlloc(io, sf, a, @enumFromInt(1 << 25)) catch null) |data| {
+        if (cwd_dir.readFileAlloc(io, sf, a, @fromBackingInt(@intCast(1 << 25))) catch null) |data| {
             defer a.free(data);
             // scan BACKWARDS — the newest assistant record sits at the tail of the append-only transcript (the detectZcode idiom).
             var lines = std.mem.splitBackwardsScalar(u8, data, '\n');
@@ -2718,7 +2900,7 @@ fn detectAutoClaw(a: std.mem.Allocator, io: std.Io, env: *const std.process.Envi
     var base_url_field: ?[]const u8 = null;
     var config_fields = std.ArrayList(FieldObservation).empty;
     defer config_fields.deinit(a);
-    if (cwd_dir.readFileAlloc(io, cfg_path, a, @enumFromInt(1 << 20)) catch null) |cdata| {
+    if (cwd_dir.readFileAlloc(io, cfg_path, a, @fromBackingInt(@intCast(1 << 20))) catch null) |cdata| {
         defer a.free(cdata);
         if (std.json.parseFromSlice(std.json.Value, a, cdata, .{}) catch null) |parsed| {
             defer parsed.deinit();
@@ -3159,7 +3341,7 @@ fn zedThreadBlobModel(a: std.mem.Allocator, io: std.Io, db: []const u8, id: []co
 fn zedReadSettings(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8) !?ZedSettings {
     const dir = (try zedConfigDir(a, env, home)) orelse return null;
     const path = try std.fmt.allocPrint(a, "{s}/settings.json", .{dir});
-    const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @enumFromInt(1 << 22)) catch return null;
+    const data = std.Io.Dir.cwd().readFileAlloc(io, path, a, @fromBackingInt(@intCast(1 << 22))) catch return null;
     const root = zedParseJsonc(a, data) orelse return null;
     if (root != .object) return null;
     var settings = ZedSettings{ .path = path };
@@ -3277,6 +3459,95 @@ fn appendZedConfigObservation(a: std.mem.Allocator, d: *Detection, path: []const
     try obs_list.appendSlice(a, d.raw.config_files);
     try obs_list.append(a, obs_slice[0]);
     d.raw.config_files = try obs_list.toOwnedSlice(a);
+}
+
+/// fold a Freehand session config's transport field + `api_base` onto the canonical provider id it actually names.
+/// `provider` is the transport (`openai-responses` | `openai-chat` | `anthropic` | `copilot`), not the provider: the endpoint
+/// host is the identity (the providerForBaseUrl precedent — an OpenRouter preset records provider `openai-chat` with an
+/// `openrouter.ai` base, a Gemini preset the same transport with `generativelanguage.googleapis.com`), so a known host wins.
+/// A host no fold names falls back to the transport's own provider (`anthropic` → anthropic, `openai-responses` → openai,
+/// `copilot` → github-copilot); `openai-chat` alone names no provider and resolves null (never-guess).
+fn freehandProviderId(provider_field: []const u8, api_base: []const u8) ?[]const u8 {
+    if (api_base.len > 0) {
+        if (providerForBaseUrl(api_base)) |found| return found;
+        if (std.mem.indexOf(u8, api_base, "generativelanguage.googleapis.com") != null) return "google";
+        if (std.mem.indexOf(u8, api_base, "aiplatform.googleapis.com") != null) return "google-vertex";
+        if (std.mem.indexOf(u8, api_base, "amazonaws.com") != null) return "amazon-bedrock";
+        if (std.mem.indexOf(u8, api_base, ".ai.azure.com") != null) return "azure-foundry";
+    }
+    if (std.mem.eql(u8, provider_field, "anthropic")) return "anthropic";
+    if (std.mem.eql(u8, provider_field, "openai-responses")) return "openai";
+    if (std.mem.eql(u8, provider_field, "copilot")) return "github-copilot";
+    return null;
+}
+
+/// Freehand detection (read-only). Ladder, most-specific first:
+/// 1. `$FREEHAND_SESSION/config.json` — the running session's own config (`provider` transport, `model`, `api_base`), written
+///    into the session directory at creation and reloaded per turn; FREEHAND_SESSION is set into every bash tool's env by the
+///    runtime, so a live `identify` always finds it. The service-facing keys (`auth`, `api_key_env`) are never read or recorded.
+/// 2. `$FREEHAND_HOME/config.json` (or `~/.freehand/config.json`) — the top-level `provider`/`model`/`api_base` mirror the
+///    defaults new sessions copy, so an ancestry-only match (env stripped) still resolves the configured pair.
+/// The provider dim folds via `freehandProviderId` (endpoint host first, then the transport); the Copilot transport's generic
+/// `auto` selector folds to copilotfusion inside this session only (the detectCopilot precedent).
+/// A missing/unreadable file or a null model leaves the dims unresolved (never-guess) — detection stays honest partial.
+fn detectFreehand(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    const cwd_dir = std.Io.Dir.cwd();
+    var path: ?[]const u8 = null;
+    var from_session = false;
+    if (env.get("FREEHAND_SESSION")) |sd| {
+        if (sd.len > 0) {
+            path = try std.fs.path.join(a, &.{ sd, "config.json" });
+            from_session = true;
+        }
+    }
+    if (path == null) {
+        const fh_home = env.get("FREEHAND_HOME") orelse (if (home.len > 0) try std.fmt.allocPrint(a, "{s}/.freehand", .{home}) else return);
+        if (fh_home.len == 0) return;
+        path = try std.fs.path.join(a, &.{ fh_home, "config.json" });
+    }
+    const cfg_path = path.?;
+    const data = cwd_dir.readFileAlloc(io, cfg_path, a, @fromBackingInt(@intCast(1 << 20))) catch return;
+    defer a.free(data);
+    const parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch return;
+    defer parsed.deinit();
+    if (parsed.value != .object) return;
+    const root = parsed.value.object;
+
+    const model = jstr(root, "model") orelse return;
+    if (model.len == 0) return;
+    const provider_field = jstr(root, "provider") orelse "";
+    const api_base = jstr(root, "api_base") orelse "";
+
+    var fields = std.ArrayList(FieldObservation).empty;
+    defer fields.deinit(a);
+    try fields.append(a, .{ .dotted_path = "model", .value = model });
+    if (provider_field.len > 0) try fields.append(a, .{ .dotted_path = "provider", .value = provider_field });
+    if (api_base.len > 0) try fields.append(a, .{ .dotted_path = "api_base", .value = api_base });
+    const fields_slice = try fields.toOwnedSlice(a);
+    if (from_session) {
+        const obs = try a.alloc(FileObservation, 1);
+        obs[0] = .{ .path = cfg_path, .fields = fields_slice };
+        d.raw.session_files = obs;
+    } else {
+        const obs = try a.alloc(FileObservation, 1);
+        obs[0] = .{ .path = cfg_path, .fields = fields_slice };
+        d.raw.config_files = obs;
+    }
+
+    const prov = freehandProviderId(provider_field, api_base);
+    if (prov) |pn| {
+        try setProvider(a, d, pn);
+        // the evidence value is the endpoint the provider was folded from when the host decided it, else the transport field itself.
+        const host_decided = freehandProviderId("", api_base) != null;
+        const ev_field: []const u8 = if (host_decided) "api_base" else "provider";
+        const ev_value: []const u8 = if (host_decided) api_base else provider_field;
+        if (ev_value.len > 0) {
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = if (from_session) "session" else "config", .name = cfg_path, .field = ev_field, .value = ev_value });
+        }
+    }
+    const model_id = if (prov != null and std.mem.eql(u8, prov.?, "github-copilot")) copilotFusionModelId(model) else model;
+    try applyModel(a, d, model_id, model);
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = if (from_session) "session" else "config", .name = cfg_path, .field = "model", .value = model });
 }
 
 /// the ladder: resolve one closed axis from its training value and its setting value.
@@ -3967,6 +4238,15 @@ pub fn buildJson(a: std.mem.Allocator, d: *const Detection, buf: *std.ArrayList(
     try buf.appendSlice(a, "\n");
 }
 
+/// emit one compact canonical JSON object per line, for the multi-agent modes.
+pub fn buildJsonLine(a: std.mem.Allocator, d: *const Detection, buf: *std.ArrayList(u8)) !void {
+    const cooked = try buildCooked(a, d);
+    const json_bytes = try std.json.Stringify.valueAlloc(a, cooked, .{});
+    defer a.free(json_bytes);
+    try buf.appendSlice(a, json_bytes);
+    try buf.append(a, '\n');
+}
+
 /// convert `[]const []const u8` into a `std.json.Value` array of strings.
 pub fn stringListValue(a: std.mem.Allocator, items: []const []const u8) std.json.Value {
     var arr: std.json.Value = .{ .array = std.json.Array.init(a) };
@@ -4233,55 +4513,183 @@ pub fn redactPaths(a: std.mem.Allocator, s: []const u8, project: []const u8, hom
 
 // ============================================================================ output
 
-pub const usage =
-    \\agent-detect — infer the harness, provider, and model of the current agent session
+pub const aboutHelp =
+    \\ABOUT:
+    \\Infer the harness, provider, and model of the current agent session, and query the rule registry that decides identity and reciprocity.
     \\
-    \\usage:
-    \\  agent-detect <action> [options]
-    \\
-    \\actions:
-    \\  identify       print the detection report as JSON (harness, provider, model, policy)
-    \\  found          print what the detection ladder observed, as JSON
-    \\  explain        print why the determination resolved as it did — reasons and
-    \\                 remediation actions, as JSON
-    \\  trailer        print a commit trailer — requires a subtype (see `trailer help`)
-    \\                   co-author     Co-authored-by: (Bevry commits.md)
-    \\                   assisted-by   Assisted-by:   (e.g. GCC AI policy)
-    \\  check-reciprocal  check reciprocity compliance with Bevry's AI policy
-    \\  index          the rule index and the entity views — the search view,
-    \\                 agent/harness/provider/model views, and the --web deep
-    \\                 links (see `index --help`; `registry` aliases it)
-    \\  help           this help (also --help, -h, or no arguments)
-    \\  version        print the version (also --version, -V)
-    \\
-    \\options:
-    \\  --harness=H --provider=P --model=M
-    \\                 resolve the action from the rule tables instead of live
-    \\                 detection (all three together, or none)
-    \\  --web / --no-web · --json / --no-json
-    \\                 index only: --web also opens the site (JSON prints by
-    \\                 default; --no-json prints nothing)
-    \\
-    \\examples:
-    \\  agent-detect identify
-    \\  agent-detect found
-    \\  agent-detect explain
-    \\  agent-detect trailer co-author
-    \\  agent-detect trailer assisted-by
-    \\  agent-detect check-reciprocal
-    \\  agent-detect index
-    \\  agent-detect index agent cline-chutes-glm51
-    \\  agent-detect index harness cline --free
-    \\  agent-detect identify --harness=kilo --provider=deepseek --model=deepseek-v4-flash
-    \\
-    \\exit codes:
-    \\  check-reciprocal: 0 is reciprocal · 10 not reciprocal · 9 undeterminable ·
-    \\  8 undetectable · 7 unknown agent; index: 0 ok · 7 unknown agent or dim ·
-    \\  14 found, filtered out; others: 0 ok · 2 unrecognised argument ·
-    \\  3 conflicting argument · 4 missing required arguments · 8 undetectable.
-    \\  Full registry: DESIGN.md "exit status registry".
     \\
 ;
+
+pub const usageHelp =
+    \\USAGE:
+    \\`agent-detect [...options] <action> [...arguments]`
+    \\
+    \\
+;
+
+pub const optionsHelp =
+    \\OPTIONS:
+    \\--help | -h | help
+    \\    Show this help information.
+    \\--version | -V | version
+    \\    Print the agent-detect version.
+    \\
+    \\ACTIONS:
+    \\
+;
+
+pub const identifyAction =
+    \\& identify [...dims] [...modes]
+    \\    Print the canonical detection report as JSON: harness, provider, model, policy fields, and the resolved agent id.
+    \\
+    \\
+;
+
+pub const foundAction =
+    \\& found [...dims]
+    \\    Print what the detection ladder observed, as JSON. Emits the observation trail even when identity is incomplete (the exit status mirrors the state).
+    \\
+    \\
+;
+
+pub const explainAction =
+    \\& explain [...dims]
+    \\    Print why the determination resolved as it did: per-entity reasons, judged values, sources, and remediation actions, as JSON.
+    \\
+    \\
+;
+
+pub const trailerAction =
+    \\& trailer <type:co-author|assisted-by> [...dims] [...modes]
+    \\    Print a commit or post trailer for the detected agent, requires a type:
+    \\    co-author
+    \\        Outputs: `Co-authored-by: ...` for git commits (e.g. `bevry-vibes/skills#commits.md`).
+    \\    assisted-by
+    \\        Outputs: `Assisted-by: ...` for issue-tracker posts: issues, pull requests, discussions, and comments (e.g. the GCC AI policy).
+    \\
+    \\
+;
+
+pub const checkReciprocalAction =
+    \\& check-reciprocal [...dims]
+    \\    Check reciprocity compliance with Bevry's AI policy. Prints "is reciprocal" (exit [0]) or "not reciprocal" (exit [10]).
+    \\
+    \\
+;
+
+pub const indexAction =
+    \\& index|registry|web [...dims] [...arguments]
+    \\    Output the rule index, or the rule for the selected entity and the ids of its associated dims.
+    \\
+    \\    agent <agent> | --agent=<agent> | harness <harness> | provider <provider> | model <model>
+    \\        Output for this specific entity (one dim).
+    \\    --harness=<harness> | --provider=<provider> | --model=<model>
+    \\        Output for this specific entity (one dim), or its agent combination (three dims).
+    \\        ! Two dims are a conflict.
+    \\
+    \\    These filters narrow the search view; on an entity view they gate it, and a filtered-out entity fails with exit [14].
+    \\    --[no-]free
+    \\        If enabled, require membership in the free axis (<provider_map_to_free_models>).
+    \\        If disabled, require non-membership.
+    \\        If omitted, do not filter.
+    \\    --[no-]reciprocal
+    \\        If enabled, require the reciprocity of record.
+    \\        If disabled, require non-reciprocity.
+    \\        If omitted, do not filter.
+    \\    --platform=<platform:darwin|macos|linux|windows>
+    \\        Captured on that platform. Aliases normalise like the site's `?platform=`.
+    \\    --email=<email>
+    \\        The trailer email of record (an agent's is its `id@local`).
+    \\    --search=<query>
+    \\        Site-side free text; passed through to the deep link.
+    \\
+    \\    Index prints JSON by default.
+    \\    --[no-]web
+    \\        If enabled, also open the equivalent site route.
+    \\        If disabled or omitted, do not open.
+    \\    --[no-]json
+    \\        If enabled or omitted, print JSON.
+    \\        If disabled, print nothing: exit status only. A filtered-out entity's STDERR explanation always prints.
+    \\
+    \\
+;
+
+pub const dimsHelp =
+    \\DIMS OPTIONS:
+    \\Name a harness, provider, or model. Each accepts its canonical id, name, or label; case and punctuation are normalised, so `kimicode`, `Kimi Code`, and `kimi-code` resolve alike. Model names may carry a provider namespace.
+    \\
+    \\--harness=<harness>
+    \\    Harness id, name, or label.
+    \\--provider=<provider>
+    \\    Provider id, name, or label.
+    \\--model=<model>
+    \\    Model id, name, or label.
+    \\
+    \\For identify, found, explain, trailer, and check-reciprocal, supply all three together to resolve that agent from the rule tables instead of live detection, or supply none for live detection. One or two are incomplete and fail (exit [4]). On index, dims name entities or act as filters; see index.
+    \\
+    \\
+;
+
+pub const modesHelp =
+    \\MODES OPTIONS:
+    \\Identify and trailer only. They control which agents the action reports.
+    \\
+    \\--latest
+    \\    The agent of the latest message in the current session. The default when no mode flag is given.
+    \\--all
+    \\    Every agent observed in the current session, in first-observed order. Distinct agents only; duplicates collapse.
+    \\--agents=...<agent-id>
+    \\    An explicit ordered list of agent ids, split on commas. Order is preserved, duplicates are repeated, and the session is not read. Each id is `<harness>-<provider>-<model>`; the trailer-email form `id@local` is accepted. Repeat the flag to append more ids. With <all> or <agents>, identify prints JSONL (one compact JSON object per line) and trailer prints one line per agent. <agents> processes left to right, keeps the successful prefix, and exits with the first failure.
+    \\! [...dims], <agents>, <all> and <latest> are mutually exclusive.
+    \\
+    \\
+;
+
+pub const exitStatusesHelp =
+    \\EXIT STATUSES:
+    \\[0]  success
+    \\[1]  unrecognised error (unexpected/unclassified)
+    \\[2]  unrecognised argument (unknown action, flag, or token for the selected action)
+    \\[3]  conflicting argument (two recognised tokens that cannot be combined)
+    \\[4]  missing required arguments
+    \\[5]  incompatible environment refusing run
+    \\[6]  incomplete environment preventing run (e.g. missing sqlite3)
+    \\[7]  missing specified agent (unknown dims or agent id)
+    \\[8]  unable to detect unspecified agent (live detection incomplete)
+    \\[9]  agent data incomplete to make a determination
+    \\[10] agent data complete and requirement failed
+    \\[11] out of memory
+    \\[12] index store error (maintainer build)
+    \\[13] filesystem I/O error (maintainer build)
+    \\[14] found, filtered out (index entity view)
+    \\
+    \\Full registry under `exit status registry` inside `DESIGN.md`
+    \\
+    \\
+;
+
+pub const examplesHelp =
+    \\EXAMPLES:
+    \\`agent-detect identify`
+    \\    Identify the agent of the current session from live detection.
+    \\`agent-detect identify --harness=opencode --provider=opencode-go --model=glm-5.3-flash`
+    \\    Resolve that agent from the rule tables.
+    \\`agent-detect identify --all`
+    \\    List every agent observed in the current session.
+    \\`agent-detect trailer co-author`
+    \\    Print the Co-authored-by trailer for the current agent.
+    \\`agent-detect trailer assisted-by --all`
+    \\    Print one Assisted-by line for every agent in the current session.
+    \\`agent-detect check-reciprocal`
+    \\    Check the current agent against Bevry's AI policy.
+    \\`agent-detect index`
+    \\    Print the rule index.
+    \\`agent-detect index --harness=opencode --provider=opencode-go --model=glm-5.3-flash`
+    \\    Print the rule for that agent.
+    \\
+;
+
+pub const usage = aboutHelp ++ usageHelp ++ optionsHelp ++ identifyAction ++ foundAction ++ explainAction ++ trailerAction ++ checkReciprocalAction ++ indexAction ++ dimsHelp ++ modesHelp ++ exitStatusesHelp ++ examplesHelp;
 
 pub const trailerUsage =
     \\agent-detect trailer — print a commit trailer for the detected agent
@@ -4716,6 +5124,265 @@ fn detectClaudeCode(a: std.mem.Allocator, io: std.Io, env: *const std.process.En
     d.raw.session_files = try appendFileObservation(a, d.raw.session_files, .{ .path = path, .fields = fields });
 }
 
+const AgentPair = struct {
+    provider: []const u8,
+    model: []const u8,
+    first: i64 = 0, // first-observed timestamp from the session store (ties sort by agent_id)
+};
+
+/// Resolve one explicit `<harness>-<provider>-<model>` agent id, accepting the trailer-email `@local` form.
+pub fn resolveAgentId(a: std.mem.Allocator, raw: []const u8) !?Detection {
+    const trimmed = std.mem.trim(u8, raw, " \t\r\n");
+    if (trimmed.len == 0) return null;
+    const lower = try std.ascii.allocLowerString(a, trimmed);
+    const id = if (std.mem.endsWith(u8, lower, "@local")) lower[0 .. lower.len - "@local".len] else lower;
+    var segs: [3][]const u8 = undefined;
+    var count: usize = 0;
+    var start: usize = 0;
+    for (id, 0..) |c, i| {
+        if (c == '-') {
+            if (i == start or count >= 2) return null;
+            segs[count] = id[start..i];
+            count += 1;
+            start = i + 1;
+        } else if (!std.ascii.isAlphanumeric(c)) {
+            return null;
+        }
+    }
+    if (start >= id.len or count != 2) return null;
+    segs[2] = id[start..];
+    return resolveRecipe(a, segs[0], segs[1], segs[2]);
+}
+
+fn oneDetection(a: std.mem.Allocator, base: *const Detection) ![]Detection {
+    const out = try a.alloc(Detection, 1);
+    out[0] = base.*;
+    return out;
+}
+
+/// Copy the base detection's harness/instance fields and apply one observed provider/model pair.
+pub fn detectionForPair(a: std.mem.Allocator, base: *const Detection, provider: []const u8, model_raw: []const u8) !Detection {
+    var d = base.*;
+    d.provider_name = null;
+    d.provider_label = null;
+    d.provider_id = null;
+    d.provider_closed_training = null;
+    d.provider_open_training = null;
+    d.provider_reciprocity_scandal = false;
+    d.provider_reciprocity = null;
+    d.model_name = null;
+    d.model_label = null;
+    d.model_short_title = null;
+    d.model_id = null;
+    d.model_openness = null;
+    d.model_license = null;
+    d.model_open_training = null;
+    d.model_closed_training = null;
+    d.model_reciprocity = null;
+    d.agent_id = null;
+    d.trailer = null;
+    try setProvider(a, &d, provider);
+    const stripped = stripBuildStamp(a, model_raw);
+    try applyModel(a, &d, stripped, model_raw);
+    d.harness_reciprocity = harnessReciprocityOf(&d);
+    d.provider_reciprocity = providerReciprocityOf(&d);
+    d.model_reciprocity = modelReciprocityOf(&d);
+    d.reciprocal = computeReciprocal(&d);
+    d.trailer = try buildTrailerLine(a, &d, "Co-authored-by");
+    return d;
+}
+
+fn appendPairsFromJson(a: std.mem.Allocator, pairs: *std.ArrayList(AgentPair), bytes: []const u8) !void {
+    const parsed = std.json.parseFromSlice(std.json.Value, a, bytes, .{}) catch return;
+    if (parsed.value != .array) return;
+    for (parsed.value.array.items) |row| {
+        if (row != .object) continue;
+        const obj = row.object;
+        const provider = jstr(obj, "provider") orelse continue;
+        const model_name = jstr(obj, "model") orelse continue;
+        if (provider.len == 0 or model_name.len == 0) continue;
+        const first = jint(obj, "first") orelse 0;
+        try pairs.append(a, .{ .provider = provider, .model = model_name, .first = first });
+    }
+}
+
+/// Run one history query and append its pairs; a missing table pair or unreadable store is
+/// a local "no history" (the base detection stays the single result), never a hard failure.
+fn appendPairsFromDb(a: std.mem.Allocator, io: std.Io, db: []const u8, pairs: *std.ArrayList(AgentPair), sql: []const u8) !void {
+    const out = kiloSqliteJson(a, io, db, sql) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return,
+    };
+    try appendPairsFromJson(a, pairs, out);
+}
+
+fn firstStringField(a: std.mem.Allocator, bytes: []const u8, field: []const u8) ?[]const u8 {
+    const parsed = std.json.parseFromSlice(std.json.Value, a, bytes, .{}) catch return null;
+    if (parsed.value != .array) return null;
+    if (parsed.value.array.items.len == 0) return null;
+    const row = parsed.value.array.items[0];
+    if (row != .object) return null;
+    return jstr(row.object, field);
+}
+
+fn activeSessionId(a: std.mem.Allocator, io: std.Io, db: []const u8, dir: []const u8, v2: bool) !?[]const u8 {
+    const lit = try sqlStringLit(a, dir);
+    const sql = if (v2)
+        try std.fmt.allocPrint(a, "SELECT id FROM session_v2 WHERE directory={s} AND time_archived IS NULL ORDER BY (SELECT MAX(m.time_created) FROM session_message m WHERE m.session_id=session_v2.id) DESC LIMIT 1", .{lit})
+    else
+        try std.fmt.allocPrint(a, "SELECT id FROM session WHERE directory={s} AND time_archived IS NULL ORDER BY (SELECT MAX(m.time_created) FROM message m WHERE m.session_id=session.id) DESC LIMIT 1", .{lit});
+    const out = kiloSqliteJson(a, io, db, sql) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return null, // missing table pair / unreadable store — try the other shape
+    };
+    return firstStringField(a, out, "id");
+}
+
+fn pairsToDetections(a: std.mem.Allocator, io: std.Io, base: *const Detection, harness: []const u8, pairs: []const AgentPair) ![]Detection {
+    if (pairs.len == 0) return oneDetection(a, base);
+    const Resolved = struct { first: i64, d: Detection };
+    var seen = std.StringHashMap(void).init(a);
+    var resolved: std.ArrayList(Resolved) = .empty;
+    for (pairs) |pair| {
+        const model = stripBuildStamp(a, pair.model);
+        if ((try resolveRecipe(a, harness, pair.provider, model)) == null) {
+            const h = rules.canonicalFilterDim(a, rules.HarnessRule, &rules.rulesForHarnesses, harness) orelse harness;
+            const pr = rules.canonicalFilterDim(a, rules.ProviderRule, &rules.rulesForProviders, pair.provider) orelse pair.provider;
+            const m = rules.canonicalFilterDim(a, rules.ModelRule, &rules.rulesForModels, model) orelse model;
+            writeMissingSpecifiedAgent(io, h, pr, m);
+            return error.UnknownSessionAgent;
+        }
+        const d = try detectionForPair(a, base, pair.provider, pair.model);
+        const key = d.agent_id orelse try std.fmt.allocPrint(a, "{s}\x00{s}", .{ pair.provider, pair.model });
+        if (seen.contains(key)) continue;
+        try seen.put(key, {});
+        try resolved.append(a, .{ .first = pair.first, .d = d });
+    }
+    if (resolved.items.len == 0) return oneDetection(a, base);
+    std.mem.sort(Resolved, resolved.items, {}, struct {
+        fn lessThan(_: void, x: Resolved, y: Resolved) bool {
+            if (x.first != y.first) return x.first < y.first;
+            const xid = x.d.agent_id orelse "";
+            const yid = y.d.agent_id orelse "";
+            return std.mem.lessThan(u8, xid, yid);
+        }
+    }.lessThan);
+    const out = try a.alloc(Detection, resolved.items.len);
+    for (resolved.items, 0..) |item, i| out[i] = item.d;
+    return out;
+}
+
+fn collectOpencodeAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const home = env.get("HOME") orelse env.get("USERPROFILE") orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const sid = env.get("OPENCODE_SESSION_ID") orelse
+        (try activeSessionId(a, io, db, dir, true)) orelse
+        (try activeSessionId(a, io, db, dir, false)) orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    const v2_sql = try std.fmt.allocPrint(a,
+        \\SELECT json_extract(data,'$.model.providerID') AS provider,
+        \\  json_extract(data,'$.model.id') AS model,
+        \\  MIN(time_created) AS first
+        \\FROM session_message
+        \\WHERE session_id={s} AND type='assistant'
+        \\  AND json_extract(data,'$.model.id') IS NOT NULL
+        \\  AND json_extract(data,'$.model.providerID') IS NOT NULL
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    try appendPairsFromDb(a, io, db, &pairs, v2_sql);
+    if (pairs.items.len == 0) {
+        const legacy_sql = try std.fmt.allocPrint(a,
+            \\SELECT json_extract(data,'$.providerID') AS provider,
+            \\  json_extract(data,'$.modelID') AS model,
+            \\  MIN(time_created) AS first
+            \\FROM message
+            \\WHERE session_id={s} AND json_extract(data,'$.role')='assistant'
+            \\  AND json_extract(data,'$.modelID') IS NOT NULL
+            \\  AND json_extract(data,'$.providerID') IS NOT NULL
+            \\GROUP BY 1,2 ORDER BY first, provider, model
+        , .{lit});
+        try appendPairsFromDb(a, io, db, &pairs, legacy_sql);
+    }
+    return pairsToDetections(a, io, base, base.harness_name orelse "opencode", pairs.items);
+}
+
+fn collectKiloAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const home = env.get("HOME") orelse env.get("USERPROFILE") orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ home, ".local/share/kilo/kilo.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const sid = (try activeSessionId(a, io, db, dir, false)) orelse
+        (try activeSessionId(a, io, db, dir, true)) orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    const sql = try std.fmt.allocPrint(a,
+        \\SELECT json_extract(data,'$.providerID') AS provider,
+        \\  json_extract(data,'$.modelID') AS model,
+        \\  MIN(time_created) AS first
+        \\FROM message
+        \\WHERE session_id={s} AND json_extract(data,'$.role')='assistant'
+        \\  AND json_extract(data,'$.modelID') IS NOT NULL
+        \\  AND json_extract(data,'$.providerID') IS NOT NULL
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    try appendPairsFromDb(a, io, db, &pairs, sql);
+    if (pairs.items.len == 0) {
+        const v2_sql = try std.fmt.allocPrint(a,
+            \\SELECT json_extract(data,'$.model.providerID') AS provider,
+            \\  json_extract(data,'$.model.id') AS model,
+            \\  MIN(time_created) AS first
+            \\FROM session_message
+            \\WHERE session_id={s} AND type='assistant'
+            \\  AND json_extract(data,'$.model.id') IS NOT NULL
+            \\  AND json_extract(data,'$.model.providerID') IS NOT NULL
+            \\GROUP BY 1,2 ORDER BY first, provider, model
+        , .{lit});
+        try appendPairsFromDb(a, io, db, &pairs, v2_sql);
+    }
+    return pairsToDetections(a, io, base, base.harness_name orelse "kilo", pairs.items);
+}
+
+fn collectCrushAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const env = init.environ_map;
+    const io = init.io;
+    const dir = currentDir(a, io, env) orelse return oneDetection(a, base);
+    const db = try std.fs.path.join(a, &.{ dir, ".crush/crush.db" });
+    if (std.Io.Dir.cwd().statFile(io, db, .{})) |_| {} else |_| return oneDetection(a, base);
+    const sid_row = try kiloSqliteJson(a, io, db, "SELECT session_id AS id FROM messages ORDER BY created_at DESC LIMIT 1");
+    const sid = firstStringField(a, sid_row, "id") orelse return oneDetection(a, base);
+    const lit = try sqlStringLit(a, sid);
+    const sql = try std.fmt.allocPrint(a,
+        \\SELECT COALESCE(provider,'') AS provider,
+        \\  COALESCE(model,'') AS model,
+        \\  MIN(created_at) AS first
+        \\FROM messages
+        \\WHERE session_id={s} AND role='assistant'
+        \\  AND COALESCE(provider,'') != ''
+        \\  AND COALESCE(model,'') != ''
+        \\GROUP BY 1,2 ORDER BY first, provider, model
+    , .{lit});
+    var pairs: std.ArrayList(AgentPair) = .empty;
+    try appendPairsFromDb(a, io, db, &pairs, sql);
+    return pairsToDetections(a, io, base, base.harness_name orelse "crush", pairs.items);
+}
+
+/// Enumerate the distinct agents observed in the current session, in first-observed order.
+/// Harnesses without a per-message model history return the live base detection once.
+pub fn collectSessionAgents(a: std.mem.Allocator, init: std.process.Init, base: *const Detection) ![]Detection {
+    const harness = base.harness_name orelse return oneDetection(a, base);
+    if (std.mem.eql(u8, harness, "opencode")) return collectOpencodeAgents(a, init, base);
+    if (std.mem.eql(u8, harness, "kilo")) return collectKiloAgents(a, init, base);
+    if (std.mem.eql(u8, harness, "crush")) return collectCrushAgents(a, init, base);
+    return oneDetection(a, base);
+}
+
 fn hasCopilotAppAncestry(names: []const []const u8) bool {
     var has_runtime = false;
     var has_app = false;
@@ -4731,6 +5398,73 @@ fn hasCopilotAppAncestry(names: []const []const u8) bool {
     return has_runtime and has_app;
 }
 
+/// Outcome of checking whether the environment's OpenCode markers name the live agent session.
+const OpencodeMarkerState = enum { live, stale, unknown };
+
+/// An OpenCode marker naming a session idle for longer than this is inherited from a parent app, not the live agent session.
+/// The env carries the marker even when the session it names is hours old, so recency separates the two.
+const opencode_stale_seconds = 600;
+
+/// OpenCode's env markers can leak into a child session from a parent app (an OpenCode Desktop terminal that launched another agent).
+/// When Hermes's own marker is present and the named OpenCode session is not current, the OpenCode marker is inherited, not this process's agent, so defer to Hermes instead of reporting a session that isn't live.
+/// `.unknown` (no named session, no store, or the optional sqlite3 reader is unavailable) keeps the existing first-match behavior: we only override when the marker is provably stale.
+fn opencodeMarkerState(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map) !OpencodeMarkerState {
+    if (env.get("OPENCODE_MODEL")) |m| {
+        if (m.len > 0) return .live; // the launcher pinned a model; no session needed
+    }
+    const session_id = env.get("OPENCODE_SESSION_ID") orelse return .unknown;
+    const home = env.get("HOME") orelse "";
+    if (home.len == 0) return .unknown;
+    const db = std.fs.path.join(a, &.{ home, ".local/share/opencode/opencode.db" }) catch return .unknown;
+    if (std.Io.Dir.cwd().statFile(io, db, .{}) == error.FileNotFound) return .unknown;
+    const id_lit = try sqlStringLit(a, session_id);
+    const v2_sql = "SELECT time_updated FROM session_v2 WHERE id={s} AND time_archived IS NULL LIMIT 1";
+    const legacy_sql = "SELECT time_updated FROM session WHERE id={s} AND time_archived IS NULL LIMIT 1";
+    var saw_error = false;
+    var updated_at: ?i64 = null;
+    if (querySessionUpdatedAt(a, io, db, v2_sql, id_lit)) |v| {
+        updated_at = v;
+    } else |err| {
+        switch (err) {
+            error.SqliteUnavailable => return .unknown,
+            else => saw_error = true,
+        }
+    }
+    if (updated_at == null) {
+        if (querySessionUpdatedAt(a, io, db, legacy_sql, id_lit)) |v| {
+            updated_at = v;
+        } else |err| {
+            switch (err) {
+                error.SqliteUnavailable => return .unknown,
+                else => saw_error = true,
+            }
+        }
+    }
+    const updated_at_ms = updated_at orelse return if (saw_error) .unknown else .stale;
+    const now = std.Io.Clock.Timestamp.now(io, .real).raw.toSeconds();
+    return if (now - @divTrunc(updated_at_ms, 1000) > opencode_stale_seconds) .stale else .live;
+}
+
+/// The session row's `time_updated` (epoch ms), or null when the row is absent or the
+/// store shape is not present in this database. `error.SqliteUnavailable` means the
+/// optional sqlite3 reader is missing; the caller treats that as "cannot verify".
+fn querySessionUpdatedAt(a: std.mem.Allocator, io: std.Io, db: []const u8, comptime sql: []const u8, id_lit: []const u8) !?i64 {
+    const sql_full = try std.fmt.allocPrint(a, sql, .{id_lit});
+    const out = kiloSqliteJson(a, io, db, sql_full) catch |err| switch (err) {
+        error.SqliteUnavailable => return err,
+        else => return null, // shape absent; the caller tries the next one
+    };
+    if (out.len == 0) return null;
+    const parsed = std.json.parseFromSlice(std.json.Value, a, out, .{}) catch return null;
+    if (parsed.value != .array or parsed.value.array.items.len == 0) return null;
+    const row = parsed.value.array.items[0];
+    if (row != .object) return null;
+    if (row.object.get("time_updated")) |v| {
+        if (v == .integer) return v.integer;
+    }
+    return null;
+}
+
 pub fn detect(init: std.process.Init, d: *Detection) !bool {
     const a = init.arena.allocator();
     const io = init.io;
@@ -4742,6 +5476,13 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
     var hclaim_name: []const u8 = ""; // the matched env marker / proc name
     scan: for (rulesForHarnesses) |r| {
         if (std.mem.eql(u8, r.name, "github-copilot") and !hasCopilotAppAncestry(anc.names)) continue;
+        // OpenCode markers can leak from a parent app (an OpenCode Desktop terminal that launched this session).
+        // When Hermes's own marker is present and the named OpenCode session is not current (idle past the stale window), the OpenCode marker is inherited, not this process's agent, so defer to Hermes instead of reporting a session that isn't live.
+        // `.unknown` leaves the current first-match behavior.
+        if (std.mem.eql(u8, r.name, "opencode") and (env.get("HERMES_AGENT") != null or env.get("HERMES_PROFILE") != null)) {
+            const opencode_state = opencodeMarkerState(a, io, env) catch .unknown;
+            if (opencode_state == .stale) continue;
+        }
         for (r.env_markers) |m| {
             if (env.get(m) != null) {
                 rule = r;
@@ -4865,6 +5606,8 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
             try detectZed(a, io, env, home, d);
         } else if (std.mem.eql(u8, r.name, "claude-code")) {
             try detectClaudeCode(a, io, env, home, d);
+        } else if (std.mem.eql(u8, r.name, "freehand")) {
+            try detectFreehand(a, io, env, home, d);
         }
         // detectors may set provider after model (e.g. a config file whose default_text_model line precedes its provider line), so compose the agent id once both dims are known rather than only inside applyModel.
         try setAgentId(a, d);
@@ -4896,6 +5639,21 @@ test "copilotFusionModelId: folds only Copilot's generic auto selector" {
     // the fold is exact — never a prefix match — so other selectors keep their own identity
     try std.testing.expectEqualStrings("autopilot", copilotFusionModelId("autopilot"));
     try std.testing.expectEqualStrings("gpt-5.2", copilotFusionModelId("gpt-5.2"));
+}
+
+test "freehandProviderId: endpoint host outranks the transport" {
+    // the observed live shape: openai-chat transport over the OpenRouter endpoint
+    try std.testing.expectEqualStrings("openrouter", freehandProviderId("openai-chat", "https://openrouter.ai/api/v1").?);
+    try std.testing.expectEqualStrings("google", freehandProviderId("openai-chat", "https://generativelanguage.googleapis.com/v1beta/openai").?);
+    try std.testing.expectEqualStrings("deepseek", freehandProviderId("openai-chat", "https://api.deepseek.com/v1").?);
+    try std.testing.expectEqualStrings("amazon-bedrock", freehandProviderId("anthropic", "https://bedrock-runtime.us-east-1.amazonaws.com/anthropic").?);
+    try std.testing.expectEqualStrings("azure-foundry", freehandProviderId("anthropic", "https://my-resource.services.ai.azure.com/anthropic").?);
+    // no known host: the transport's own provider, and openai-chat alone names none (never-guess)
+    try std.testing.expectEqualStrings("anthropic", freehandProviderId("anthropic", "").?);
+    try std.testing.expectEqualStrings("openai", freehandProviderId("openai-responses", "https://unknown.example/v1").?);
+    try std.testing.expectEqualStrings("github-copilot", freehandProviderId("copilot", "").?);
+    try std.testing.expect(freehandProviderId("openai-chat", "https://unknown.example/v1") == null);
+    try std.testing.expect(freehandProviderId("", "") == null);
 }
 
 test "tomlStringValue: top-level scalar only" {
@@ -5039,4 +5797,58 @@ test "claudeModelRuleName: dated, Vertex and Bedrock ids fold to the rule name" 
     // undated ids and ids without a recognizable stamp pass through unchanged
     try std.testing.expectEqualStrings("claude-opus-5-5", claudeModelRuleName(a, "claude-opus-5-5"));
     try std.testing.expectEqualStrings("<synthetic>", claudeModelRuleName(a, "<synthetic>"));
+}
+
+test "vibeSessionIdFromLockName: session locks only" {
+    try std.testing.expectEqualStrings("571ba925-a474-61e3-4bbc-9fe8210430df", vibeSessionIdFromLockName("571ba925-a474-61e3-4bbc-9fe8210430df.lock.json").?);
+    // directories, bare locks, and foreign names stay out
+    try std.testing.expect(vibeSessionIdFromLockName("left-turns") == null);
+    try std.testing.expect(vibeSessionIdFromLockName(".lock.json") == null);
+    try std.testing.expect(vibeSessionIdFromLockName("session.lock") == null);
+    try std.testing.expect(vibeSessionIdFromLockName("meta.json") == null);
+    // a path separator inside the id is never a session id
+    try std.testing.expect(vibeSessionIdFromLockName("../escape.lock.json") == null);
+}
+
+test "vibeModelFromMeta: config.active_model with model_name fallback" {
+    const active = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":\"zai-glm-5-3-flash-vibe-free\",\"model_name\":\"other\"}}", .{});
+    defer active.deinit();
+    try std.testing.expectEqualStrings("zai-glm-5-3-flash-vibe-free", vibeModelFromMeta(active.value).?);
+
+    const fallback = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"model_name\":\"glm-5.3-flash\"}}", .{});
+    defer fallback.deinit();
+    try std.testing.expectEqualStrings("glm-5.3-flash", vibeModelFromMeta(fallback.value).?);
+
+    // absent / empty / non-string / non-object shapes all resolve null
+    const absent = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{}}", .{});
+    defer absent.deinit();
+    try std.testing.expect(vibeModelFromMeta(absent.value) == null);
+    const empty = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":\"\"}}", .{});
+    defer empty.deinit();
+    try std.testing.expect(vibeModelFromMeta(empty.value) == null);
+    const non_string = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"config\":{\"active_model\":7}}", .{});
+    defer non_string.deinit();
+    try std.testing.expect(vibeModelFromMeta(non_string.value) == null);
+    const no_config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
+    defer no_config.deinit();
+    try std.testing.expect(vibeModelFromMeta(no_config.value) == null);
+}
+
+test "vibeWorkingDirFromMeta: environment.working_directory with origin_directory fallback" {
+    const env_dir = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"environment\":{\"working_directory\":\"/Users/me/proj\"},\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer env_dir.deinit();
+    try std.testing.expectEqualStrings("/Users/me/proj", vibeWorkingDirFromMeta(env_dir.value).?);
+
+    const origin = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer origin.deinit();
+    try std.testing.expectEqualStrings("/Users/me/other", vibeWorkingDirFromMeta(origin.value).?);
+
+    // a non-string environment falls through to origin_directory
+    const broken_env = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{\"environment\":null,\"origin_directory\":\"/Users/me/other\"}", .{});
+    defer broken_env.deinit();
+    try std.testing.expectEqualStrings("/Users/me/other", vibeWorkingDirFromMeta(broken_env.value).?);
+
+    const none = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
+    defer none.deinit();
+    try std.testing.expect(vibeWorkingDirFromMeta(none.value) == null);
 }

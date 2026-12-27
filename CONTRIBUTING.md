@@ -117,7 +117,7 @@ The store and the fixture files sync across hosts via git.
 Only the matching platform's daemon expands a candidate (`platform = the entry's or the host's`), so a `platform='darwin'` entry is never worked on Windows — the entry simply stays queued there until a darwin daemon finishes it:
 
 1. On host A (e.g. macOS): run the daemon, let the platform's work drain, then commit index.json + fixture files (single-writer workflow — pull before daemon, commit after).
-2. On host B (e.g. Windows): `git pull`, `zig build dev`, run the daemon — it works only the host-platform candidates that remain.
+2. On host B (e.g. Windows): `git pull`, `pwsh scripts/zig.ps1 build dev`, run the daemon — it works only the host-platform candidates that remain.
 3. Failed candidates retry on the host that can reach the harness (re-assert the entry or use `--repair`).
 
 Bring a new host's harnesses up once before its first daemon run: `pwsh scripts/install-harnesses.ps1 -Check` shows what is missing, the same script installs it, and `scripts/sync-harness-configs.ps1` (run from any host; it prompts for the target) ships the config/auth state across — see "per-harness install" and "per-harness config locations" above.
@@ -132,7 +132,7 @@ The dev agent reads `backlog.known_but_failed` + `daemon.log` + `fixtures status
 ## minimal invocation (authored invocations)
 
 Authored `prompt_invocation` entries carry only the arguments **necessary** to pin harness + provider + model and run the capture prompt.
-Extra flags that merely alter runtime behaviour (e.g. cline's `--thinking <level>`) are **dropped unless documented as necessary** by the harness for the invocation to work headlessly.
+Extra flags that merely alter runtime behaviour (e.g. cline's `--thinking <level>`) are **dropped unless documented as necessary** by the harness for the invocation to work headlessly. Token-saving reasoning controls are the one launch-time exception: the capture runner and dev daemon inject cline `--thinking none`, pi/omp `--thinking off`, freehand `--effort low`, reasonix `--effort low`, vibe `--thinking off`, copilot `--reasoning-effort none`, hermes `--reasoning none` and claude `--effort low` immediately after argv[0]; goose gets `GOOSE_THINKING_EFFORT=none` in its child env. They are never written into the invocation of record or fixture meta, so `--stale-by-invocation` does not fire. Harnesses without a documented safe control (opencode, kimi-code, qwen, kilo, crush, dsh, codewhale, minimax-code, mmx, cursor) are left alone.
 Permission / approval flags (`--auto-approve`, `--auto`, `--allow-all`, `--permission-mode bypassPermissions`, `--non-interactive`) are necessary — a headless session cannot answer interactive prompts.
 Prompt-passing flags (`-p`, `--prompt`, `--message`, `run`/`text` subcommands) are the invocation's spine; for a TUI harness that blocks headless, the non-interactive prompt form is necessary (omp's `omp -p --model <provider>/<model> <prompt>` is exactly this).
 When you author an invocation, audit it against this policy; `fixtures status` + `git diff fixtures/` keeps the drift visible.
@@ -147,23 +147,37 @@ The matrix itself is the union of the two channel folders' filename stems (`fixt
 
 `scripts/install-harnesses.ps1` (PowerShell 7.6+, macOS / Linux / Windows — one script, one registry) installs the matrix harnesses, so there is no install table here anymore — the script is the registry.
 Run it without flags for the interactive flow: every harness renders, a missing one offering an `install` radio and an installed one `upgrade` / `uninstall` radios (a hybrid: at most one set per row, none required) — each chosen action then walks its method menu, and nothing runs before you confirm.
-Add `-Yes` (or run under `CI=true`) for the non-interactive flow the CI daemon runner uses: every harness installs through its first available method, and the exit code reports failures.
+Add `-Yes` (or run under `CI=true`) for the non-interactive flow the CI daemon runner uses: every missing harness installs through its first available method, and the exit code reports failures.
+Add `-Upgrade` to refresh only the harnesses already installed, each through its first available method; missing harnesses are reported and skipped (`-Upgrade` cannot be combined with `-Check` or `-List`). `-Uninstall` removes selected harnesses non-interactively; casks use `brew uninstall --zap`, Codewhale runs its own `--purge-data` first, and Hermes uses `hermes uninstall --full --yes`. `-PurgeData` additionally deletes the harness's config/cache/session directories (destructive) — including Windows AppData locations and Scoop persist data — and still purges selected harnesses whose binaries are already gone; `-DryRun` prints the whole uninstall + purge plan without changing anything. Deprecated harnesses can be kept as uninstall-only rows so install lists stay clean while removal still works; Cursor CLI is the first such row.
 
 The method order is policy:
 
-- Windows: scoop before winget before the app store; npm before custom installers.
+- Windows: scoop before winget before the app store; npm before custom installers. Exception: OpenCode Desktop uses the official direct NSIS installer (`exe`) only, never Scoop - the app self-updates into `%LOCALAPPDATA%\Programs\ai.opencode.desktop` and leaves a Scoop copy stale and duplicated.
 - macOS: homebrew before npm for the harnesses with a native tap; custom installers last.
 - Linux: npm before anything; soar appimages before flatpak (both wait for verified package ids in the registry); custom installers last.
+- A method whose tool is missing prompts before installing that tool (`soar`, `brew`, `uv` have scripted bootstraps); declining or failing to add it falls through to the row's next method. Non-interactive runs bootstrap without a prompt.
 - npm itself may sit behind the maintainer's `node-env` wrapper (a dorothy command exposing a node.js environment): when plain `npm` is not on `PATH`, the script routes every npm invocation through `node-env -- npm ...`.
 - Installers may place binaries in `XDG_BIN_HOME` (default `~/.local/bin`) or the npm global prefix bin (behind `node-env` when plain npm is off `PATH`): the probe resolves `PATH`, then both directories, and reports where an off-`PATH` binary lives.
 
-`-Check` probes every harness binary (`<probe> --version`) and prints the installed/missing state without installing anything — the first thing to run on a new host when the daemon records "harness unavailable".
+`-Check` probes every harness binary (`<probe> --version`) and prints the installed/missing state without installing anything - the first thing to run on a new host when the daemon records "harness unavailable". It also resolves desktop apps on macOS across every mounted volume's `Applications` folder (not just `/Applications`) and on Windows from their install paths (including Cline Desktop, Kilo Desktop, and both OpenCode Desktop layouts: the legacy Electron desktop and Rune), and reports their install source - Homebrew cask (token and version), Mac App Store, Scoop package, official Windows installer, or manual/direct download. On Windows it expands Scoop `scoop\apps\opencode-desktop\<version>` paths as well as the direct `LOCALAPPDATA\Programs\ai.opencode.desktop` install, reads the app's `opencode-cli.version` for the real release version, and lists every installed copy separately; `-Check` and `-Apps` print a warning when a desktop app has multiple installed copies so duplicate versions are visible. A missing CLI whose desktop app is present counts as installed, with the matched app path shown. `-Apps` lists only the detected apps with their source, and `-List` prints the bundle-id/name and Windows path match patterns. `-Uninstall` stops the app's running processes, runs the Windows desktop uninstaller (Cline's NSIS uninstaller, Kilo's Squirrel `Update.exe --uninstall`), and removes leftover install files.
 The registry (probe binary, per-platform methods, package names, custom installers) lives in the script; add a harness when its rule lands (the `codex` and `chatgpt` rows are install-only: `codex` ahead of its pending rule, `chatgpt` for the retired Codex app's ChatGPT successor).
 
-The registry is CLI-first. The Cline, Kilo, and MiniMax Code desktop clients are separate products: Cline Desktop is the `cline-app` cask, MiniMax Code Desktop is `minimax-ai/tap/minimax-code` (pass `--language=en` for the overseas build), and Kilo Desktop has no cask (install its official DMG only with an explicit decision).
+The registry is CLI-first. Cursor CLI (`cursor-agent`) is deprecated into the Grok Build TUI: its install row was replaced with an uninstall-only row, while its rule, fixtures/index entries and desktop-app detection stay, and capture runs blacklist it. The Cline, Kilo, and MiniMax Code desktop clients are separate products: Cline Desktop is the `cline-app` cask, MiniMax Code Desktop is `minimax-ai/tap/minimax-code` (pass `--language=en` for the overseas build), and Kilo Desktop has no cask (install its official DMG only with an explicit decision).
+
+`opencode-desktop` is an install-only row (its detection rule has not landed) covering macOS (`opencode-desktop` cask), Windows (official NSIS installer, `/S`), and Linux. On Windows the official direct installer is the sole supported method: do not install OpenCode Desktop through Scoop or another package manager, because the app's built-in updater installs new versions into `%LOCALAPPDATA%\Programs\ai.opencode.desktop` outside the package manager; a pre-existing Scoop copy stays at its old version and creates a second install/taskbar entry with its own client state. Linux installs the official rolling AppImage URL through `soar` (bootstrapping soar on prompt when absent) and falls back to the official `.rpm` when soar cannot be added; a direct URL has no soar update feed, so upgrades re-install from the rolling alias with `--force` and the app's own updater keeps the AppImage current in place. The Linux probes are `opencode-desktop-linux` (soar symlink) and `ai.opencode` (rpm alternative).
 
 The Codex desktop app is the exception: its standalone app is retired and now ships inside the ChatGPT desktop app, so the registry carries an install-only `chatgpt` row with real app detection — `/Applications/ChatGPT.app` on macOS (via the `chatgpt` cask), the `OpenAI.Codex` MSIX on Windows (via winget `OpenAI.ChatGPT`), and the `chatgpt` package on Linux (preview; manual `.deb` / `.rpm` / Arch install). The old `codex-app` cask is Homebrew-deprecated (2027-07-12). `OpenAI.Codex` is the CLI, `OpenAI.ChatGPT` is the app, and the CLI remains the separate `codex` row (`codex` cask on macOS, scoop `codex` / winget `OpenAI.Codex` / npm `@openai/codex`). The desktop apps do not join detection until their own rules, detectors, and fixtures land.
 `minimax-code`'s npm install carries an explicit two-package `--allow-scripts=@minimax-ai/code,better-sqlite3` allow-list because the optional native SQLite dependency needs its build script; no other harness gets lifecycle scripts.
+
+### CI bootstrap and weekly captures
+
+`scripts/lib/harness-keys.ps1` loads the OpenRouter key (`OPENROUTER_KEY` / `OPENROUTER_API_KEY`) from `.dev.vars` locally (gitignored) or `OPENROUTER_API_KEY` from GitHub Secrets in CI; OpenCode no longer has a static key — CI exchanges its OIDC token for a one-hour `OPENCODE_API_KEY` via `https://opencode.ai/console/auth/oauth/token`. Keys are injected as process environment only and never printed or persisted; the config fallback writes the value only into the target provider's own slot. `scripts/harnesses.ps1 keys` reports loaded key names. `.dev.vars` remains supported for ad-hoc test setups but carries only the OpenRouter key.
+
+`scripts/harness-providers.ps1` is the single maintainer tool for this surface, with `-Action plan|targets|configure|capture|identity`. `capture` is the daemon-less sweep: it walks every invocation of record, keeps only tuples in `fixtures/index-data.json → provider_map_to_free_models` with `-Free`, and launches each through `agent-detect-dev fixtures capture` in a real session; `-MaxCaptures` caps spend. `targets` prints the comma-separated harness ids with matching invocations for the selected filters (used by CI to install only the harnesses it will capture). `identity` regenerates the from-identity declarations from the existing rule tables — it discovers nothing new, so CI skips it. `plan` previews bootstraps, `configure` writes config with an exact `-Model`. The daemon guard is not involved — no daemon runs in CI or inside an agent session.
+
+`-Action plan` derives harness targets from the registry/free grid (no hardcoded purge list), reports deprecated Cursor CLI as `[blacklist]`, config-sourced combos as skipped and uninvoked harnesses as `[none]`. `-Action configure` edits only each target provider's own entry and writes the supplied key value into that provider's key slot (never logged or printed); it has no default model, and `-Apply` requires an exact free `-Model`. It warns outside CI; Qwen is excluded in CI (no OpenRouter model auto-fetch); Codex/ChatGPT, Copilot/GitHub Copilot, Claude and dsh are reported unsupported. During `capture`, pinned argv/env is authoritative and config-sourced combos call `-Action configure -Model <exact-provider/model>` immediately before launch. There is no fixed model env step.
+
+`.github/workflows/harness-captures.yml` runs weekly (Sunday 04:00 UTC) and on demand. The `capture` job runs on macOS/Linux/Windows with the latest Node.js/npm and the pinned Zig: it installs only the CLI harnesses that platform's free sweep will capture (never desktop apps), then runs a full free-model sweep — all `opencode` and OpenCode Go invocations and every OpenRouter free invocation across the CI harnesses, with config applied per combo by the capture runner — and finishes with the index check. Each platform packages its fixture diff and capture logs as a persistent artifact. The `publish` job downloads all three artifacts, applies the patches to one tree, rechecks the index, uses `opencode` to write the PR body, commits with a generated `Co-authored-by:` trailer, and opens a **single** PR with the combined result. Secrets are injected as environment only; no key value is committed or written to a file.
 
 ### per-harness config locations
 
@@ -223,10 +237,13 @@ Both probes are zero-token local work:
 
 Harness catalog commands drift between versions — verify each harness's discovery surface against `--help` before trusting a scripted probe, and prefer the harness's own output over web catalogs.
 
+Build commands below use `./scripts/zig` on Unix; on Windows use `pwsh scripts/zig.ps1` (or `scripts\zig.cmd`) with the same arguments.
+The wrapper installs the `minimum_zig_version` toolchain into the gitignored `vendor/zig/` on first use and always runs that copy, so local builds and CI share one compiler.
+
 The maintainer probes the free combos + the MiniMax subscription:
 
 ```sh
-zig build dev
+./scripts/zig build dev
 ./zig-out/bin/agent-detect-dev fixtures queue   # both modes, the whole default universe; pure enqueue, zero tokens
 ./zig-out/bin/agent-detect-dev fixtures daemon --write-log
 ```
@@ -291,7 +308,7 @@ printf 'restart\n'  > fixtures/daemon.ctl   # finish in-flight, then reboot onto
 ```
 
 The daemon checks the file every ~1s and clears it after acting; Ctrl+C in the daemon terminal is the graceful-stop shortcut.
-`restart` is the new-build pickup: run `zig build dev`, then write `restart` — the daemon finishes its in-flight work and re-executes its own binary path with the same flags (POSIX keeps the pid, fds, and terminal; Windows spawns a copy with inherited stdio and exits).
+`restart` is the new-build pickup: run `./scripts/zig build dev`, then write `restart` — the daemon finishes its in-flight work and re-executes its own binary path with the same flags (POSIX keeps the pid, fds, and terminal; Windows spawns a copy with inherited stdio and exits).
 
 ### daemon launch: agent-started detached run (Linux one-shot)
 
@@ -425,7 +442,7 @@ journalctl --user -u agent-detect-daemon       # its stdout; fixtures/daemon.log
 `--collect` removes the unit once it exits, so the name is reusable for the next drain.
 One daemon per host still applies: stop any terminal-run instance before starting the transient one. The `MemoryMax` guard is belt-and-braces: the daemon resets its per-iteration arena (a drain OOM taught it that, 2026-09-21), and the cap degrades any future leak into a clean unit kill instead of a machine-wide OOM.
 - On headless (ssh-only) hosts, `loginctl enable-linger "$USER"` keeps the user manager (and the daemon) alive after logout; otherwise the unit stops at end-of-session.
-- While the unit holds `agent-detect-dev` open, `zig build` (whose default step installs the dev binary) fails with `AccessDenied` / `ETXTBSY` — stop the daemon before rebuilding.
+- While the unit holds `agent-detect-dev` open, `./scripts/zig build` (whose default step installs the dev binary) fails with `AccessDenied` / `ETXTBSY` — stop the daemon before rebuilding.
 
 ### daemon launch: Windows scheduled task (no admin)
 
@@ -452,7 +469,7 @@ Start-ScheduledTask -TaskName "agent-detect-drain-windows"
 - Stop: `Stop-ScheduledTask -TaskName agent-detect-drain-windows`, or the graceful path (finishes the in-flight capture): `printf 'stop\n' > fixtures/daemon.ctl`.
 - The control file is a **sticky flag**: after a graceful stop, clear it (`Set-Content fixtures/daemon.ctl "" -NoNewline`) before the next `Start-ScheduledTask`, or the fresh daemon reads the stale `stop` and exits immediately.
 - When the drain is done: `Unregister-ScheduledTask -TaskName agent-detect-drain-windows -Confirm:$false`.
-- While the daemon holds `agent-detect-dev.exe` open, `zig build` (whose default step installs the dev binary) fails with AccessDenied — stop the daemon before rebuilding.
+- While the daemon holds `agent-detect-dev.exe` open, `./scripts/zig build` (whose default step installs the dev binary) fails with AccessDenied — stop the daemon before rebuilding.
 
 ### global-settings rule
 
@@ -540,7 +557,7 @@ Revisit once live captures exercise the merged fields.
 
 After adding the rule:
 
-1. Build the dev binary: `zig build dev`.
+1. Build the dev binary: `./scripts/zig build dev`.
 2. Declare the rule's combos — the feasible-unfixtured universe (the grid-filtered cross-product minus the fixtured stems) expands automatically once the harness/provider/model pairs are feasible per the reference grids (`map-harness-provider-harnessprovider.csv` / `map-provider-model-providermodel.csv` — add the cells if the pairs are new):
    ```sh
    ./zig-out/bin/agent-detect-dev fixtures queue --harness=<harness_id> --from-identity
@@ -701,7 +718,15 @@ Inside a subagent, detection therefore reports the main thread's model.
 The evidence claim names that layout, not the real path, because the folder and file names carry the encoded project path and the session id.
 The VS Code extension is an IDE surface, so DESIGN.md's IDE-extension rough-edge note applies: an editor window or tmux server that inherited `CLAUDECODE` from a parent agent session leaks the marker into every terminal it opens, and extension-hosted chats may carry no marker at all — per-extension testing is still outstanding.
 Training is closed opt-out: consumer accounts train while the claude.ai privacy setting is on, commercial accounts never do, and no local copy of the setting exists to read. The harness is not scandal-flagged: Anthropic's findings ride the `anthropic` provider rule.
-Fixtures of record: the live manual capture `claudecode-anthropic-claudeopus55-darwin` (Claude Code 2.1.325 in the desktop app) and the declarations for the new `anthropic` → `claude-opus-5.5` cell. `claude -p <prompt>` is the headless launcher; no invocation is authored yet.
+Fixtures of record: the live manual capture `claudecode-anthropic-claudeopus55-darwin` (Claude Code 2.1.325 in the desktop app) and the declarations for the new `anthropic` → `claude-opus-5-5` cell. `claude -p <prompt>` is the headless launcher; no invocation is authored yet.
+
+**freehand** (2026-12-11): the rule landed with a live detector, not a default.
+`detectFreehand` reads the running session's own `$FREEHAND_SESSION/config.json` (the runtime writes `FREEHAND_SESSION` into every bash tool's env) for `model` plus the `provider` transport and `api_base`, falling back to `$FREEHAND_HOME/config.json` (or `~/.freehand/config.json`) top-level defaults when the session config is absent; the credential keys (`auth`, `api_key_env`) are never read or recorded.
+The provider folds the endpoint host first (`providerForBaseUrl`, plus the `generativelanguage.googleapis.com` → google, `aiplatform.googleapis.com` → google-vertex, `amazonaws.com` → amazon-bedrock, and `.ai.azure.com` → azure-foundry folds the Freehand service presets need), else the transport itself (`anthropic` → anthropic, `openai-responses` → openai, `copilot` → github-copilot, whose generic `auto` selector folds to copilotfusion in-session); an `openai-chat` transport with no known host resolves no provider (never-guess).
+Training posture never/never: the upstream security doc states "No telemetry. Freehand sends no analytics or usage reports" — the only external request beyond the configured model service is interface favicons.
+Catalog verdict: Freehand's enumerable catalog is its built-in service presets (`SERVICES` in `session.py`: openai, anthropic, openrouter, gemini, deepseek, kimi/kimi-cn, qwen/qwen-cn, zai, zhipu, minimax/minimax-cn, xai, groq, mistral, bedrock/bedrock-openai, azure/azure-claude, vertex/vertex-claude) plus the copilot transport — associations are declared for those sixteen provider surfaces (147 from-identity combos); a custom `openai-chat` endpoint individuates when one is actually observed, like any other custom base URL.
+Invocations pin the transport explicitly: `freehand --provider openai-chat --api-base <endpoint> --model <served id> -p <prompt>` (headless `-p`; no permission flag exists or is needed). The live capture of record is `freehand-openrouter-museember11-darwin` (2026-12-11, hand-run in-session; the accompanying `muse-ember-1.1` model rule carries the observed `:free` spelling as a variation).
+The remaining free-OpenRouter captures were attempted 2026-12-11 and failed environment-level (retired `:free` ids returning 404, the daily free-model quota returning 429, one paid slug returning 402 on a credit-less account) — they stay queued (`--harness=freehand --from-capture --free`) for the daemon to retry once the account condition clears.
 
 ### catalog-inference verdicts (recorded so they aren't re-litigated)
 
@@ -711,8 +736,9 @@ Per-harness result of Part-1 catalog inference (2026-08-11): **pi**, **opencode*
 
 Provider catalog verdicts (2026-08-29, kimi-code host): **chutes** is inferable from all three sources (provider API unauthenticated = 14 TEE-stamped ids, agreeing with the kimi-code config surface and OpenRouter's `…/endpoints` listing);
 the two non-evergreen ids (`Qwen/Qwen3-32B-TEE`, `Qwen/Qwen3.6-27B-TEE`) are grid-recorded, not ruled.
-**opencode-go** (OpenCode Zen's Go subscription, `https://opencode.ai/zen/go/v1`) is inferable from its unauthenticated `/v1/models` (33 ids);
-the evergreen subset got rules, the non-evergreen remainder (`longcat-2.0`, `qwen3.7-max`, `qwen3.6-plus`, `qwen3.5-plus`, `mimo-v2-pro`, `mimo-v2-omni`, `hy3-preview`) is grid-recorded.
+**opencode-go** (OpenCode Go's flat-rate subscription, `https://opencode.ai/zen/go/v1`) is inferable from its unauthenticated `/v1/models` (33 ids);
+the evergreen subset got rules, the remaining non-evergreen ids (`qwen3.7-max`, `mimo-v2-pro`, `mimo-v2-omni`, `hy3-preview`) are grid-recorded. The 2026-11-21 refresh also ruled `longcat-2.0`, `qwen3.5-plus`, `qwen3.6-plus`, `step-5-preview`, `muse-spark-1.3`, `gpt-6-luna`, `grok-4.7`, `claude-haiku-5-5`, `kimi-k3.1-pro` and `gemini-4-argon`.
+**opencode** is **OpenCode Console** (renamed from Zen in Nov 2025) — the pay-as-you-go inference gateway with a much larger catalog; the `opencode` rule keeps the `opencode-zen` / `opencode-free` aliases, and OpenCode Console's connected DeepSeek provider (`console-deepseek`, the workspace's own DeepSeek API key) folds onto `deepseek`.
 The live-combo alias `qwen3.8-flash` was audited 2026-09-24 (`.plans/1790219820902`): it IS the Flash-Next line — the `Qwen/Qwen3.8-Flash-Next` card states "Qwen3.8-Flash is the official version based on Qwen3.8-Flash-Next", OpenRouter's listing maps the id to that repo, and the weights carry the custom Qwen Community License 1.0 (open-weight, license NOASSERTION).
 
 **hermes** (2026-09-06, authored by the maintainer's Hermes session; revised 2026-09-07 by the fold review — `.plans/1788716755355`): the harness rule landed with a live from-capture on `hermes-ollamacloud-glm53flash-darwin` (the ollama-cloud fold renamed it, and the 2026-09-20 individuation renamed it again;
@@ -722,7 +748,7 @@ Provider/model discovery source: the harness's own `plugins/model-providers/` ca
 The maintainer has since uninstalled hermes — the rule, the fixture, and the invocations stand for whoever picks the harness up (contributor scope); the staged queue entries were dropped.
 The review's folds re-shaped the provider surfaces it had ruled: `ollama-cloud` folded into `ollama` (DESIGN decision #15 — the `:cloud`/baseUrl individuation is the recorded follow-up), and the individuation landed 2026-09-20 (`.plans/1789895398`): the fold-era stems renamed to `ollamacloud` and the local rule awaits its first local-runtime fixture;
 the Moonshot/Kimi family folded to two rules — `moonshotai` (the api.moonshot.ai surface; pi's and the kimi-code CLI's keys) and `kimi-coding` (the api.kimi.com/coding subscription; hermes's `kimi-coding`/`kimi-coding-cn` profiles and the CLI's `kimi-code` key) — matching models.dev's `moonshotai`/`kimi-for-coding` individuation;
-`opencode-free`/`opencode-zen` folded into `opencode` ("OpenCode Zen" — hermes's keyless and subscribed profiles are two tiers of the one zen relay);
+`opencode-free`/`opencode-zen` folded into `opencode` ("OpenCode Console" since the Nov-2025 rebrand — hermes's keyless and subscribed profiles are two tiers of the one relay);
 hermes's `kilocode` profile folded onto the `kilo` rule (models.dev `kilo`, "Kilo Gateway") and `nebius-token-factory` onto `nebius` via its label.
 Training-policy research refreshed the provider rules from primary docs and was re-verified by the review (see the corrections on `zai`, `qwen`, `nvidia`, `nebius`, `xiaomi` in `.plans/1788716755355` D8);
 `nous` and `openai-codex` keep harnessprovider cells but await a ruled-model catalog (hermes's caches never enumerated them — no providermodel row, so the cells are inert until a contributor lands one).

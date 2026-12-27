@@ -1,4 +1,4 @@
-# 2020 June 3
+# 2026 December 3
 # https://github.com/bevry/base
 
 # System Files
@@ -25,14 +25,22 @@
 
 # Private Files
 .env
+.dev.vars
+.dev.vars.*
 .idea
 .cake_task_cache
 
 # Build Caches
 build/
 bower_components/
-site/node_modules/
+node_modules/
 .next/
+
+# Agent State
+.crush/
+.zcode/
+.codewhale/
+.kilo/
 
 # -------------------------------------
 # CDN Inclusions, Git Exclusions
@@ -60,6 +68,8 @@ zig-out/
 bin/
 # zig dependency package cache (populated by `zig fetch`; not committed, regenerated on demand)
 zig-pkg/
+# pinned zig toolchain (scripts/zig installs the `minimum_zig_version` build here; see build.zig.zon)
+vendor/
 
 # dev daemon telemetry (written by `fixtures daemon --write-log`; already
 # covered by **/*.log above, listed explicitly for discoverability)
@@ -70,6 +80,8 @@ fixtures/daemon.ctl
 # per-capture worker logs (the worker's stderr; teed reference is the
 # daemon.log, the logs are a scratch record — never committed)
 fixtures/tmp/
+ci-artifacts/
+ci-pr-body.md
 
 # any lock file — this repo's broad cover (the base deliberately
 # ignores no lock files globally); the store entries below are listed

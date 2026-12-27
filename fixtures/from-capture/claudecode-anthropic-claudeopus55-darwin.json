@@ -19,7 +19,7 @@
       "provider_reciprocity": false,
       "model_label": "Claude Opus 5.5",
       "model_short_title": null,
-      "model_name": "claude-opus-5.5",
+      "model_name": "claude-opus-5-5",
       "model_id": "claudeopus55",
       "model_openness": "closed",
       "model_open_training": null,

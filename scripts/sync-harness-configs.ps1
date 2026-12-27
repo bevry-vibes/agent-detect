@@ -104,11 +104,11 @@ $HarnessPaths = @{
 	crush       = @('.local/share/crush/', '$LOCALAPPDATA/Crush/')
 	opencode    = @('.local/share/opencode/')
 	vibe        = @('.vibe/')
-	cursor      = @('.cursor/')
 	copilot     = @('.copilot/')
 	hermes      = @('.hermes/')
 	goose       = @('.config/goose/', '$APPDATA/Block/goose/')
 	zcode       = @('.zcode/')
+	freehand    = @('.freehand/')
 }
 
 $Selected = if ($Harness) {

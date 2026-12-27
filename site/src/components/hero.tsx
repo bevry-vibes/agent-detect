@@ -220,16 +220,16 @@ export function Hero() {
                 <Terminal className="size-4" /> Install
               </CardTitle>
               <CardDescription>
-                Prebuilt static binaries on the{" "}
+                Prebuilt static binaries live on{" "}
                 <a
                   className="underline underline-offset-4"
                   href="https://github.com/bevry-vibes/agent-detect/releases/latest"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  releases page
-                </a>{" "}
-                — no npm/crates package exists. The optional <code className="font-mono">sqlite3</code> CLI is only
+                  GitHub
+                </a>
+                ; no npm/crates package exists. The optional <code className="font-mono">sqlite3</code> CLI is only
                 needed for live detection inside some harnesses.
               </CardDescription>
             </CardHeader>
@@ -486,7 +486,8 @@ function SkillSnippet(spec: SnippetSpec) {
   useEffect(() => {
     if (!open || meta || failed) return;
     let alive = true;
-    fetch(`https://raw.githubusercontent.com/bevry-vibes/skills/main/${spec.file}`)
+    // cache-bust the raw CDN: a skills edit must appear on the next expand
+    fetch(`https://raw.githubusercontent.com/bevry-vibes/skills/main/${spec.file}?v=${Date.now()}`, { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.text();

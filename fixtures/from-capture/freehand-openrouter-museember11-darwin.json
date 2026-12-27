@@ -1,0 +1,163 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Freehand",
+      "harness_short_title": null,
+      "harness_name": "freehand",
+      "harness_id": "freehand",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "Muse Ember 1.1",
+      "model_short_title": null,
+      "model_name": "muse-ember-1.1",
+      "model_id": "museember11",
+      "model_openness": null,
+      "model_open_training": null,
+      "model_closed_training": null,
+      "model_license": null,
+      "model_reciprocity": null,
+      "agent_id": "freehand-openrouter-museember11",
+      "reciprocal": false
+    },
+    "trailer co-author": "Co-authored-by: Freehand · Muse Ember 1.1 <freehand-openrouter-museember11@local>",
+    "trailer assisted-by": "Assisted-by: Freehand · Muse Ember 1.1 <freehand-openrouter-museember11@local>",
+    "found": {
+      "platform_id": "darwin",
+      "harness_version": "0.1.5",
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "process_lineage": [
+        {
+          "pid": 98701,
+          "name": "agent-detect-dev"
+        },
+        {
+          "pid": 97092,
+          "name": "bash"
+        },
+        {
+          "pid": 55148,
+          "name": "python3.12"
+        },
+        {
+          "pid": 35001,
+          "name": "bash"
+        }
+      ],
+      "harness-urls": [
+        "https://github.com/microsoft/FreeHand",
+        "https://github.com/microsoft/FreeHand/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://openrouter.ai/meta/muse-ember-1.1:free"
+      ],
+      "scandal-urls": [],
+      "evidence": [
+        {
+          "dim": "harness",
+          "source": "env",
+          "name": "FREEHAND_SESSION",
+          "value": "<redacted>"
+        },
+        {
+          "dim": "provider",
+          "source": "session",
+          "name": "<home>/.freehand/sessions/20261211-085226-0a36a5/config.json",
+          "field": "api_base",
+          "value": "https://openrouter.ai/api/v1"
+        },
+        {
+          "dim": "model",
+          "source": "session",
+          "name": "<home>/.freehand/sessions/20261211-085226-0a36a5/config.json",
+          "field": "model",
+          "value": "meta/muse-ember-1.1:free"
+        }
+      ]
+    },
+    "explain": {
+      "state": "unknown",
+      "identity": {
+        "harness": "freehand",
+        "provider": "openrouter",
+        "model": "museember11"
+      },
+      "reasons": [
+        {
+          "entity": "model",
+          "code": "model-openness-unknown",
+          "summary": "the Muse Ember 1.1 model's openness is unknown (its rule does not assert an openness)",
+          "sources": [
+            "https://openrouter.ai/meta/muse-ember-1.1:free"
+          ],
+          "actions": [
+            {
+              "kind": "contribute-data",
+              "instruction": "the Muse Ember 1.1 model rule does not assert an openness — gather evidence with `agent-detect found`, then open an issue or PR adding the sourced value",
+              "command": "agent-detect found",
+              "url": "https://github.com/bevry-vibes/agent-detect/blob/main/CONTRIBUTING.md"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        }
+      ]
+    },
+    "identify.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination",
+      "  - model: the Muse Ember 1.1 model's openness is unknown (its rule does not assert an openness) (see: agent-detect explain)"
+    ],
+    "explain.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination"
+    ],
+    "check-reciprocal.stderr": [
+      "agent (harness, provider, model) data incomplete to make a determination",
+      "  - model: the Muse Ember 1.1 model's openness is unknown (its rule does not assert an openness) (see: agent-detect explain)"
+    ]
+  },
+  "meta": {
+    "updated_at": 1796950694,
+    "harness_version": "0.1.5",
+    "capture_kind": "programmatic",
+    "prompt_invocation": [
+      "freehand",
+      "--provider",
+      "openai-chat",
+      "--api-base",
+      "https://openrouter.ai/api/v1",
+      "--model",
+      "meta/muse-ember-1.1:free",
+      "-p",
+      "<prompt>"
+    ],
+    "version_invocation": [
+      "freehand",
+      "--version"
+    ]
+  }
+}

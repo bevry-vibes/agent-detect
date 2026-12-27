@@ -63,6 +63,7 @@
       ],
       "models": [
         "claudefable5",
+        "claudehaiku55",
         "claudeopus4",
         "claudeopus5",
         "claudesonnet4",
@@ -73,8 +74,12 @@
         "deepseekv4flash",
         "deepseekv4pro",
         "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemini4argon",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -90,37 +95,49 @@
         "gpt56luna",
         "gpt56sol",
         "gpt5mini",
+        "gpt6luna",
         "gptoss120b",
         "gptoss20b",
         "grok420",
         "grok45",
         "grok46",
+        "grok47",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kimik2",
         "kimik25",
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
         "lagunas21",
         "lagunaxs21",
+        "lfm317b",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama3370b",
         "llama4maverick",
+        "longcat20",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
         "mistralsmall3",
+        "museember11",
         "musespark12",
+        "musespark13",
         "nemotron35lightning",
         "nemotron35supervl",
         "nemotron3nano",
@@ -129,7 +146,9 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "qwen3",
         "qwen3235ba22b",
         "qwen332b",
@@ -142,9 +161,12 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen4max",
         "reflectionbeam",
         "solarmini4",
-        "step37flash"
+        "step37flash",
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -228,6 +250,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "qwen36max",
         "qwen37flash",
         "qwen37plus",
@@ -286,6 +309,141 @@
       ]
     },
     {
+      "label": "Freehand",
+      "short_title": null,
+      "name": "freehand",
+      "id": "freehand",
+      "license": "MIT",
+      "open_training": "never",
+      "closed_training": "never",
+      "reciprocity_scandal": false,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "amazonbedrock",
+        "anthropic",
+        "azurefoundry",
+        "deepseek",
+        "githubcopilot",
+        "google",
+        "googlevertex",
+        "groq",
+        "minimax",
+        "mistral",
+        "moonshotai",
+        "openai",
+        "openrouter",
+        "xai",
+        "zai"
+      ],
+      "models": [
+        "claudefable5",
+        "claudeopus4",
+        "claudeopus5",
+        "claudeopus55",
+        "claudesonnet4",
+        "claudesonnet5",
+        "copilotfusion",
+        "deepseekr1",
+        "deepseekv32",
+        "deepseekv41flash",
+        "deepseekv4flash",
+        "deepseekv4pro",
+        "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
+        "gemini25pro",
+        "gemini35flash",
+        "gemini3pro",
+        "gemma426ba4b",
+        "gemma431b",
+        "glm46",
+        "glm47",
+        "glm47flash",
+        "glm5",
+        "glm51",
+        "glm52",
+        "glm53",
+        "glm53flash",
+        "gpt4o",
+        "gpt52",
+        "gpt55",
+        "gpt56luna",
+        "gpt56sol",
+        "gpt5mini",
+        "gptoss120b",
+        "gptoss20b",
+        "grok4",
+        "grok420",
+        "grok45",
+        "grok46",
+        "hy3",
+        "hy4",
+        "hy4flash",
+        "hy4preview",
+        "inkling",
+        "inkling2small",
+        "inklingsmall",
+        "kimik2",
+        "kimik25",
+        "kimik26",
+        "kimik27code",
+        "kimik3",
+        "lagunas21",
+        "lagunaxs21",
+        "lfm317b",
+        "ling30flash",
+        "ling30flashvl",
+        "ling32flash",
+        "llama318b",
+        "llama3370b",
+        "llama4",
+        "llama4maverick",
+        "mimov25",
+        "mimov25pro",
+        "minimaxm25",
+        "minimaxm27",
+        "minimaxm3",
+        "minimaxm31flash",
+        "minimaxm4",
+        "mistrallarge3",
+        "mistrallarge4",
+        "mistralsmall3",
+        "museember11",
+        "musespark12",
+        "nemotron35lightning",
+        "nemotron3nano",
+        "nemotron3super",
+        "nemotron3ultra",
+        "nexn25mini",
+        "nexn25pro",
+        "nexn26",
+        "northminicode",
+        "particle1",
+        "phi4",
+        "phi4mini",
+        "qwen3235ba22b",
+        "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
+        "qwen36plus",
+        "qwen37flash",
+        "qwen37plus",
+        "qwen3827b",
+        "qwen38flash",
+        "qwen38max",
+        "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
+        "step37flash"
+      ]
+    },
+    {
       "label": "GitHub Copilot",
       "short_title": null,
       "name": "github-copilot",
@@ -329,32 +487,47 @@
         "opencodego"
       ],
       "models": [
+        "claudehaiku55",
         "claudesonnet4",
+        "deepseekv41flash",
         "deepseekv4flash",
         "deepseekv4pro",
+        "gemini4argon",
         "glm5",
         "glm51",
         "glm52",
         "glm53",
         "glm53flash",
         "gpt56luna",
+        "gpt6luna",
         "grok45",
         "grok46",
+        "grok47",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "kimik25",
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
+        "longcat20",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
+        "musespark13",
         "qwen37plus",
         "qwen38flash",
-        "qwen38max"
+        "qwen38max",
+        "qwen4max",
+        "reflectionbeam",
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -404,16 +577,23 @@
         "zai"
       ],
       "models": [
+        "amazonergo",
         "bigpickle",
         "claudefable5",
+        "claudefable52",
+        "claudehaiku55",
         "claudeopus4",
         "claudeopus5",
         "claudeopus55",
         "claudesonnet4",
         "claudesonnet5",
+        "claudesonnet55",
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "copilotfusion",
+        "daisyrose27b",
         "deepseekr1",
         "deepseekv32",
         "deepseekv41flash",
@@ -421,11 +601,19 @@
         "deepseekv4pro",
         "dots3notepreview",
         "ernie55flashpreview",
+        "ernielightdt10",
         "flint40b",
         "gemini25pro",
+        "gemini31pro",
         "gemini35flash",
         "gemini3flash",
         "gemini3pro",
+        "gemini4argon",
+        "gemini4carbon",
+        "gemini4hydrogen",
+        "gemini4neon",
+        "gemma327b",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -435,6 +623,8 @@
         "glm52",
         "glm53",
         "glm53flash",
+        "glm54",
+        "glm5turbo",
         "glyphcluster",
         "gpt4o",
         "gpt52",
@@ -442,16 +632,27 @@
         "gpt56luna",
         "gpt56sol",
         "gpt5mini",
+        "gpt61sol",
+        "gpt62astra",
+        "gpt62sol",
+        "gpt6astra",
+        "gpt6luna",
+        "gpt6sol",
         "gptoss120b",
         "gptoss20b",
         "grok4",
         "grok420",
         "grok45",
         "grok46",
+        "grok47",
+        "grokbuild01",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "iceman",
         "inkling",
+        "inkling2mini",
         "inkling2small",
         "inklingsmall",
         "jev113",
@@ -465,16 +666,21 @@
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
         "lagunas21",
         "lagunaxs21",
         "lfm317b",
         "ling261t",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
+        "lingsante31airvl",
         "llama318b",
         "llama3370b",
         "llama4maverick",
+        "longcat20",
         "longcat25",
+        "midmk30pro",
         "mimov25",
         "mimov25pro",
         "mimov26flash",
@@ -483,7 +689,14 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
+        "mistrallarge4",
+        "motif3",
+        "museember10",
+        "museember11",
         "musespark12",
+        "musespark13",
+        "musewonder10",
         "nemotron35lightning",
         "nemotron35supervl",
         "nemotron3nano",
@@ -492,21 +705,40 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "phi4",
         "phi4mini",
         "qwen3235ba22b",
         "qwen332b",
         "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
         "qwen3627b",
+        "qwen36plus",
         "qwen37flash",
         "qwen37plus",
         "qwen3827b",
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen435ba3b",
+        "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
         "reflectionbeam",
-        "step37flash"
+        "solarmini45",
+        "step37flash",
+        "step5",
+        "step5preview",
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ]
     },
     {
@@ -548,8 +780,10 @@
         "deepseekv4pro",
         "dots3notepreview",
         "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -572,8 +806,11 @@
         "grok45",
         "grok46",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kiloautobalanced",
         "kiloautoefficient",
@@ -590,6 +827,7 @@
         "lfm317b",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama3370b",
         "llama4maverick",
         "mimov25",
@@ -598,6 +836,8 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron35supervl",
@@ -606,7 +846,9 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "phi4",
         "qwen3235ba22b",
         "qwen332b",
@@ -619,6 +861,7 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen4max",
         "reflectionbeam",
         "solarmini4",
         "step37flash"
@@ -644,6 +887,7 @@
       ],
       "models": [
         "claudefable5",
+        "claudehaiku55",
         "claudeopus4",
         "claudeopus5",
         "claudesonnet4",
@@ -654,8 +898,12 @@
         "deepseekv4flash",
         "deepseekv4pro",
         "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemini4argon",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -671,33 +919,45 @@
         "gpt56luna",
         "gpt56sol",
         "gpt5mini",
+        "gpt6luna",
         "gptoss120b",
         "gptoss20b",
         "grok420",
         "grok45",
         "grok46",
+        "grok47",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kimik2",
         "kimik25",
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
         "lagunas21",
         "lagunaxs21",
+        "lfm317b",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama4maverick",
+        "longcat20",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistralnemoinstruct2407",
+        "museember11",
         "musespark12",
+        "musespark13",
         "nemotron35lightning",
         "nemotron3nano",
         "nemotron3nanoomni",
@@ -705,7 +965,9 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "qwen3235ba22b",
         "qwen332b",
         "qwen35397ba17b",
@@ -716,7 +978,11 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
-        "step37flash"
+        "qwen4max",
+        "reflectionbeam",
+        "step37flash",
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -738,7 +1004,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -758,7 +1025,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -796,6 +1064,8 @@
         "claudesonnet5",
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "copilotfusion",
         "deepseekr1",
         "deepseekv32",
@@ -805,12 +1075,15 @@
         "dots3notepreview",
         "doubaoseed21",
         "ernie45",
+        "ernie55flashpreview",
+        "flint40b",
         "fuguultrav11",
         "gemini25pro",
         "gemini35flash",
         "gemini3flash",
         "gemini3pro",
         "gemma327b",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -834,8 +1107,11 @@
         "grok46",
         "hunyuant1",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kimik2",
         "kimik25",
@@ -844,9 +1120,11 @@
         "kimik3",
         "lagunas21",
         "lagunaxs21",
+        "lfm317b",
         "ling261t",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama318b",
         "llama4maverick",
         "mimov25",
@@ -854,7 +1132,9 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "mistralsmall3",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron3nano",
@@ -862,8 +1142,10 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
         "olmo332bthink",
+        "particle1",
         "phi4",
         "phi4mini",
         "qwen3235ba22b",
@@ -875,6 +1157,7 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen4max",
         "step37flash"
       ]
     },
@@ -887,7 +1170,9 @@
       "open_training": "never",
       "closed_training": "never",
       "reciprocity_scandal": false,
-      "variations": [],
+      "variations": [
+        "opencode-desktop"
+      ],
       "providers": [
         "alibaba",
         "cerebras",
@@ -905,9 +1190,13 @@
       "models": [
         "bigpickle",
         "claudefable5",
+        "claudefable52",
+        "claudehaiku55",
         "claudeopus5",
+        "claudeopus55",
         "claudesonnet4",
         "claudesonnet5",
+        "claudesonnet55",
         "deepseekv32",
         "deepseekv41flash",
         "deepseekv4flash",
@@ -916,6 +1205,10 @@
         "gemini35flash",
         "gemini3flash",
         "gemini3pro",
+        "gemini4argon",
+        "gemini4carbon",
+        "gemini4hydrogen",
+        "gemini4neon",
         "gemma431b",
         "glm46",
         "glm47",
@@ -928,10 +1221,20 @@
         "gpt55",
         "gpt56luna",
         "gpt56sol",
+        "gpt61sol",
+        "gpt62astra",
+        "gpt62sol",
+        "gpt6astra",
+        "gpt6luna",
+        "gpt6sol",
         "gptoss120b",
         "grok45",
         "grok46",
+        "grok47",
+        "grokbuild01",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "iceman",
         "inkling2small",
@@ -941,11 +1244,13 @@
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
         "lagunas21",
         "llama318b",
         "llama3370b",
         "llama4",
         "llama4maverick",
+        "longcat20",
         "longcat25",
         "mimov25",
         "mimov25pro",
@@ -954,11 +1259,15 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
         "mistralsmall3",
+        "museember10",
         "musespark12",
+        "musespark13",
+        "musewonder10",
         "nemotron35lightning",
         "nemotron35supervl",
         "nemotron3nanoomni",
@@ -968,17 +1277,31 @@
         "qwen3235ba22b",
         "qwen332b",
         "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
         "qwen3627b",
         "qwen36max",
+        "qwen36plus",
         "qwen37flash",
         "qwen37plus",
         "qwen3827b",
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus",
         "reflectionbeam",
         "solarmini4",
-        "step37flash"
+        "step37flash",
+        "step5preview",
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ]
     },
     {
@@ -1007,6 +1330,7 @@
       ],
       "models": [
         "claudefable5",
+        "claudehaiku55",
         "claudeopus4",
         "claudeopus5",
         "claudeopus55",
@@ -1018,8 +1342,12 @@
         "deepseekv4flash",
         "deepseekv4pro",
         "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemini4argon",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -1035,40 +1363,52 @@
         "gpt56luna",
         "gpt56sol",
         "gpt5mini",
+        "gpt6luna",
         "gptoss120b",
         "gptoss20b",
         "grok4",
         "grok420",
         "grok45",
         "grok46",
+        "grok47",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kimik2",
         "kimik25",
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
         "lagunas21",
         "lagunaxs21",
+        "lfm317b",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama318b",
         "llama3370b",
         "llama4",
         "llama4maverick",
+        "longcat20",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralnemoinstruct2407",
         "mistralsmall3",
+        "museember11",
         "musespark12",
+        "musespark13",
         "nemotron35lightning",
         "nemotron3nano",
         "nemotron3nanoomni",
@@ -1076,7 +1416,9 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "qwen3",
         "qwen3235ba22b",
         "qwen332b",
@@ -1088,7 +1430,11 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
-        "step37flash"
+        "qwen4max",
+        "reflectionbeam",
+        "step37flash",
+        "step5preview",
+        "subqsavant14"
       ]
     },
     {
@@ -1121,7 +1467,9 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
-        "qwen38max"
+        "minimaxm4",
+        "qwen38max",
+        "qwen4max"
       ]
     },
     {
@@ -1146,7 +1494,8 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ]
     },
     {
@@ -1155,8 +1504,8 @@
       "name": "vibe",
       "id": "vibe",
       "license": "Apache-2.0",
-      "open_training": "never",
-      "closed_training": "never",
+      "open_training": "opt-out",
+      "closed_training": "opt-out",
       "reciprocity_scandal": false,
       "variations": [],
       "providers": [
@@ -1168,6 +1517,7 @@
         "minimaxm27",
         "minimaxm3",
         "minimaxm31flash",
+        "minimaxm4",
         "mistrallarge3",
         "mistrallarge4",
         "mistralsmall3"
@@ -1217,7 +1567,8 @@
         "qwen3",
         "qwen35397ba17b",
         "qwen3827b",
-        "qwen3coder"
+        "qwen3coder",
+        "qwen435ba3b"
       ]
     },
     {
@@ -1255,12 +1606,23 @@
         "glm52",
         "qwen3235ba22b",
         "qwen35397ba17b",
+        "qwen35omniplus",
+        "qwen35plus",
+        "qwen36plus",
         "qwen37plus",
         "qwen38flash",
         "qwen38max",
-        "qwen3coder"
+        "qwen3coder",
+        "qwen3coderplus",
+        "qwen3vlplus",
+        "qwen4max",
+        "qwenmtplus",
+        "qwenplus",
+        "qwenvlplus",
+        "qwqplus"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "opencode"
       ]
@@ -1299,6 +1661,7 @@
         "deepseekv32"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1316,6 +1679,7 @@
       ],
       "harnesses": [
         "claudecode",
+        "freehand",
         "hermes",
         "kilo",
         "pi"
@@ -1389,6 +1753,7 @@
         "phi4mini"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1582,7 +1947,8 @@
       "closed_training": "never",
       "reciprocity_scandal": false,
       "variations": [
-        "deepseek-official"
+        "deepseek-official",
+        "console-deepseek"
       ],
       "models": [
         "deepseekv41flash",
@@ -1594,6 +1960,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -1662,6 +2029,7 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp"
@@ -1707,6 +2075,7 @@
         "gemini35flash"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1740,6 +2109,7 @@
         "gemini35flash"
       ],
       "harnesses": [
+        "freehand",
         "hermes"
       ]
     },
@@ -1773,6 +2143,7 @@
         "llama4"
       ],
       "harnesses": [
+        "freehand",
         "opencode",
         "pi"
       ]
@@ -1788,6 +2159,8 @@
       "models": [
         "cogito21",
         "commanda",
+        "commandaplus",
+        "commandrplus",
         "glm47flash",
         "gptoss120b",
         "ling261t",
@@ -1861,8 +2234,10 @@
         "deepseekv4pro",
         "dots3notepreview",
         "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemma426ba4b",
         "glm46",
         "glm47",
         "glm47flash",
@@ -1884,7 +2259,10 @@
         "grok45",
         "grok46",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
+        "inkling2small",
         "kiloautobalanced",
         "kiloautoefficient",
         "kiloautofree",
@@ -1905,10 +2283,13 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
         "nemotron35lightning",
         "nemotron35supervl",
+        "nexn26",
         "northminicode",
+        "particle1",
         "phi4",
         "qwen3235ba22b",
         "qwen332b",
@@ -1919,6 +2300,7 @@
         "qwen3827b",
         "qwen38flash",
         "qwen3coder",
+        "qwen4max",
         "step37flash"
       ],
       "harnesses": [
@@ -1975,11 +2357,13 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash"
+        "minimaxm31flash",
+        "minimaxm4"
       ],
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2022,6 +2406,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "opencode",
         "pi",
         "vibe"
@@ -2045,6 +2430,7 @@
         "kimik3"
       ],
       "harnesses": [
+        "freehand",
         "kimicode",
         "pi"
       ]
@@ -2108,7 +2494,116 @@
       "closed_training": "opt-out",
       "reciprocity_scandal": false,
       "variations": [],
-      "models": [],
+      "models": [
+        "amazonergo",
+        "claudefable5",
+        "claudefable52",
+        "claudehaiku55",
+        "claudeopus5",
+        "claudeopus55",
+        "claudesonnet5",
+        "claudesonnet55",
+        "commandaplus",
+        "commandrplus",
+        "daisyrose27b",
+        "deepseekv32",
+        "deepseekv41flash",
+        "deepseekv4flash",
+        "deepseekv4pro",
+        "ernie55flashpreview",
+        "ernielightdt10",
+        "gemini31pro",
+        "gemini35flash",
+        "gemini3flash",
+        "gemini4argon",
+        "gemini4carbon",
+        "gemini4hydrogen",
+        "gemini4neon",
+        "gemma327b",
+        "gemma426ba4b",
+        "gemma431b",
+        "glm46",
+        "glm47",
+        "glm47flash",
+        "glm5",
+        "glm51",
+        "glm52",
+        "glm53",
+        "glm53flash",
+        "glm54",
+        "glm5turbo",
+        "gpt4o",
+        "gpt52",
+        "gpt55",
+        "gpt56luna",
+        "gpt56sol",
+        "gpt5mini",
+        "gpt61sol",
+        "gpt62astra",
+        "gpt62sol",
+        "gpt6astra",
+        "gpt6luna",
+        "gpt6sol",
+        "gptoss120b",
+        "gptoss20b",
+        "grok420",
+        "grok45",
+        "grok46",
+        "grok47",
+        "hy4",
+        "hy4flash",
+        "inkling",
+        "inkling2mini",
+        "inkling2small",
+        "inklingsmall",
+        "kimik25",
+        "kimik26",
+        "kimik27code",
+        "kimik3",
+        "kimik31pro",
+        "lfm317b",
+        "ling30flash",
+        "ling30flashvl",
+        "ling32flash",
+        "lingsante31airvl",
+        "llama3370b",
+        "llama4maverick",
+        "midmk30pro",
+        "mimov26flash",
+        "mimov26pro",
+        "minimaxm25",
+        "minimaxm27",
+        "minimaxm3",
+        "minimaxm31flash",
+        "mistrallarge4",
+        "motif3",
+        "museember10",
+        "musespark12",
+        "musespark13",
+        "musewonder10",
+        "nemotron35lightning",
+        "nemotron35supervl",
+        "nemotron3super",
+        "nemotron3ultra",
+        "particle1",
+        "qwen3235ba22b",
+        "qwen332b",
+        "qwen35397ba17b",
+        "qwen35plus",
+        "qwen3627b",
+        "qwen36plus",
+        "qwen37flash",
+        "qwen37plus",
+        "qwen3827b",
+        "qwen38flash",
+        "qwen38max",
+        "qwen435ba3b",
+        "qwen4max",
+        "qwenplus",
+        "solarmini45",
+        "step37flash",
+        "step5"
+      ],
       "harnesses": [
         "hermes"
       ]
@@ -2188,7 +2683,8 @@
       "models": [
         "granite332b",
         "nemotron3nano",
-        "qwen3"
+        "qwen3",
+        "qwen435ba3b"
       ],
       "harnesses": [
         "zcode"
@@ -2243,6 +2739,7 @@
         "gpt4o"
       ],
       "harnesses": [
+        "freehand",
         "qwen"
       ]
     },
@@ -2260,21 +2757,26 @@
       ]
     },
     {
-      "label": "OpenCode Zen",
+      "label": "OpenCode Console",
       "name": "opencode",
       "id": "opencode",
       "open_training": "never",
       "closed_training": "never",
       "reciprocity_scandal": false,
       "variations": [
-        "opencode-free"
+        "opencode-free",
+        "opencode-zen"
       ],
       "models": [
         "bigpickle",
         "claudefable5",
+        "claudefable52",
+        "claudehaiku55",
         "claudeopus5",
+        "claudeopus55",
         "claudesonnet4",
         "claudesonnet5",
+        "claudesonnet55",
         "deepseekv41flash",
         "deepseekv4flash",
         "deepseekv4pro",
@@ -2282,6 +2784,10 @@
         "gemini35flash",
         "gemini3flash",
         "gemini3pro",
+        "gemini4argon",
+        "gemini4carbon",
+        "gemini4hydrogen",
+        "gemini4neon",
         "glm46",
         "glm47",
         "glm5",
@@ -2293,8 +2799,17 @@
         "gpt55",
         "gpt56luna",
         "gpt56sol",
+        "gpt61sol",
+        "gpt62astra",
+        "gpt62sol",
+        "gpt6astra",
+        "gpt6luna",
+        "gpt6sol",
         "grok45",
         "grok46",
+        "grok47",
+        "grokbuild01",
+        "hy4flash",
         "iceman",
         "inkling2small",
         "jev113",
@@ -2308,13 +2823,20 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
-        "minimaxm31flash",
+        "museember10",
         "musespark12",
+        "musespark13",
+        "musewonder10",
         "nemotron35lightning",
         "nemotron35supervl",
         "nemotron3ultra",
+        "qwen35plus",
+        "qwen36plus",
         "qwen3coder",
-        "reflectionbeam"
+        "reflectionbeam",
+        "subqsavant14",
+        "tidepoolalpha",
+        "tinselalpha"
       ],
       "harnesses": [
         "hermes",
@@ -2330,31 +2852,46 @@
       "reciprocity_scandal": false,
       "variations": [],
       "models": [
+        "claudehaiku55",
+        "deepseekv41flash",
         "deepseekv4flash",
         "deepseekv4pro",
+        "gemini4argon",
         "glm5",
         "glm51",
         "glm52",
         "glm53",
         "glm53flash",
         "gpt56luna",
+        "gpt6luna",
         "grok45",
         "grok46",
+        "grok47",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "kimik25",
         "kimik26",
         "kimik27code",
         "kimik3",
+        "kimik31pro",
+        "longcat20",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
+        "musespark13",
         "qwen37plus",
         "qwen38flash",
-        "qwen38max"
+        "qwen38max",
+        "qwen4max",
+        "reflectionbeam",
+        "step5preview",
+        "subqsavant14"
       ],
       "harnesses": [
         "cline",
@@ -2384,8 +2921,11 @@
         "deepseekv4flash",
         "deepseekv4pro",
         "dots3notepreview",
+        "ernie55flashpreview",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
+        "gemma426ba4b",
         "gemma431b",
         "glm46",
         "glm47",
@@ -2407,8 +2947,11 @@
         "grok45",
         "grok46",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
         "inkling",
+        "inkling2small",
         "inklingsmall",
         "kimik2",
         "kimik25",
@@ -2417,14 +2960,18 @@
         "kimik3",
         "lagunas21",
         "lagunaxs21",
+        "lfm317b",
         "ling30flash",
         "ling30flashvl",
+        "ling32flash",
         "llama4maverick",
         "mimov25",
         "mimov25pro",
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
+        "museember11",
         "musespark12",
         "nemotron35lightning",
         "nemotron3nano",
@@ -2432,7 +2979,9 @@
         "nemotron3ultra",
         "nexn25mini",
         "nexn25pro",
+        "nexn26",
         "northminicode",
+        "particle1",
         "qwen3235ba22b",
         "qwen35397ba17b",
         "qwen37flash",
@@ -2441,10 +2990,12 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen4max",
         "step37flash"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2492,7 +3043,8 @@
       ],
       "models": [
         "deepseekv4flash",
-        "qwen38max"
+        "qwen38max",
+        "qwen4max"
       ],
       "harnesses": [
         "hermes",
@@ -2580,9 +3132,11 @@
         "deepseekv32",
         "deepseekv4flash",
         "deepseekv4pro",
+        "flint40b",
         "gemini25pro",
         "gemini35flash",
         "gemini3flash",
+        "gemma426ba4b",
         "glm46",
         "glm47",
         "glm47flash",
@@ -2602,7 +3156,10 @@
         "grok45",
         "grok46",
         "hy3",
+        "hy4",
+        "hy4flash",
         "hy4preview",
+        "inkling2small",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -2618,7 +3175,9 @@
         "minimaxm25",
         "minimaxm27",
         "minimaxm3",
+        "minimaxm4",
         "musespark12",
+        "particle1",
         "qwen332b",
         "qwen3627b",
         "qwen37flash",
@@ -2627,6 +3186,7 @@
         "qwen38flash",
         "qwen38max",
         "qwen3coder",
+        "qwen4max",
         "step37flash"
       ],
       "harnesses": [
@@ -2648,6 +3208,7 @@
         "grok46"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "pi",
         "qwen"
@@ -2682,6 +3243,7 @@
         "glm52"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "kilo"
       ]
@@ -2694,7 +3256,10 @@
       "closed_training": "opt-in",
       "reciprocity_scandal": false,
       "variations": [
-        "builtin:zai-start-plan"
+        "builtin:zai-start-plan",
+        "builtin:zai-coding-plan",
+        "coding-plan:builtin:zai-coding-plan",
+        "account:zai-individual-coding-plan"
       ],
       "models": [
         "glm53",
@@ -2727,6 +3292,25 @@
   ],
   "models": [
     {
+      "label": "Amazon Ergo",
+      "short_title": null,
+      "name": "amazon-ergo",
+      "id": "amazonergo",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "ergo"
+      ],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
       "label": "Big Pickle",
       "short_title": null,
       "name": "big-pickle",
@@ -2745,6 +3329,21 @@
       ]
     },
     {
+      "label": "Cactus Mirage",
+      "short_title": null,
+      "name": "cactus-mirage",
+      "id": "cactusmirage",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "mirage"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Claude Fable 5",
       "short_title": null,
       "name": "claude-fable-5",
@@ -2759,6 +3358,7 @@
         "cursor",
         "gmicloud",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -2766,12 +3366,32 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "opencode",
         "pi"
+      ]
+    },
+    {
+      "label": "Claude Fable 5.2",
+      "short_title": null,
+      "name": "claude-fable-5-2",
+      "id": "claudefable52",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -2786,6 +3406,30 @@
       "variations": [],
       "providers": [],
       "harnesses": []
+    },
+    {
+      "label": "Claude Haiku 5.5",
+      "short_title": null,
+      "name": "claude-haiku-5-5",
+      "id": "claudehaiku55",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
     },
     {
       "label": "Claude Opus 4",
@@ -2804,6 +3448,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2825,6 +3470,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -2832,6 +3478,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -2843,7 +3490,7 @@
     {
       "label": "Claude Opus 5.5",
       "short_title": null,
-      "name": "claude-opus-5.5",
+      "name": "claude-opus-5-5",
       "id": "claudeopus55",
       "openness": "closed",
       "license": null,
@@ -2851,12 +3498,16 @@
       "closed_training": null,
       "variations": [],
       "providers": [
-        "anthropic"
+        "anthropic",
+        "nous",
+        "opencode"
       ],
       "harnesses": [
         "claudecode",
+        "freehand",
         "hermes",
         "kilo",
+        "opencode",
         "pi"
       ]
     },
@@ -2881,6 +3532,7 @@
       "harnesses": [
         "claudecode",
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -2905,6 +3557,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -2913,6 +3566,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -2920,6 +3574,25 @@
         "omp",
         "opencode",
         "pi"
+      ]
+    },
+    {
+      "label": "Claude Sonnet 5.5",
+      "short_title": null,
+      "name": "claude-sonnet-5-5",
+      "id": "claudesonnet55",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -2939,6 +3612,36 @@
         "hermes",
         "omp"
       ]
+    },
+    {
+      "label": "Cohere Transcribe 2.0",
+      "short_title": null,
+      "name": "cohere-transcribe-2.0",
+      "id": "coheretranscribe20",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "cohere-transcribe-2"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Cohere Transcribe 2.0 Nano",
+      "short_title": null,
+      "name": "cohere-transcribe-2.0-nano",
+      "id": "coheretranscribe20nano",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "cohere-transcribe-nano"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Command A",
@@ -2962,6 +3665,44 @@
       ]
     },
     {
+      "label": "Command A Plus",
+      "short_title": null,
+      "name": "command-a-plus",
+      "id": "commandaplus",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "huggingface",
+        "nous"
+      ],
+      "harnesses": [
+        "hermes",
+        "omp"
+      ]
+    },
+    {
+      "label": "Command R Plus",
+      "short_title": null,
+      "name": "command-r-plus",
+      "id": "commandrplus",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "huggingface",
+        "nous"
+      ],
+      "harnesses": [
+        "hermes",
+        "omp"
+      ]
+    },
+    {
       "label": "Copilot Fusion",
       "short_title": null,
       "name": "copilotfusion",
@@ -2976,9 +3717,27 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp"
+      ]
+    },
+    {
+      "label": "DaisyRose 27B",
+      "short_title": null,
+      "name": "daisyrose-27b",
+      "id": "daisyrose27b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
       ]
     },
     {
@@ -3001,6 +3760,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3026,6 +3786,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "ollamacloud",
         "openrouter",
@@ -3034,6 +3795,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3069,6 +3831,7 @@
         "deepseekflash",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -3086,6 +3849,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3122,6 +3886,7 @@
         "hyper",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -3136,6 +3901,7 @@
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3160,18 +3926,24 @@
       "closed_training": null,
       "variations": [
         "deepseek-flash",
+        "deepseek-flash-latest",
+        "deepseek-flash-latest:tee",
         "DeepSeek-V4.1-Flash-1017",
         "deepseek-v4.1-flash-free"
       ],
       "providers": [
         "deepseek",
-        "opencode"
+        "nous",
+        "opencode",
+        "opencodego"
       ],
       "harnesses": [
         "cline",
         "codewhale",
         "crush",
         "dsh",
+        "freehand",
+        "goose",
         "hermes",
         "kilo",
         "kimicode",
@@ -3217,6 +3989,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3242,6 +4015,36 @@
       ]
     },
     {
+      "label": "DR Tulu 2",
+      "short_title": null,
+      "name": "dr-tulu2",
+      "id": "drtulu2",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "dr-tulu2-4b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Earlybird",
+      "short_title": null,
+      "name": "earlybird",
+      "id": "earlybird",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "earlybird-29m"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "ERNIE 4.5",
       "short_title": null,
       "name": "ernie-4.5",
@@ -3264,7 +4067,7 @@
       "name": "ernie-5.5-flash-preview",
       "id": "ernie55flashpreview",
       "openness": "open-weight",
-      "license": "NOASSERTION",
+      "license": "Apache-2.0",
       "open_training": "opt-in",
       "closed_training": "never",
       "variations": [
@@ -3272,11 +4075,35 @@
         "baidu/ernie-5.5-flash-preview:free"
       ],
       "providers": [
-        "kilo"
+        "kilo",
+        "nous",
+        "openrouter"
       ],
       "harnesses": [
+        "cline",
+        "freehand",
         "hermes",
-        "kilo"
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
+      "label": "ERNIE-Light-DT 1.0",
+      "short_title": null,
+      "name": "ernie-light-dt-1.0",
+      "id": "ernielightdt10",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
       ]
     },
     {
@@ -3285,18 +4112,30 @@
       "name": "flint-40b",
       "id": "flint40b",
       "openness": "open-weight",
-      "license": null,
+      "license": "Apache-2.0",
       "open_training": "opt-out",
       "closed_training": null,
       "variations": [
-        "flint-40b-free"
+        "flint-40b-free",
+        "flint-v1.0",
+        "flint-v1.0:free",
+        "recursive/flint-v1.0:free"
       ],
       "providers": [
-        "opencode"
+        "kilo",
+        "opencode",
+        "openrouter",
+        "vercel"
       ],
       "harnesses": [
+        "cline",
+        "freehand",
         "hermes",
-        "opencode"
+        "kilo",
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi"
       ]
     },
     {
@@ -3337,6 +4176,7 @@
       "harnesses": [
         "cline",
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3358,6 +4198,7 @@
       "providers": [
         "cursor",
         "gmicloud",
+        "nous",
         "opencode",
         "vercel"
       ],
@@ -3384,6 +4225,7 @@
       ],
       "harnesses": [
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "omp",
@@ -3400,8 +4242,12 @@
       "open_training": null,
       "closed_training": null,
       "variations": [],
-      "providers": [],
-      "harnesses": []
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
     },
     {
       "label": "Gemini 3.5 Flash",
@@ -3417,6 +4263,7 @@
         "google",
         "googlevertex",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel",
@@ -3424,6 +4271,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3431,6 +4279,100 @@
         "opencode",
         "pi"
       ]
+    },
+    {
+      "label": "Gemini 4 Argon",
+      "short_title": null,
+      "name": "gemini-4-argon",
+      "id": "gemini4argon",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Gemini 4 Carbon",
+      "short_title": null,
+      "name": "gemini-4-carbon",
+      "id": "gemini4carbon",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Gemini 4 Hydrogen",
+      "short_title": null,
+      "name": "gemini-4-hydrogen",
+      "id": "gemini4hydrogen",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Gemini 4 Neon",
+      "short_title": null,
+      "name": "gemini-4-neon",
+      "id": "gemini4neon",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Gemini Omni 1.2 Flash",
+      "short_title": null,
+      "name": "gemini-omni-1.2-flash",
+      "id": "geminiomni12flash",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Gemma 3 27B",
@@ -3443,10 +4385,41 @@
       "closed_training": null,
       "variations": [],
       "providers": [
-        "nanogpt"
+        "nanogpt",
+        "nous"
       ],
       "harnesses": [
+        "hermes",
         "omp"
+      ]
+    },
+    {
+      "label": "Gemma 4 26B A4B",
+      "short_title": null,
+      "name": "gemma-4-26b-a4b",
+      "id": "gemma426ba4b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "gemma-4-26b-a4b-it",
+        "gemma-4-26b-a4b-it:free"
+      ],
+      "providers": [
+        "kilo",
+        "nous",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
       ]
     },
     {
@@ -3460,17 +4433,20 @@
       "closed_training": null,
       "variations": [
         "gemma-4-31B-turbo-TEE",
-        "gemma-4-31b-it"
+        "gemma-4-31b-it",
+        "gemma-4-31b-it:free"
       ],
       "providers": [
         "cerebras",
         "chutes",
+        "nous",
         "ollamacloud",
         "openrouter",
         "phala"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3493,6 +4469,7 @@
       "providers": [
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "openrouter",
@@ -3500,6 +4477,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3525,6 +4503,7 @@
         "deepinfra",
         "gmicloud",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "openrouter",
@@ -3532,6 +4511,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3554,6 +4534,7 @@
         "deepinfra",
         "huggingface",
         "kilo",
+        "nous",
         "novitaai",
         "openrouter",
         "vercel",
@@ -3561,6 +4542,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3583,6 +4565,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "opencode",
         "opencodego",
@@ -3592,6 +4575,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3614,10 +4598,12 @@
         "zai_glm-5-turbo"
       ],
       "providers": [
-        "autoclaw"
+        "autoclaw",
+        "nous"
       ],
       "harnesses": [
-        "autoclaw"
+        "autoclaw",
+        "hermes"
       ]
     },
     {
@@ -3637,6 +4623,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -3648,6 +4635,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3681,6 +4669,7 @@
         "hyper",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -3695,6 +4684,7 @@
         "cline",
         "crush",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3722,6 +4712,7 @@
         "clinepass",
         "deepinfra",
         "kilo",
+        "nous",
         "ollamacloud",
         "opencode",
         "opencodego",
@@ -3733,6 +4724,7 @@
       "harnesses": [
         "autoclaw",
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3755,7 +4747,10 @@
       "variations": [
         "glm-5.3-flash:cloud",
         "zai_glm-5.3-flash",
-        "glm-5.3-flash-free"
+        "zai-glm-5-3-flash-vibe-free",
+        "glm-5.3-flash-free",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal"
       ],
       "providers": [
         "autoclaw",
@@ -3764,6 +4759,7 @@
         "deepinfra",
         "kilo",
         "nebius",
+        "nous",
         "ollamacloud",
         "opencode",
         "opencodego",
@@ -3775,6 +4771,7 @@
       "harnesses": [
         "autoclaw",
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3783,6 +4780,25 @@
         "opencode",
         "pi",
         "zcode"
+      ]
+    },
+    {
+      "label": "GLM 5.4",
+      "short_title": null,
+      "name": "glm-5.4",
+      "id": "glm54",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "glm-5.4[1m]"
+      ],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
       ]
     },
     {
@@ -3821,6 +4837,7 @@
         "gmicloud",
         "kilo",
         "nanogpt",
+        "nous",
         "openai",
         "openrouter",
         "vercel"
@@ -3828,6 +4845,7 @@
       "harnesses": [
         "cline",
         "copilot",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3852,6 +4870,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
@@ -3859,6 +4878,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3882,6 +4902,7 @@
         "cursor",
         "githubcopilot",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -3890,6 +4911,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "hermes",
         "kilo",
@@ -3912,12 +4934,14 @@
       "providers": [
         "azurefoundry",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -3940,6 +4964,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -3948,6 +4973,7 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -3971,6 +4997,7 @@
         "azurefoundry",
         "cursor",
         "kilo",
+        "nous",
         "opencode",
         "openrouter",
         "vercel"
@@ -3978,12 +5005,134 @@
       "harnesses": [
         "cline",
         "cursor",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "opencode",
         "pi"
+      ]
+    },
+    {
+      "label": "GPT-6 Astra",
+      "short_title": null,
+      "name": "gpt-6-astra",
+      "id": "gpt6astra",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "GPT-6 Luna",
+      "short_title": null,
+      "name": "gpt-6-luna",
+      "id": "gpt6luna",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "GPT-6 Sol",
+      "short_title": null,
+      "name": "gpt-6-sol",
+      "id": "gpt6sol",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "GPT-6.1 Sol",
+      "short_title": null,
+      "name": "gpt-6.1-sol",
+      "id": "gpt61sol",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "GPT-6.2 Astra",
+      "short_title": null,
+      "name": "gpt-6.2-astra",
+      "id": "gpt62astra",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "gpt-6.2-astra-pro"
+      ],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "GPT-6.2 Sol",
+      "short_title": null,
+      "name": "gpt-6.2-sol",
+      "id": "gpt62sol",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -4006,6 +5155,7 @@
         "kilo",
         "nanogpt",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -4016,6 +5166,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4038,6 +5189,7 @@
       "providers": [
         "deepinfra",
         "kilo",
+        "nous",
         "novitaai",
         "nvidia",
         "openrouter",
@@ -4046,6 +5198,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4115,6 +5268,7 @@
         "xai"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "pi",
         "qwen"
@@ -4132,11 +5286,13 @@
       "variations": [],
       "providers": [
         "kilo",
+        "nous",
         "openrouter",
         "xai"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4160,6 +5316,7 @@
         "githubcopilot",
         "gmicloud",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -4171,6 +5328,7 @@
         "cline",
         "copilot",
         "cursor",
+        "freehand",
         "githubcopilot",
         "goose",
         "hermes",
@@ -4195,6 +5353,7 @@
       "providers": [
         "azurefoundry",
         "kilo",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -4203,6 +5362,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4211,6 +5371,48 @@
         "opencode",
         "pi",
         "qwen"
+      ]
+    },
+    {
+      "label": "Grok 4.7",
+      "short_title": null,
+      "name": "grok-4.7",
+      "id": "grok47",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Grok Build 0.1",
+      "short_title": null,
+      "name": "grok-build-0.1",
+      "id": "grokbuild01",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -4231,6 +5433,23 @@
       ]
     },
     {
+      "label": "Hy-MT3",
+      "short_title": null,
+      "name": "hy-mt3",
+      "id": "hymt3",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "hy-mt3-30b-a3b",
+        "hy-mt3-7b",
+        "hy-mt3-1.8b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Hy3",
       "short_title": null,
       "name": "hy3",
@@ -4249,6 +5468,68 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
+        "goose",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Hy4",
+      "short_title": null,
+      "name": "hy4",
+      "id": "hy4",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "kilo",
+        "nous",
+        "opencodego",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "goose",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Hy4 Flash",
+      "short_title": null,
+      "name": "hy4-flash",
+      "id": "hy4flash",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "hy4-flash-free"
+      ],
+      "providers": [
+        "kilo",
+        "nous",
+        "opencode",
+        "opencodego",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4276,6 +5557,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4295,7 +5577,8 @@
       "open_training": null,
       "closed_training": "NOASSERTION",
       "variations": [
-        "iceman-free"
+        "iceman-free",
+        "iceman-contributor-free"
       ],
       "providers": [
         "opencode"
@@ -4316,15 +5599,34 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "pi"
+      ]
+    },
+    {
+      "label": "Inkling 2 Mini",
+      "short_title": null,
+      "name": "inkling-2-mini",
+      "id": "inkling2mini",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
       ]
     },
     {
@@ -4340,11 +5642,21 @@
         "inkling-2-small-free"
       ],
       "providers": [
-        "opencode"
+        "kilo",
+        "nous",
+        "opencode",
+        "openrouter",
+        "vercel"
       ],
       "harnesses": [
+        "cline",
+        "freehand",
         "hermes",
-        "opencode"
+        "kilo",
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi"
       ]
     },
     {
@@ -4358,16 +5670,44 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "pi"
       ]
+    },
+    {
+      "label": "Iris Content Guard",
+      "short_title": null,
+      "name": "iris-content-guard",
+      "id": "iriscontentguard",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Iris Cyber Probe",
+      "short_title": null,
+      "name": "iris-cyber-probe",
+      "id": "iriscyberprobe",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Jev 1.13",
@@ -4389,6 +5729,19 @@
         "hermes",
         "opencode"
       ]
+    },
+    {
+      "label": "Jev 1.14",
+      "short_title": null,
+      "name": "jev-1.14",
+      "id": "jev114",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": "never",
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Auto Balanced",
@@ -4500,6 +5853,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4526,6 +5880,7 @@
         "hyper",
         "kilo",
         "moonshotai",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -4538,6 +5893,7 @@
         "cline",
         "crush",
         "cursor",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4568,6 +5924,7 @@
         "hyper",
         "kilo",
         "moonshotai",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -4580,6 +5937,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4608,6 +5966,7 @@
         "kilo",
         "moonshotai",
         "nebius",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -4618,6 +5977,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4651,6 +6011,7 @@
         "kimicoding",
         "moonshotai",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -4665,6 +6026,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4673,6 +6035,29 @@
         "opencode",
         "pi",
         "zcode"
+      ]
+    },
+    {
+      "label": "Kimi K3.1 Pro",
+      "short_title": null,
+      "name": "kimi-k3.1-pro",
+      "id": "kimik31pro",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
       ]
     },
     {
@@ -4695,6 +6080,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4722,6 +6108,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4743,11 +6130,18 @@
         "liquid/lfm-3-1.7b:free"
       ],
       "providers": [
-        "kilo"
+        "kilo",
+        "nous",
+        "openrouter"
       ],
       "harnesses": [
+        "cline",
+        "freehand",
         "hermes",
-        "kilo"
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
       ]
     },
     {
@@ -4786,11 +6180,13 @@
       "providers": [
         "kilo",
         "nanogpt",
+        "nous",
         "openrouter",
         "vercel"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -4809,16 +6205,102 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "pi"
       ]
+    },
+    {
+      "label": "Ling 3.2 Flash",
+      "short_title": null,
+      "name": "ling-3.2-flash",
+      "id": "ling32flash",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "ling-3.2-flash:free"
+      ],
+      "providers": [
+        "nous",
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
+      "label": "LingDT Decision Fast 1.0",
+      "short_title": null,
+      "name": "lingdt-decision-fast-1.0",
+      "id": "lingdtdecisionfast10",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "lingdt-decision-fast"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "LingSante 3.1 Air VL",
+      "short_title": null,
+      "name": "lingsante-3.1-air-vl",
+      "id": "lingsante31airvl",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
+      "label": "LingSante 3.1 Flash",
+      "short_title": null,
+      "name": "lingsante-3.1-flash",
+      "id": "lingsante31flash",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "LingSante Pulse 1.0",
+      "short_title": null,
+      "name": "lingsante-pulse-1.0",
+      "id": "lingsantepulse10",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Llama 3.1 8B",
@@ -4836,6 +6318,7 @@
         "vercel"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "omp",
         "opencode",
@@ -4857,12 +6340,14 @@
       "providers": [
         "groq",
         "hyper",
+        "nous",
         "phala",
         "vercel"
       ],
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "opencode",
@@ -4884,6 +6369,7 @@
         "groq"
       ],
       "harnesses": [
+        "freehand",
         "opencode",
         "pi"
       ]
@@ -4903,16 +6389,40 @@
       "providers": [
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "LongCat-2.0",
+      "short_title": null,
+      "name": "longcat-2.0",
+      "id": "longcat20",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
         "opencode",
         "pi"
       ]
@@ -4938,6 +6448,51 @@
       ]
     },
     {
+      "label": "MedGemma 2 26B-A4B",
+      "short_title": null,
+      "name": "medgemma-2-26b-a4b-it",
+      "id": "medgemma226ba4bit",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "MedGemma 2 E4B",
+      "short_title": null,
+      "name": "medgemma-2-e4b-it",
+      "id": "medgemma2e4bit",
+      "openness": "open-weight",
+      "license": "NOASSERTION",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "medgemma-2-4b-it"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Mi:dm K 3.0 Pro",
+      "short_title": null,
+      "name": "midm-k-3.0-pro",
+      "id": "midmk30pro",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
       "label": "MiMo V2.5",
       "short_title": null,
       "name": "mimo-v2.5",
@@ -4958,6 +6513,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -4989,6 +6545,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5011,6 +6568,7 @@
         "mimo-v2.6-flash-free"
       ],
       "providers": [
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -5031,11 +6589,53 @@
         "MiMo-V2.6-Pro-RL"
       ],
       "providers": [
+        "nous",
         "xiaomi"
       ],
       "harnesses": [
         "hermes"
       ]
+    },
+    {
+      "label": "Ming-Image 0.2 Design",
+      "short_title": null,
+      "name": "ming-image-0-2-design",
+      "id": "mingimage02design",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Ming-Image 0.2 Design-Layer",
+      "short_title": null,
+      "name": "ming-image-0-2-design-layer",
+      "id": "mingimage02designlayer",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "MiniCPM5 15B-A2.5B",
+      "short_title": null,
+      "name": "minicpm5-15b-a2.5b",
+      "id": "minicpm515ba25b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "minicpm5"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "MiniMax M2.5",
@@ -5052,6 +6652,7 @@
         "deepinfra",
         "kilo",
         "minimax",
+        "nous",
         "novitaai",
         "ollamacloud",
         "opencode",
@@ -5062,6 +6663,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5092,6 +6694,7 @@
         "hyper",
         "kilo",
         "minimax",
+        "nous",
         "novitaai",
         "nvidia",
         "ollamacloud",
@@ -5103,6 +6706,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5136,6 +6740,7 @@
         "minimax",
         "minimaxcode",
         "nebius",
+        "nous",
         "nvidia",
         "ollamacloud",
         "opencode",
@@ -5147,6 +6752,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5176,16 +6782,52 @@
       ],
       "providers": [
         "minimax",
-        "opencode"
+        "nous"
       ],
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "minimaxcode",
         "mmx",
+        "opencode",
+        "pi",
+        "qwen",
+        "reasonix",
+        "vibe"
+      ]
+    },
+    {
+      "label": "MiniMax M4",
+      "short_title": null,
+      "name": "minimax-m4",
+      "id": "minimaxm4",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "kilo",
+        "minimax",
+        "opencodego",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "crush",
+        "freehand",
+        "goose",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "minimaxcode",
+        "mmx",
+        "omp",
         "opencode",
         "pi",
         "qwen",
@@ -5208,6 +6850,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "opencode",
         "pi",
         "vibe"
@@ -5227,14 +6870,32 @@
         "Mistral-Large-4-1T-A52B"
       ],
       "providers": [
-        "mistral"
+        "mistral",
+        "nous"
       ],
       "harnesses": [
         "cline",
+        "freehand",
+        "hermes",
         "opencode",
         "pi",
         "vibe"
       ]
+    },
+    {
+      "label": "Mistral Multimodal Embed 1B",
+      "short_title": null,
+      "name": "mistral-multimodal-embed-1b",
+      "id": "mistralmultimodalembed1b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "clipstral"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Mistral Nemo Instruct 2407",
@@ -5276,10 +6937,74 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "omp",
         "opencode",
         "pi",
         "vibe"
+      ]
+    },
+    {
+      "label": "Motif 3",
+      "short_title": null,
+      "name": "motif-3",
+      "id": "motif3",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
+      "label": "Muse Ember 1.0",
+      "short_title": null,
+      "name": "muse-ember-1.0",
+      "id": "museember10",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "muse-ember"
+      ],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Muse Ember 1.1",
+      "short_title": null,
+      "name": "muse-ember-1.1",
+      "id": "museember11",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "muse-ember-1.1:free"
+      ],
+      "providers": [
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
       ]
     },
     {
@@ -5299,6 +7024,7 @@
       "providers": [
         "kilo",
         "meta",
+        "nous",
         "opencode",
         "opencodego",
         "openrouter",
@@ -5306,6 +7032,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5313,6 +7040,51 @@
         "omp",
         "opencode",
         "pi"
+      ]
+    },
+    {
+      "label": "Muse Spark 1.3",
+      "short_title": null,
+      "name": "muse-spark-1.3",
+      "id": "musespark13",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "muse-spark-1.3-contributor"
+      ],
+      "providers": [
+        "nous",
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Muse Wonder",
+      "short_title": null,
+      "name": "muse-wonder-1.0",
+      "id": "musewonder10",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -5330,6 +7102,7 @@
       "providers": [
         "clinepass",
         "kilo",
+        "nous",
         "opencode"
       ],
       "harnesses": [
@@ -5357,6 +7130,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5403,11 +7177,13 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "nous",
         "ollamacloud",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5427,18 +7203,21 @@
       "open_training": "opt-out",
       "closed_training": null,
       "variations": [
-        "nemotron-3-ultra-free"
+        "nemotron-3-ultra-free",
+        "nemotron-3-ultra-550b-a55b:free"
       ],
       "providers": [
         "gmicloud",
         "huggingface",
         "nanogpt",
+        "nous",
         "ollamacloud",
         "opencode",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5464,12 +7243,14 @@
       "providers": [
         "clinepass",
         "kilo",
+        "nous",
         "nvidia",
         "opencode",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5493,6 +7274,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5515,6 +7297,31 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
+      "label": "Nex N2.6",
+      "short_title": null,
+      "name": "nex-n2.6",
+      "id": "nexn26",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "kilo",
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5541,12 +7348,26 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
         "omp",
         "pi"
       ]
+    },
+    {
+      "label": "OCR Decision 0.8B",
+      "short_title": null,
+      "name": "ocr-decision",
+      "id": "ocrdecision",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "OLMo 3 32B Think",
@@ -5566,6 +7387,65 @@
       ]
     },
     {
+      "label": "OmniEVIE",
+      "short_title": null,
+      "name": "omnievie",
+      "id": "omnievie",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "omnievie-4b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Paradee",
+      "short_title": null,
+      "name": "paradee",
+      "id": "paradee",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "paradee-8m",
+        "paradee-8m-v1.3"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Particle-1",
+      "short_title": null,
+      "name": "particle-1",
+      "id": "particle1",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "particle-1:free"
+      ],
+      "providers": [
+        "kilo",
+        "nous",
+        "openrouter",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
       "label": "Phi-4",
       "short_title": null,
       "name": "phi-4",
@@ -5581,6 +7461,7 @@
         "kilo"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "kilo",
         "omp"
@@ -5601,8 +7482,95 @@
         "nanogpt"
       ],
       "harnesses": [
+        "freehand",
         "hermes",
         "omp"
+      ]
+    },
+    {
+      "label": "Pixtral Large 2502",
+      "short_title": null,
+      "name": "pixtral-large-2502",
+      "id": "pixtrallarge2502",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Qwen-Audio-3.1-Jev",
+      "short_title": null,
+      "name": "qwen-audio-3-1-jev",
+      "id": "qwenaudio31jev",
+      "openness": "open-weight",
+      "license": "CC-BY-NC-SA-4.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "qwen-audio-3.1-jev-tiny"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Qwen MT Plus",
+      "short_title": null,
+      "name": "qwen-mt-plus",
+      "id": "qwenmtplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen Plus",
+      "short_title": null,
+      "name": "qwen-plus",
+      "id": "qwenplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "nous"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen-VL Plus",
+      "short_title": null,
+      "name": "qwen-vl-plus",
+      "id": "qwenvlplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -5647,10 +7615,12 @@
         "alibaba",
         "chutes",
         "kilo",
+        "nous",
         "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5675,6 +7645,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "vercel"
       ],
       "harnesses": [
@@ -5711,6 +7682,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5718,6 +7690,44 @@
         "opencode",
         "pi",
         "zcode"
+      ]
+    },
+    {
+      "label": "Qwen3 Coder Plus",
+      "short_title": null,
+      "name": "qwen3-coder-plus",
+      "id": "qwen3coderplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen3-VL Plus",
+      "short_title": null,
+      "name": "qwen3-vl-plus",
+      "id": "qwen3vlplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -5751,6 +7761,7 @@
         "deepinfra",
         "kilo",
         "nebius",
+        "nous",
         "novitaai",
         "nvidia",
         "openrouter",
@@ -5758,6 +7769,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5765,6 +7777,46 @@
         "opencode",
         "pi",
         "zcode"
+      ]
+    },
+    {
+      "label": "Qwen3.5 Omni Plus",
+      "short_title": null,
+      "name": "qwen3.5-omni-plus",
+      "id": "qwen35omniplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Qwen3.5-Plus",
+      "short_title": null,
+      "name": "qwen3.5-plus",
+      "id": "qwen35plus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -5800,6 +7852,7 @@
         "chutes",
         "deepinfra",
         "kilo",
+        "nous",
         "vercel"
       ],
       "harnesses": [
@@ -5832,6 +7885,27 @@
       ]
     },
     {
+      "label": "Qwen3.6-Plus",
+      "short_title": null,
+      "name": "qwen3.6-plus",
+      "id": "qwen36plus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "nous",
+        "opencode"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
       "label": "Qwen3.7-Flash",
       "short_title": null,
       "name": "qwen3.7-flash",
@@ -5844,12 +7918,14 @@
       "providers": [
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "vercel"
       ],
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5874,6 +7950,7 @@
         "clinepass",
         "hyper",
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "vercel"
@@ -5881,6 +7958,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5907,6 +7985,7 @@
         "deepinfra",
         "hyper",
         "kilo",
+        "nous",
         "openrouter",
         "phala",
         "vercel"
@@ -5914,6 +7993,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -5937,6 +8017,7 @@
         "alibaba",
         "hyper",
         "kilo",
+        "nous",
         "opencodego",
         "openrouter",
         "vercel"
@@ -5944,6 +8025,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5970,6 +8052,7 @@
         "clinepass",
         "deepinfra",
         "hyper",
+        "nous",
         "opencodego",
         "openrouter",
         "qwen",
@@ -5978,6 +8061,7 @@
       "harnesses": [
         "cline",
         "crush",
+        "freehand",
         "goose",
         "hermes",
         "kilo",
@@ -5986,6 +8070,78 @@
         "opencode",
         "pi",
         "qwen"
+      ]
+    },
+    {
+      "label": "Qwen4-35B-A3B",
+      "short_title": null,
+      "name": "qwen4-35b-a3b",
+      "id": "qwen435ba3b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "qwen4"
+      ],
+      "providers": [
+        "nous",
+        "ollama"
+      ],
+      "harnesses": [
+        "hermes",
+        "zcode"
+      ]
+    },
+    {
+      "label": "Qwen4-Max",
+      "short_title": null,
+      "name": "qwen4-max",
+      "id": "qwen4max",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba",
+        "kilo",
+        "nous",
+        "opencodego",
+        "openrouter",
+        "qwen",
+        "vercel"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "goose",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi",
+        "qwen"
+      ]
+    },
+    {
+      "label": "QwQ Plus",
+      "short_title": null,
+      "name": "qwq-plus",
+      "id": "qwqplus",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "alibaba"
+      ],
+      "harnesses": [
+        "freehand",
+        "hermes",
+        "opencode"
       ]
     },
     {
@@ -5999,18 +8155,92 @@
       "closed_training": null,
       "variations": [
         "beam-free",
-        "reflection-beam-free"
+        "reflection-beam-free",
+        "beam-contributor"
       ],
       "providers": [
         "clinepass",
-        "opencode"
+        "opencode",
+        "opencodego"
       ],
       "harnesses": [
         "cline",
+        "goose",
         "hermes",
         "kilo",
-        "opencode"
+        "kimicode",
+        "opencode",
+        "pi"
       ]
+    },
+    {
+      "label": "Ripple 65B Preview",
+      "short_title": null,
+      "name": "ripple-65b-preview",
+      "id": "ripple65bpreview",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Seaglass Alpha",
+      "short_title": null,
+      "name": "seaglass-alpha",
+      "id": "seaglassalpha",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "seaglass-alpha-free"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Search-ASR",
+      "short_title": null,
+      "name": "search-asr",
+      "id": "searchasr",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "SingVL S1 27B",
+      "short_title": null,
+      "name": "singvl-s1-27b",
+      "id": "singvls127b",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Skill-Venus Embedding",
+      "short_title": null,
+      "name": "skill-venus-embedding",
+      "id": "skillvenusembedding",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "skill-venus-embedding-0.6b"
+      ],
+      "providers": [],
+      "harnesses": []
     },
     {
       "label": "Solar Mini 4",
@@ -6032,6 +8262,43 @@
       ]
     },
     {
+      "label": "Solar Mini 4.5",
+      "short_title": null,
+      "name": "solar-mini-4-5",
+      "id": "solarmini45",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "solar-mini-4-5:free",
+        "solar-mini-4-5-261203",
+        "solar-mini-4-5-preview"
+      ],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
+      "label": "Sperid Idol",
+      "short_title": null,
+      "name": "sperid-idol",
+      "id": "sperididol",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "idol",
+        "idol-turbo"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
       "label": "Step 3.7 Flash",
       "short_title": null,
       "name": "step-3.7-flash",
@@ -6045,6 +8312,7 @@
         "clinepass",
         "deepinfra",
         "kilo",
+        "nous",
         "nvidia",
         "openrouter",
         "stepfun",
@@ -6053,6 +8321,7 @@
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
         "kimicode",
@@ -6060,6 +8329,201 @@
         "opencode",
         "pi"
       ]
+    },
+    {
+      "label": "Step 5",
+      "short_title": null,
+      "name": "step-5",
+      "id": "step5",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "hungerg",
+        "hungerg-free"
+      ],
+      "providers": [
+        "nous"
+      ],
+      "harnesses": [
+        "hermes"
+      ]
+    },
+    {
+      "label": "Step 5 Preview",
+      "short_title": null,
+      "name": "step-5-preview",
+      "id": "step5preview",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "SubQ Savant 1.4",
+      "short_title": null,
+      "name": "subq-savant-1.4",
+      "id": "subqsavant14",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": "NOASSERTION",
+      "variations": [
+        "subq-savant-1.4-free"
+      ],
+      "providers": [
+        "opencode",
+        "opencodego"
+      ],
+      "harnesses": [
+        "cline",
+        "goose",
+        "hermes",
+        "kimicode",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Tidepool Alpha",
+      "short_title": null,
+      "name": "tidepool-alpha",
+      "id": "tidepoolalpha",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "tidepool-alpha-free"
+      ],
+      "providers": [
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Tinsel Alpha",
+      "short_title": null,
+      "name": "tinsel-alpha",
+      "id": "tinselalpha",
+      "openness": null,
+      "license": null,
+      "open_training": null,
+      "closed_training": "never",
+      "variations": [
+        "tinsel-alpha-free"
+      ],
+      "providers": [
+        "opencode"
+      ],
+      "harnesses": [
+        "hermes",
+        "opencode"
+      ]
+    },
+    {
+      "label": "Unlimited SVG",
+      "short_title": null,
+      "name": "unlimited-svg",
+      "id": "unlimitedsvg",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "VelvetVoice",
+      "short_title": null,
+      "name": "velvet-voice",
+      "id": "velvetvoice",
+      "openness": "open-weight",
+      "license": "CC-BY-4.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "WeMM-Video",
+      "short_title": null,
+      "name": "wemm-video",
+      "id": "wemmvideo",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "wemm-video-35b-a3b",
+        "wemm-video-2b",
+        "wemm-video-4b",
+        "wemm-video-9b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "WePocketModel",
+      "short_title": null,
+      "name": "wepocketmodel",
+      "id": "wepocketmodel",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "wepocketmodel-1.0-4b",
+        "wepocketmodel-1.0-2b"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "Xiaomi-Lens-0",
+      "short_title": null,
+      "name": "xiaomi-lens-0",
+      "id": "xiaomilens0",
+      "openness": "open-weight",
+      "license": "Apache-2.0",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "xiaomi-lens"
+      ],
+      "providers": [],
+      "harnesses": []
+    },
+    {
+      "label": "ZwZ2 27B Qwen3.8",
+      "short_title": null,
+      "name": "zwz2-27b-qwen3-8",
+      "id": "zwz227bqwen38",
+      "openness": "open-weight",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [],
+      "harnesses": []
     }
   ],
   "provider_map_to_free_models": {
@@ -6087,36 +8551,38 @@
       "bigpickle",
       "deepseekv41flash",
       "flint40b",
-      "glm53flash",
+      "hy4flash",
       "iceman",
-      "inkling2small",
       "jev113",
-      "longcat25",
       "mimov26flash",
-      "minimaxm31flash",
       "nemotron35lightning",
       "nemotron35supervl",
-      "nemotron3ultra",
-      "reflectionbeam"
+      "seaglassalpha",
+      "subqsavant14",
+      "tinselalpha"
+    ],
+    "opencodego": [
+      "hy4flash",
+      "iceman",
+      "reflectionbeam",
+      "subqsavant14"
     ],
     "openrouter": [
       "dots3notepreview",
+      "ernie55flashpreview",
+      "flint40b",
+      "gemma426ba4b",
       "gemma431b",
-      "glm52",
-      "inkling",
-      "inklingsmall",
-      "lagunas21",
-      "lagunaxs21",
-      "ling30flash",
-      "ling30flashvl",
+      "inkling2small",
+      "lfm317b",
+      "ling32flash",
+      "museember11",
       "nemotron35lightning",
+      "nemotron35supervl",
       "nemotron3nanoomni",
-      "nemotron3super",
       "nemotron3ultra",
-      "nexn25mini",
-      "nexn25pro",
       "northminicode",
-      "qwen3827b"
+      "particle1"
     ],
     "vercel": [
       "lagunas21",
@@ -6305,12 +8771,16 @@
     },
     "cline-clinepass-solarmini4": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "cline-clinepass-step37flash": {
       "platforms": [
         "darwin"
       ],
+      "reciprocal": true
+    },
+    "cline-deepseek-deepseekv41flash": {
+      "platforms": [],
       "reciprocal": true
     },
     "cline-deepseek-deepseekv4flash": {
@@ -6421,6 +8891,14 @@
       ],
       "reciprocal": false
     },
+    "cline-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-mistral-mistrallarge3": {
       "platforms": [],
       "reciprocal": false
@@ -6433,6 +8911,14 @@
       "platforms": [],
       "reciprocal": false
     },
+    "cline-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-opencodego-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -6440,6 +8926,10 @@
     "cline-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-opencodego-glm5": {
       "platforms": [],
@@ -6465,6 +8955,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "cline-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -6473,7 +8967,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "cline-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "cline-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "cline-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -6497,6 +9003,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -6517,7 +9031,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -6530,6 +9052,22 @@
       "reciprocal": true
     },
     "cline-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "cline-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -6575,6 +9113,18 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-ernie55flashpreview": {
+      "platforms": [
+        "windows"
+      ],
+      "reciprocal": true
+    },
+    "cline-openrouter-flint40b": {
+      "platforms": [
+        "windows"
+      ],
+      "reciprocal": true
+    },
     "cline-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -6582,6 +9132,10 @@
     "cline-openrouter-gemini35flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "cline-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "cline-openrouter-gemma431b": {
       "platforms": [],
@@ -6667,6 +9221,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "cline-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": true
@@ -6674,6 +9236,10 @@
     "cline-openrouter-inkling": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-openrouter-inklingsmall": {
       "platforms": [],
@@ -6707,6 +9273,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": true
@@ -6714,6 +9284,10 @@
     "cline-openrouter-ling30flashvl": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-openrouter-llama4maverick": {
       "platforms": [],
@@ -6738,6 +9312,14 @@
     "cline-openrouter-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "cline-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-openrouter-musespark12": {
       "platforms": [],
@@ -6767,9 +9349,17 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-openrouter-northminicode": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
     },
     "cline-openrouter-qwen3235ba22b": {
       "platforms": [],
@@ -6803,6 +9393,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
@@ -6823,6 +9417,10 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "copilot-githubcopilot-copilotfusion": {
+      "platforms": [],
       "reciprocal": false
     },
     "copilot-githubcopilot-gemini25pro": {
@@ -6853,6 +9451,10 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "crush-deepseek-deepseekv41flash": {
+      "platforms": [],
       "reciprocal": false
     },
     "crush-deepseek-deepseekv4flash": {
@@ -6992,6 +9594,14 @@
       ],
       "reciprocal": false
     },
+    "crush-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "crush-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cursor-cursor-claudefable5": {
       "platforms": [
         "darwin"
@@ -7062,6 +9672,632 @@
       "platforms": [],
       "reciprocal": false
     },
+    "freehand-alibaba-glm52": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen38flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen3coder": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-alibaba-qwqplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-amazonbedrock-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-anthropic-claudesonnet4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-deepseekr1": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-azurefoundry-kimik25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-kimik26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-kimik27code": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-phi4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-azurefoundry-phi4mini": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-deepseek-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-githubcopilot-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-copilotfusion": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gemini3pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-githubcopilot-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-google-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-google-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-googlevertex-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-googlevertex-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-groq-gptoss120b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama318b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama3370b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-groq-llama4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-minimax-minimaxm25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm27": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistrallarge3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistrallarge4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-mistral-mistralsmall3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik27code": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-moonshotai-kimik3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openai-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudeopus4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudesonnet4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-deepseekr1": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv32": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-dots3notepreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gemini25pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gemma431b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm46": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm47": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm47flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm5": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm51": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm52": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm53": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-glm53flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-gptoss120b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-gptoss20b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-hy4preview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-inkling": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-inklingsmall": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik2": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik27code": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-kimik3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lagunas21": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lagunaxs21": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling30flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-llama4maverick": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-mimov25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-mimov25pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm25": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm27": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-museember11": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "freehand-openrouter-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3super": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3ultra": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn25mini": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn25pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-northminicode": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen37flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3827b": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen38flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-qwen3coder": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-openrouter-step37flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-xai-grok4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-xai-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "freehand-zai-glm52": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "githubcopilot-githubcopilot-claudesonnet5": {
       "platforms": [],
       "reciprocal": false
@@ -7102,6 +10338,14 @@
       ],
       "reciprocal": false
     },
+    "goose-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "goose-opencodego-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "goose-opencodego-deepseekv4flash": {
       "platforms": [
         "darwin"
@@ -7111,6 +10355,10 @@
     "goose-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "goose-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "goose-opencodego-glm5": {
       "platforms": [],
@@ -7136,6 +10384,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "goose-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "goose-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -7144,7 +10396,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "goose-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "goose-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "goose-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "goose-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -7168,6 +10432,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "goose-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "goose-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "goose-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -7188,7 +10460,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "goose-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "goose-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "goose-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7204,6 +10484,22 @@
       "platforms": [],
       "reciprocal": false
     },
+    "goose-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "goose-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "goose-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "goose-opencodego-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-alibaba-glm52": {
       "platforms": [],
       "reciprocal": true
@@ -7215,6 +10511,18 @@
     "hermes-alibaba-qwen35397ba17b": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-alibaba-qwen37plus": {
       "platforms": [],
@@ -7231,6 +10539,34 @@
     "hermes-alibaba-qwen3coder": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-alibaba-qwqplus": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-glm47": {
       "platforms": [],
@@ -7468,6 +10804,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-deepseek-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -7481,6 +10821,10 @@
       "reciprocal": true
     },
     "hermes-githubcopilot-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-githubcopilot-copilotfusion": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7564,6 +10908,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-huggingface-commandaplus": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-huggingface-commandrplus": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-huggingface-glm47flash": {
       "platforms": [],
       "reciprocal": true
@@ -7628,11 +10980,27 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-dots3notepreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-flint40b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-gemini25pro": {
       "platforms": [],
       "reciprocal": false
     },
     "hermes-kilo-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-gemma426ba4b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7665,6 +11033,10 @@
       "reciprocal": false
     },
     "hermes-kilo-glm53flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-glyphcluster": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7716,7 +11088,39 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-hy4preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautobalanced": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautoefficient": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautofree": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautofrontier": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-kiloautosmall": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7748,6 +11152,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-lfm317b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-ling30flash": {
       "platforms": [],
       "reciprocal": false
@@ -7776,7 +11184,31 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-nexn26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-northminicode": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-kilo-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7820,6 +11252,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-kilo-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-kilo-step37flash": {
       "platforms": [],
       "reciprocal": false
@@ -7841,6 +11277,14 @@
       "reciprocal": false
     },
     "hermes-minimax-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-minimax-minimaxm4": {
       "platforms": [],
       "reciprocal": false
     },
@@ -7873,6 +11317,440 @@
       "reciprocal": false
     },
     "hermes-nebius-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-amazonergo": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudefable5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudefable52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudeopus55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-claudesonnet55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-commandaplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-commandrplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-daisyrose27b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv32": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ernielightdt10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini3flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4carbon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4hydrogen": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemini4neon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma327b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gemma431b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm47": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm47flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm51": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm53": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm53flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm54": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-glm5turbo": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt4o": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt56luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt56sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt5mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt61sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt62astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt62sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gpt6sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gptoss120b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-gptoss20b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok420": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok45": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling2mini": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-inklingsmall": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik26": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik27code": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-lfm317b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling30flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-lingsante31airvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-llama3370b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-llama4maverick": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-midmk30pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mimov26flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mimov26pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm25": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm27": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-mistrallarge4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-motif3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-museember10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musespark13": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-musewonder10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron35lightning": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron3super": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-nemotron3ultra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-particle1": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3235ba22b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen332b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen35397ba17b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3627b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen37plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen3827b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen38flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen435ba3b": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-solarmini45": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "hermes-nous-step37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-nous-step5": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8098,7 +11976,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencode-claudefable52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-claudeopus55": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8110,11 +12000,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencode-claudesonnet55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-opencode-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
     },
     "hermes-opencode-deepseekv4pro": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencode-flint40b": {
       "platforms": [],
       "reciprocal": true
     },
@@ -8127,6 +12029,22 @@
       "reciprocal": false
     },
     "hermes-opencode-gemini3pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gemini4carbon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gemini4hydrogen": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gemini4neon": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8174,6 +12092,30 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencode-gpt61sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gpt62astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gpt62sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gpt6astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-gpt6sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -8181,6 +12123,18 @@
     "hermes-opencode-grok46": {
       "platforms": [],
       "reciprocal": false
+    },
+    "hermes-opencode-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-grokbuild01": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
     },
     "hermes-opencode-iceman": {
       "platforms": [],
@@ -8218,6 +12172,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencode-mimov26flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-opencode-minimaxm25": {
       "platforms": [],
       "reciprocal": true
@@ -8234,7 +12192,19 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencode-museember10": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-musespark13": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-musewonder10": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8250,11 +12220,39 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencode-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-qwen3coder": {
       "platforms": [],
       "reciprocal": true
     },
     "hermes-opencode-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencode-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-tidepoolalpha": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencode-tinselalpha": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-deepseekv41flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -8265,6 +12263,10 @@
     "hermes-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-opencodego-glm5": {
       "platforms": [],
@@ -8290,6 +12292,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -8298,7 +12304,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -8322,6 +12340,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -8342,7 +12368,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8355,6 +12389,22 @@
       "reciprocal": true
     },
     "hermes-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8398,6 +12448,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -8405,6 +12463,10 @@
     "hermes-openrouter-gemini35flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "hermes-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "hermes-openrouter-gemma431b": {
       "platforms": [],
@@ -8490,6 +12552,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": true
@@ -8497,6 +12567,10 @@
     "hermes-openrouter-inkling": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-inklingsmall": {
       "platforms": [],
@@ -8530,6 +12604,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": true
@@ -8537,6 +12615,10 @@
     "hermes-openrouter-ling30flashvl": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-llama4maverick": {
       "platforms": [],
@@ -8561,6 +12643,14 @@
     "hermes-openrouter-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-musespark12": {
       "platforms": [],
@@ -8590,9 +12680,17 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-northminicode": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-openrouter-qwen3235ba22b": {
       "platforms": [],
@@ -8626,6 +12724,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
@@ -8635,6 +12737,10 @@
       "reciprocal": false
     },
     "hermes-qwen-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-qwen-qwen4max": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8682,6 +12788,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-vercel-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-vercel-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -8693,6 +12803,10 @@
     "hermes-vercel-gemini3flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "hermes-vercel-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "hermes-vercel-glm46": {
       "platforms": [],
@@ -8770,9 +12884,21 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-vercel-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-vercel-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-vercel-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-vercel-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-vercel-kimik2": {
       "platforms": [],
@@ -8834,7 +12960,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-vercel-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-vercel-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-vercel-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -8869,6 +13003,10 @@
     "hermes-vercel-qwen3coder": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-vercel-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-vercel-step37flash": {
       "platforms": [],
@@ -9000,6 +13138,10 @@
       "platforms": [
         "windows"
       ],
+      "reciprocal": false
+    },
+    "kilo-deepseek-deepseekv4flash": {
+      "platforms": [],
       "reciprocal": false
     },
     "kilo-deepseek-deepseekv4pro": {
@@ -9155,6 +13297,10 @@
       ],
       "reciprocal": false
     },
+    "kilo-kilo-flint40b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -9163,6 +13309,10 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "kilo-kilo-gemma426ba4b": {
+      "platforms": [],
       "reciprocal": false
     },
     "kilo-kilo-glm46": {
@@ -9253,7 +13403,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-kilo-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-kilo-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-hy4preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-kilo-inkling2small": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9343,6 +13505,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-kilo-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -9359,7 +13525,15 @@
       ],
       "reciprocal": false
     },
+    "kilo-kilo-nexn26": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-northminicode": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-kilo-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9403,6 +13577,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-kilo-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-kilo-step37flash": {
       "platforms": [],
       "reciprocal": false
@@ -9421,6 +13599,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "kilo-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-minimax-minimaxm4": {
+      "platforms": [],
       "reciprocal": false
     },
     "kilo-ollamacloud-deepseekv32": {
@@ -9548,11 +13734,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
     },
     "kilo-openrouter-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-gemma426ba4b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9640,11 +13838,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": false
     },
     "kilo-openrouter-inkling": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-inkling2small": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9680,11 +13890,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": false
     },
     "kilo-openrouter-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-ling32flash": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9709,6 +13927,14 @@
       "reciprocal": false
     },
     "kilo-openrouter-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-museember11": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9740,7 +13966,15 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-northminicode": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9773,6 +14007,10 @@
       "reciprocal": false
     },
     "kilo-openrouter-qwen3coder": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-qwen4max": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9842,6 +14080,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-deepseek-deepseekv4flash": {
       "platforms": [
         "darwin"
@@ -9870,6 +14112,14 @@
       ],
       "reciprocal": false
     },
+    "kimicode-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-moonshotai-kimik25": {
       "platforms": [],
       "reciprocal": false
@@ -9888,6 +14138,14 @@
       ],
       "reciprocal": false
     },
+    "kimicode-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-opencodego-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -9895,6 +14153,10 @@
     "kimicode-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-opencodego-glm5": {
       "platforms": [],
@@ -9920,6 +14182,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kimicode-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -9928,7 +14194,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kimicode-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "kimicode-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "kimicode-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -9952,6 +14230,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -9972,7 +14258,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -9987,6 +14281,22 @@
       "reciprocal": true
     },
     "kimicode-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "kimicode-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10030,6 +14340,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "kimicode-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -10037,6 +14355,10 @@
     "kimicode-openrouter-gemini35flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "kimicode-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "kimicode-openrouter-gemma431b": {
       "platforms": [
@@ -10124,6 +14446,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "kimicode-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": true
@@ -10131,6 +14461,10 @@
     "kimicode-openrouter-inkling": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-openrouter-inklingsmall": {
       "platforms": [],
@@ -10164,6 +14498,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": true
@@ -10171,6 +14509,10 @@
     "kimicode-openrouter-ling30flashvl": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-openrouter-llama4maverick": {
       "platforms": [],
@@ -10195,6 +14537,14 @@
     "kimicode-openrouter-minimaxm3": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kimicode-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-openrouter-musespark12": {
       "platforms": [],
@@ -10230,9 +14580,17 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-northminicode": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-openrouter-qwen3235ba22b": {
       "platforms": [],
@@ -10266,6 +14624,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kimicode-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
@@ -10286,6 +14648,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "minimaxcode-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "mmx-minimax-minimaxm25": {
       "platforms": [],
       "reciprocal": false
@@ -10300,6 +14666,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "mmx-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "mmx-minimax-minimaxm4": {
+      "platforms": [],
       "reciprocal": false
     },
     "omp-cursor-claudefable5": {
@@ -10356,6 +14730,10 @@
       ],
       "reciprocal": false
     },
+    "omp-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-deepseek-deepseekv4flash": {
       "platforms": [
         "darwin"
@@ -10367,6 +14745,10 @@
       "reciprocal": false
     },
     "omp-githubcopilot-claudesonnet5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-githubcopilot-copilotfusion": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10464,6 +14846,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "omp-huggingface-commandaplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-huggingface-commandrplus": {
+      "platforms": [],
       "reciprocal": false
     },
     "omp-huggingface-glm47flash": {
@@ -10744,11 +15134,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-flint40b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
     },
     "omp-openrouter-gemini35flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-gemma426ba4b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10836,11 +15238,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": false
     },
     "omp-openrouter-inkling": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-inkling2small": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10876,11 +15290,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": false
     },
     "omp-openrouter-ling30flashvl": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-ling32flash": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10905,6 +15327,14 @@
       "reciprocal": false
     },
     "omp-openrouter-minimaxm3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-museember11": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10936,7 +15366,15 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-northminicode": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-particle1": {
       "platforms": [],
       "reciprocal": false
     },
@@ -10969,6 +15407,10 @@
       "reciprocal": false
     },
     "omp-openrouter-qwen3coder": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-qwen4max": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11050,6 +15492,18 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-alibaba-qwen35omniplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-alibaba-qwen37plus": {
       "platforms": [],
       "reciprocal": false
@@ -11069,6 +15523,34 @@
         "darwin"
       ],
       "reciprocal": true
+    },
+    "opencode-alibaba-qwen3coderplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen3vlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenmtplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwenvlplus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-alibaba-qwqplus": {
+      "platforms": [],
+      "reciprocal": false
     },
     "opencode-cerebras-gemma431b": {
       "platforms": [],
@@ -11234,6 +15716,10 @@
       ],
       "reciprocal": true
     },
+    "opencode-deepseek-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "opencode-deepseek-deepseekv4pro": {
       "platforms": [
         "darwin",
@@ -11363,6 +15849,14 @@
       ],
       "reciprocal": false
     },
+    "opencode-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-mistral-mistrallarge3": {
       "platforms": [],
       "reciprocal": false
@@ -11452,14 +15946,28 @@
       "reciprocal": true
     },
     "opencode-opencode-bigpickle": {
-      "platforms": [],
+      "platforms": [
+        "windows"
+      ],
       "reciprocal": false
     },
     "opencode-opencode-claudefable5": {
       "platforms": [],
       "reciprocal": false
     },
+    "opencode-opencode-claudefable52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-claudeopus5": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-claudeopus55": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11471,8 +15979,15 @@
       "platforms": [],
       "reciprocal": false
     },
-    "opencode-opencode-deepseekv41flash": {
+    "opencode-opencode-claudesonnet55": {
       "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-deepseekv41flash": {
+      "platforms": [
+        "linux",
+        "windows"
+      ],
       "reciprocal": true
     },
     "opencode-opencode-deepseekv4flash": {
@@ -11485,7 +16000,9 @@
     },
     "opencode-opencode-flint40b": {
       "platforms": [
-        "darwin"
+        "darwin",
+        "linux",
+        "windows"
       ],
       "reciprocal": true
     },
@@ -11498,6 +16015,22 @@
       "reciprocal": false
     },
     "opencode-opencode-gemini3pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gemini4carbon": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gemini4hydrogen": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gemini4neon": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11545,6 +16078,30 @@
       "platforms": [],
       "reciprocal": false
     },
+    "opencode-opencode-gpt61sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gpt62astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gpt62sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gpt6astra": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-gpt6sol": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -11553,8 +16110,24 @@
       "platforms": [],
       "reciprocal": false
     },
-    "opencode-opencode-iceman": {
+    "opencode-opencode-grok47": {
       "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-grokbuild01": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-hy4flash": {
+      "platforms": [
+        "windows"
+      ],
+      "reciprocal": true
+    },
+    "opencode-opencode-iceman": {
+      "platforms": [
+        "windows"
+      ],
       "reciprocal": false
     },
     "opencode-opencode-inkling2small": {
@@ -11590,7 +16163,10 @@
       "reciprocal": true
     },
     "opencode-opencode-mimov26flash": {
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "windows"
+      ],
       "reciprocal": true
     },
     "opencode-opencode-minimaxm25": {
@@ -11609,16 +16185,34 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-opencode-museember10": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-musespark12": {
       "platforms": [],
       "reciprocal": false
     },
-    "opencode-opencode-nemotron35lightning": {
+    "opencode-opencode-musespark13": {
       "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-musewonder10": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-nemotron35lightning": {
+      "platforms": [
+        "linux",
+        "windows"
+      ],
       "reciprocal": true
     },
     "opencode-opencode-nemotron35supervl": {
-      "platforms": [],
+      "platforms": [
+        "linux",
+        "windows"
+      ],
       "reciprocal": true
     },
     "opencode-opencode-nemotron3ultra": {
@@ -11627,11 +16221,44 @@
       ],
       "reciprocal": true
     },
+    "opencode-opencode-qwen35plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-qwen36plus": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-qwen3coder": {
       "platforms": [],
       "reciprocal": true
     },
     "opencode-opencode-reflectionbeam": {
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "reciprocal": true
+    },
+    "opencode-opencode-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencode-tidepoolalpha": {
+      "platforms": [
+        "linux"
+      ],
+      "reciprocal": false
+    },
+    "opencode-opencode-tinselalpha": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-deepseekv41flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -11642,6 +16269,10 @@
     "opencode-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "opencode-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "opencode-opencodego-glm5": {
       "platforms": [],
@@ -11667,6 +16298,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "opencode-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -11675,8 +16310,23 @@
       "platforms": [],
       "reciprocal": false
     },
+    "opencode-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencodego-hy3": {
       "platforms": [],
+      "reciprocal": true
+    },
+    "opencode-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "opencode-opencodego-hy4flash": {
+      "platforms": [
+        "linux",
+        "windows"
+      ],
       "reciprocal": true
     },
     "opencode-opencodego-hy4preview": {
@@ -11699,6 +16349,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -11719,7 +16377,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "opencode-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11732,6 +16398,25 @@
       "reciprocal": true
     },
     "opencode-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-reflectionbeam": {
+      "platforms": [
+        "linux",
+        "windows"
+      ],
+      "reciprocal": true
+    },
+    "opencode-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -11821,6 +16506,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "pi-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-deepseek-deepseekv4flash": {
       "platforms": [
         "darwin",
@@ -11872,6 +16561,14 @@
       ],
       "reciprocal": false
     },
+    "pi-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-mistral-mistrallarge3": {
       "platforms": [],
       "reciprocal": false
@@ -11902,6 +16599,14 @@
       ],
       "reciprocal": false
     },
+    "pi-opencodego-claudehaiku55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-opencodego-deepseekv4flash": {
       "platforms": [],
       "reciprocal": true
@@ -11909,6 +16614,10 @@
     "pi-opencodego-deepseekv4pro": {
       "platforms": [],
       "reciprocal": true
+    },
+    "pi-opencodego-gemini4argon": {
+      "platforms": [],
+      "reciprocal": false
     },
     "pi-opencodego-glm5": {
       "platforms": [],
@@ -11936,6 +16645,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "pi-opencodego-gpt6luna": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-grok45": {
       "platforms": [],
       "reciprocal": false
@@ -11944,7 +16657,19 @@
       "platforms": [],
       "reciprocal": false
     },
+    "pi-opencodego-grok47": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-hy3": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "pi-opencodego-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "pi-opencodego-hy4flash": {
       "platforms": [],
       "reciprocal": true
     },
@@ -11968,6 +16693,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-opencodego-kimik31pro": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-longcat20": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-mimov25": {
       "platforms": [],
       "reciprocal": true
@@ -11988,7 +16721,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-opencodego-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-musespark12": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-musespark13": {
       "platforms": [],
       "reciprocal": false
     },
@@ -12001,6 +16742,22 @@
       "reciprocal": true
     },
     "pi-opencodego-qwen38max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-reflectionbeam": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "pi-opencodego-step5preview": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-opencodego-subqsavant14": {
       "platforms": [],
       "reciprocal": false
     },
@@ -12046,6 +16803,16 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-ernie55flashpreview": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "pi-openrouter-flint40b": {
+      "platforms": [
+        "windows"
+      ],
+      "reciprocal": true
+    },
     "pi-openrouter-gemini25pro": {
       "platforms": [],
       "reciprocal": false
@@ -12053,6 +16820,10 @@
     "pi-openrouter-gemini35flash": {
       "platforms": [],
       "reciprocal": false
+    },
+    "pi-openrouter-gemma426ba4b": {
+      "platforms": [],
+      "reciprocal": true
     },
     "pi-openrouter-gemma431b": {
       "platforms": [
@@ -12140,6 +16911,14 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-hy4": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "pi-openrouter-hy4flash": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-openrouter-hy4preview": {
       "platforms": [],
       "reciprocal": true
@@ -12147,6 +16926,10 @@
     "pi-openrouter-inkling": {
       "platforms": [],
       "reciprocal": true
+    },
+    "pi-openrouter-inkling2small": {
+      "platforms": [],
+      "reciprocal": false
     },
     "pi-openrouter-inklingsmall": {
       "platforms": [],
@@ -12180,6 +16963,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-lfm317b": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-openrouter-ling30flash": {
       "platforms": [],
       "reciprocal": true
@@ -12187,6 +16974,10 @@
     "pi-openrouter-ling30flashvl": {
       "platforms": [],
       "reciprocal": true
+    },
+    "pi-openrouter-ling32flash": {
+      "platforms": [],
+      "reciprocal": false
     },
     "pi-openrouter-llama4maverick": {
       "platforms": [],
@@ -12212,12 +17003,22 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-openrouter-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-openrouter-musespark12": {
       "platforms": [],
       "reciprocal": false
     },
     "pi-openrouter-nemotron35lightning": {
-      "platforms": [],
+      "platforms": [
+        "windows"
+      ],
       "reciprocal": true
     },
     "pi-openrouter-nemotron3nano": {
@@ -12234,7 +17035,8 @@
     },
     "pi-openrouter-nemotron3ultra": {
       "platforms": [
-        "darwin"
+        "darwin",
+        "windows"
       ],
       "reciprocal": true
     },
@@ -12246,9 +17048,17 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-nexn26": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-openrouter-northminicode": {
       "platforms": [],
       "reciprocal": true
+    },
+    "pi-openrouter-particle1": {
+      "platforms": [],
+      "reciprocal": false
     },
     "pi-openrouter-qwen3235ba22b": {
       "platforms": [],
@@ -12282,6 +17092,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-qwen4max": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
@@ -12303,6 +17117,10 @@
     "pi-xai-grok46": {
       "platforms": [],
       "reciprocal": false
+    },
+    "qwen-deepseek-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": true
     },
     "qwen-deepseek-deepseekv4flash": {
       "platforms": [
@@ -12334,6 +17152,14 @@
       ],
       "reciprocal": false
     },
+    "qwen-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "qwen-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "qwen-openai-gpt4o": {
       "platforms": [
         "darwin"
@@ -12350,6 +17176,10 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "qwen-qwen-qwen4max": {
+      "platforms": [],
       "reciprocal": false
     },
     "qwen-xai-grok4": {
@@ -12369,6 +17199,10 @@
       "reciprocal": false
     },
     "qwen-xai-grok46": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "reasonix-deepseek-deepseekv41flash": {
       "platforms": [],
       "reciprocal": false
     },
@@ -12402,6 +17236,14 @@
       ],
       "reciprocal": false
     },
+    "reasonix-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "reasonix-minimax-minimaxm4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "vibe-minimax-minimaxm25": {
       "platforms": [],
       "reciprocal": false
@@ -12414,6 +17256,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "vibe-minimax-minimaxm31flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "vibe-minimax-minimaxm4": {
+      "platforms": [],
       "reciprocal": false
     },
     "vibe-mistral-mistrallarge3": {
@@ -12449,6 +17299,10 @@
       "reciprocal": false
     },
     "zcode-ollama-qwen3": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "zcode-ollama-qwen435ba3b": {
       "platforms": [],
       "reciprocal": false
     },
@@ -12596,6 +17450,14 @@
       "platforms": [
         "darwin"
       ],
+      "reciprocal": false
+    },
+    "zed-deepseek-deepseekv4flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "zed-deepseek-deepseekv4pro": {
+      "platforms": [],
       "reciprocal": false
     }
   }
