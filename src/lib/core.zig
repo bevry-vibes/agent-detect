@@ -5043,6 +5043,7 @@ fn claudeCodeFlagOn(env: *const std.process.Environ.Map, name: []const u8) bool 
 
 /// the session transcript: `<config>/projects/<project>/<session id>.jsonl`, found by the session id because the agent's cwd may have left the session's project.
 /// Without a session id, the newest transcript in the cwd's project folder.
+/// A session id that has no transcript yet resolves nothing: the newest file in the folder can belong to a different session.
 fn claudeCodeTranscript(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, projects: []const u8) ?[]const u8 {
     const cwd_dir = std.Io.Dir.cwd();
     if (env.get("CLAUDE_CODE_SESSION_ID")) |sid| {
@@ -5059,6 +5060,9 @@ fn claudeCodeTranscript(a: std.mem.Allocator, io: std.Io, env: *const std.proces
                 if (cwd_dir.statFile(io, path, .{})) |_| return path else |_| {}
             }
         }
+        // Stop here, and do not fall through to the newest-file lookup below.
+        // Claude Code can run a command before it writes the transcript, and the newest file can then be a different session.
+        if (sid.len > 0) return null;
     }
     const cwd = std.process.currentPathAlloc(io, a) catch return null;
     const name = claudeCodeProjectName(a, cwd) catch return null;
@@ -5078,6 +5082,18 @@ fn claudeCodeTranscript(a: std.mem.Allocator, io: std.Io, env: *const std.proces
         }
     }
     return best;
+}
+
+/// A Bedrock ARN names an AWS account, and an application inference profile hides the model behind an opaque id.
+/// Such an id cannot name the model, and its value must not reach any output.
+fn claudeModelIsArn(raw: []const u8) bool {
+    return std.ascii.startsWithIgnoreCase(raw, "arn:");
+}
+
+/// the transcript layout that the evidence claim names. The real path carries the encoded project path and the session id.
+/// A custom CLAUDE_CONFIG_DIR can be outside the home directory, where the home redaction does not reach it, so a placeholder replaces it.
+fn claudeCodeTranscriptClaimName(a: std.mem.Allocator, config: []const u8, custom: bool) ![]const u8 {
+    return std.fmt.allocPrint(a, "{s}/projects/<project>/<session>.jsonl", .{if (custom) "<claude-config-dir>" else config});
 }
 
 /// Claude Code, CLI and desktop app. The provider follows Claude Code's own switches: a cloud flag, else the ANTHROPIC_BASE_URL host, else the Anthropic API it defaults to.
@@ -5111,14 +5127,18 @@ fn detectClaudeCode(a: std.mem.Allocator, io: std.Io, env: *const std.process.En
         }
     }
 
-    const config = if (env.get("CLAUDE_CONFIG_DIR")) |c| c else if (home.len > 0) try std.fmt.allocPrint(a, "{s}/.claude", .{home}) else return;
+    const default_config: []const u8 = if (home.len > 0) try std.fmt.allocPrint(a, "{s}/.claude", .{home}) else "";
+    const config = env.get("CLAUDE_CONFIG_DIR") orelse default_config;
     if (config.len == 0) return;
+    // Compare the values, not only whether the variable is set: CLAUDE_CONFIG_DIR can name the default directory, which the home redaction covers.
+    const custom_config = !std.mem.eql(u8, config, default_config);
     const projects = try std.fmt.allocPrint(a, "{s}/projects", .{config});
     const path = claudeCodeTranscript(a, io, env, projects) orelse return;
     const model = claudeCodeTranscriptModel(a, io, path) orelse return;
+    // Keep this check before applyModel, addEvidenceClaim, and session_files: each of them copies the raw value into the output.
+    if (claudeModelIsArn(model)) return;
     try applyModel(a, d, claudeModelRuleName(a, model), model);
-    // the folder and file names carry the encoded project path and the session id, so the claim names the layout instead
-    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = try std.fmt.allocPrint(a, "{s}/<project>/<session>.jsonl", .{projects}), .field = "message.model", .value = model });
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = try claudeCodeTranscriptClaimName(a, config, custom_config), .field = "message.model", .value = model });
     const fields = try a.alloc(FieldObservation, 1);
     fields[0] = .{ .dotted_path = "message.model", .value = model };
     d.raw.session_files = try appendFileObservation(a, d.raw.session_files, .{ .path = path, .fields = fields });
@@ -5851,4 +5871,48 @@ test "vibeWorkingDirFromMeta: environment.working_directory with origin_director
     const none = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
     defer none.deinit();
     try std.testing.expect(vibeWorkingDirFromMeta(none.value) == null);
+}
+
+test "detectClaudeCode: a session id without a transcript, an ARN, and a custom config dir" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const root = try std.fs.path.join(a, &.{ try std.process.currentPathAlloc(io, a), ".zig-cache", "tmp", &tmp.sub_path });
+    const project = try claudeCodeProjectName(a, try std.process.currentPathAlloc(io, a));
+    const folder = try std.fmt.allocPrint(a, "projects/{s}", .{project});
+    try tmp.dir.createDirPath(io, folder);
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/other.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\"}}\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/arn.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abcd1234efgh\"}}\n" });
+
+    var env = std.process.Environ.Map.init(a);
+    try env.put("CLAUDE_CONFIG_DIR", root);
+
+    // the session's own transcript resolves the model, and the claim does not carry the real config dir
+    try env.put("CLAUDE_CODE_SESSION_ID", "other");
+    var own = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &own);
+    try std.testing.expectEqualStrings("claudesonnet5", own.model_id.?);
+    const claim = own.raw.evidence[own.raw.evidence.len - 1];
+    try std.testing.expectEqualStrings("<claude-config-dir>/projects/<project>/<session>.jsonl", claim.name);
+
+    // a session id with no transcript never takes the model of another session in the same folder
+    try env.put("CLAUDE_CODE_SESSION_ID", "not-written");
+    var missing = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &missing);
+    try std.testing.expect(missing.model_id == null);
+    try std.testing.expectEqualStrings("anthropic", missing.provider_id.?);
+
+    // an ARN resolves no model and leaves no trace in the evidence or the session observations
+    try env.put("CLAUDE_CODE_SESSION_ID", "arn");
+    try env.put("CLAUDE_CODE_USE_BEDROCK", "1");
+    var arn = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &arn);
+    try std.testing.expect(arn.model_id == null and arn.model_name == null);
+    try std.testing.expectEqualStrings("amazonbedrock", arn.provider_id.?);
+    for (arn.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "arn:") == null);
+    try std.testing.expectEqual(@as(usize, 0), arn.raw.session_files.len);
 }

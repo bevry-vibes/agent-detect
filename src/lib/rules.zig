@@ -472,6 +472,8 @@ pub const rulesForModels = [_]ModelRule{
     // claude-* 5.5 refresh: closed — Anthropic API-only, no weights (same source set as claude-sonnet-5).
     .{ .name = "claude-haiku-5-5", .label = "Claude Haiku 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/haiku", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-sonnet-5-5", .label = "Claude Sonnet 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/sonnet", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    // claude-opus-5-6: closed. API-only, no weights. Observed in a live Claude Code session on 2026-12-27.
+    .{ .name = "claude-opus-5-6", .label = "Claude Opus 5.6", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-opus-5-5", .label = "Claude Opus 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-fable-5-2", .label = "Claude Fable 5.2", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     // gpt-6 / 6.1 / 6.2 line: closed — OpenAI API-only, no weights (same source set as gpt-4o).
