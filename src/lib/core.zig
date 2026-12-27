@@ -5084,10 +5084,45 @@ fn claudeCodeTranscript(a: std.mem.Allocator, io: std.Io, env: *const std.proces
     return best;
 }
 
-/// A Bedrock ARN names an AWS account, and an application inference profile hides the model behind an opaque id.
-/// Such an id cannot name the model, and its value must not reach any output.
+/// A Bedrock ARN can carry the AWS account number, so the full value must not reach any output.
 fn claudeModelIsArn(raw: []const u8) bool {
     return std.ascii.startsWithIgnoreCase(raw, "arn:");
+}
+
+/// The Bedrock model id at the end of an ARN, or null when the ARN does not name a Claude model.
+///
+///     arn:<partition>:bedrock:<region>:<account>:<type>/<id>
+///
+/// Only two types end in the id of the model itself (the account field of a foundation model is empty):
+///
+///     arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0
+///     arn:aws:bedrock:us-east-1:<account>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0
+///
+/// The other types (application-inference-profile, provisioned-model, custom-model, prompt-router, ...) end in an id that the account owner or AWS assigned.
+/// Such an id is never used, even if it looks like a model name: `opus-prod` can point to any model.
+/// Source: https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrock.html
+fn claudeModelIdFromArn(arn: []const u8) ?[]const u8 {
+    // The model id can contain colons (`-v1:0`), so split only the five fixed fields and keep the rest whole.
+    var rest = arn;
+    for (0..5) |field| {
+        const colon = std.mem.indexOfScalar(u8, rest, ':') orelse return null;
+        if (field == 2 and !std.mem.eql(u8, rest[0..colon], "bedrock")) return null;
+        rest = rest[colon + 1 ..];
+    }
+    const id = for ([_][]const u8{ "foundation-model/", "inference-profile/" }) |kind| {
+        if (std.mem.startsWith(u8, rest, kind)) break rest[kind.len..];
+    } else return null;
+
+    // Before `anthropic.`, accept only nothing or one region group (`us.`, `global.`).
+    const vendor = std.mem.indexOf(u8, id, "anthropic.claude-") orelse return null;
+    if (vendor > 0 and std.mem.indexOfScalar(u8, id, '.') != vendor - 1) return null;
+    // The id goes into the output, so refuse a character that a model id does not use.
+    for (id) |c| {
+        if (!std.ascii.isLower(c) and !std.ascii.isDigit(c) and c != '-' and c != '.' and c != ':') return null;
+    }
+    // A colon that is not part of the version suffix (`-v1:0:200k`) would stay in the model name.
+    if (std.mem.indexOfScalar(u8, stripClaudeVersionSuffix(id), ':') != null) return null;
+    return id;
 }
 
 /// the transcript layout that the evidence claim names. The real path carries the encoded project path and the session id.
@@ -5134,9 +5169,9 @@ fn detectClaudeCode(a: std.mem.Allocator, io: std.Io, env: *const std.process.En
     const custom_config = !std.mem.eql(u8, config, default_config);
     const projects = try std.fmt.allocPrint(a, "{s}/projects", .{config});
     const path = claudeCodeTranscript(a, io, env, projects) orelse return;
-    const model = claudeCodeTranscriptModel(a, io, path) orelse return;
-    // Keep this check before applyModel, addEvidenceClaim, and session_files: each of them copies the raw value into the output.
-    if (claudeModelIsArn(model)) return;
+    const recorded = claudeCodeTranscriptModel(a, io, path) orelse return;
+    // Use only `model` below this line. applyModel, addEvidenceClaim, and session_files copy their value into the output, and `recorded` can contain an AWS account number.
+    const model = if (claudeModelIsArn(recorded)) claudeModelIdFromArn(recorded) orelse return else recorded;
     try applyModel(a, d, claudeModelRuleName(a, model), model);
     try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = try claudeCodeTranscriptClaimName(a, config, custom_config), .field = "message.model", .value = model });
     const fields = try a.alloc(FieldObservation, 1);
@@ -5931,6 +5966,38 @@ test "detectClaudeCode: a session id without a transcript, an ARN, and a custom 
     try std.testing.expectEqualStrings("amazonbedrock", arn.provider_id.?);
     for (arn.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "arn:") == null);
     try std.testing.expectEqual(@as(usize, 0), arn.raw.session_files.len);
+
+    // an ARN that ends in the model id resolves the model, and the account number stays out of the output
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/named-arn.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0\"}}\n" });
+    try env.put("CLAUDE_CODE_SESSION_ID", "named-arn");
+    var named = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &named);
+    try std.testing.expectEqualStrings("claude-sonnet-4-5", named.model_name.?);
+    try std.testing.expectEqualStrings("amazonbedrock", named.provider_id.?);
+    for (named.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "123456789012") == null);
+    try std.testing.expectEqualStrings("us.anthropic.claude-sonnet-4-5-20250929-v1:0", named.raw.session_files[0].fields[0].value);
+}
+
+test "claudeModelIdFromArn: only the ARN types that end in the model id name a model" {
+    // foundation model (no account number), system inference profile, GovCloud partition, and an undated id
+    try std.testing.expectEqualStrings("anthropic.claude-sonnet-4-5-20250929-v1:0", claudeModelIdFromArn("arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0").?);
+    try std.testing.expectEqualStrings("global.anthropic.claude-opus-5-6", claudeModelIdFromArn("arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.anthropic.claude-opus-5-6").?);
+    try std.testing.expectEqualStrings("us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0", claudeModelIdFromArn("arn:aws-us-gov:bedrock:us-gov-west-1:123456789012:inference-profile/us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0").?);
+    for ([_][]const u8{
+        // the last part is an assigned id, also when it looks like a model name
+        "arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abcd1234efgh",
+        "arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1:123456789012:provisioned-model/abcd1234efgh",
+        "arn:aws:bedrock:us-east-1:123456789012:custom-model/anthropic.claude-3-haiku-20240307-v1:0/abcd1234efgh",
+        // another vendor, another service, an unknown suffix, an extra segment, and incomplete values
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+        "arn:aws:sagemaker:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0:200k",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/123456789012.us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-6/123456789012",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/",
+        "arn:aws:bedrock",
+    }) |arn| try std.testing.expect(claudeModelIdFromArn(arn) == null);
 }
 
 test "copilotCliMarkerIsCurrent: the nearest agent wins, and the desktop app keeps its own rule" {
