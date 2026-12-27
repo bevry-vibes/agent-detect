@@ -18,7 +18,10 @@ The implementation lives in `pub fn detect` in `src/lib/core.zig`, with each ste
 Unlike a desktop app's children, an IDE extension host, the agent it spawns, and the editor's integrated terminal do not share one environment.
 Extension-hosted chats (Cline, Copilot, …) can run with no marker in the terminal at all, while an editor window — or a tmux server — first launched from inside an agent session inherits that session's markers into every terminal it opens; a bare-shell detection there is then attributed to the outer harness whose marker leaked in.
 The Claude Code VS Code extension is the reference case: it deletes `CLAUDECODE` from the CLI it spawns and sets `CLAUDE_CODE_ENTRYPOINT=claude-vscode`, so the panel's own CLI is clean, but a VS Code window started from a Claude Code shell still carries the markers into its terminals.
-Until this is tested per extension (which markers reach the panel CLI, which reach the integrated terminal, and whether a session artifact can gate the match), treat inherited-marker detections in an IDE terminal as evidence to verify, not proof.
+Tested 2026-12-27 on macOS with Claude Code 2.1.358 and Copilot CLI 1.0.129:
+the Claude Code panel resolves correctly (entrypoint `claude-vscode`); an integrated terminal in a normally started VS Code carries no Claude Code marker; a VS Code window started from a Claude Code shell carries the markers into its terminals, so a bare shell there is still reported as `claudecode`.
+A Copilot CLI session in that window was also reported as `claudecode`, before the `copilot` rule knew the `COPILOT_CLI` marker. With the marker, a Copilot CLI session that inherits the Claude Code markers resolves to the `copilot` harness. Cline, Cursor, and Windsurf are not tested.
+Until the rest is tested per extension (which markers reach the panel CLI, which reach the integrated terminal, and whether a session artifact can gate the match), treat inherited-marker detections in an IDE terminal as evidence to verify, not proof.
 Do not gate a marker on ancestry or a session artifact without that testing — the tmux/IDE inheritance cases are exactly where the ancestry link is gone.
 
 ### two-binary split (released + dev-only)
