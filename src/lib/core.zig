@@ -5418,6 +5418,19 @@ fn hasCopilotAppAncestry(names: []const []const u8) bool {
     return has_runtime and has_app;
 }
 
+/// COPILOT_CLI names the current agent unless the ancestry shows a different one.
+/// The desktop app has its own rule, and a `claude` ancestor nearer than `copilot` means that Copilot started Claude Code.
+/// `names` starts at the nearest ancestor. Without either name, the marker stands.
+fn copilotCliMarkerIsCurrent(names: []const []const u8) bool {
+    if (hasCopilotAppAncestry(names)) return false;
+    // The order decides: the first agent process found is the one that runs this command.
+    for (names) |name| {
+        if (std.mem.eql(u8, name, "copilot") or std.mem.eql(u8, name, "copilot.exe")) return true;
+        if (std.mem.eql(u8, name, "claude") or std.mem.eql(u8, name, "claude.exe")) return false;
+    }
+    return true;
+}
+
 /// Outcome of checking whether the environment's OpenCode markers name the live agent session.
 const OpencodeMarkerState = enum { live, stale, unknown };
 
@@ -5505,6 +5518,9 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
         }
         for (r.env_markers) |m| {
             if (env.get(m) != null) {
+                // Environment markers are inherited, so COPILOT_CLI alone does not prove that Copilot runs this command.
+                // `continue` skips only this marker. The other copilot markers and the later rules still apply.
+                if (std.mem.eql(u8, m, "COPILOT_CLI") and !copilotCliMarkerIsCurrent(anc.names)) continue;
                 rule = r;
                 hsrc = "env";
                 hclaim_name = m;
@@ -5915,4 +5931,16 @@ test "detectClaudeCode: a session id without a transcript, an ARN, and a custom 
     try std.testing.expectEqualStrings("amazonbedrock", arn.provider_id.?);
     for (arn.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "arn:") == null);
     try std.testing.expectEqual(@as(usize, 0), arn.raw.session_files.len);
+}
+
+test "copilotCliMarkerIsCurrent: the nearest agent wins, and the desktop app keeps its own rule" {
+    // Copilot CLI in a VS Code terminal that inherited Claude Code markers: no claude process is in the ancestry
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{ "zsh", "copilot", "zsh", "code helper" }));
+    // Copilot CLI started by Claude Code, and the reverse
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{ "zsh", "copilot", "zsh", "claude" }));
+    try std.testing.expect(!copilotCliMarkerIsCurrent(&.{ "zsh", "claude", "zsh", "copilot" }));
+    // the desktop app
+    try std.testing.expect(!copilotCliMarkerIsCurrent(&.{ "zsh", "copilot-runtime", "github" }));
+    // no known ancestor
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{"zsh"}));
 }

@@ -897,7 +897,10 @@ const codewhale_env = [_][]const u8{ "CODEWHALE_HOME", "CODEWHALE_CONFIG_PATH", 
 const minimax_code_env = [_][]const u8{ "MINIMAX_DATA_DIR", "MAVIS_DATA_DIR", "MCODE_DISABLE_TELEMETRY" };
 const vibe_env = [_][]const u8{ "VIBE_API_KEY", "VIBE_ACTIVE_MODEL", "VIBE_ACTIVE_PROVIDER" };
 const cursor_env = [_][]const u8{ "CURSOR_API_KEY", "CURSOR_API_ENDPOINT", "CURSOR_MODEL" };
-const copilot_env = [_][]const u8{ "COPILOT_ALLOW_ALL", "COPILOT_MODEL" };
+// copilot: the CLI sets COPILOT_CLI in every shell command it runs (observed 2026-12-27 on 1.0.129).
+// core.zig checks the ancestry before it accepts COPILOT_CLI, because a child agent inherits it too.
+// It is last, so existing captures keep their first-match evidence claim.
+const copilot_env = [_][]const u8{ "COPILOT_ALLOW_ALL", "COPILOT_MODEL", "COPILOT_CLI" };
 const copilot_app_env = [_][]const u8{"COPILOT_AGENT_SESSION_ID"};
 // Hermes Agent — exported by every hermes CLI/desktop session (`_advertise_agent_env`, hermes_cli/main.py).
 // HERMES_PROFILE names the active profile (present only when a non-default profile runs); its value is the profile name, not a secret.
