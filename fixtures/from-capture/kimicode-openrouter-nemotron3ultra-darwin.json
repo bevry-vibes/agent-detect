@@ -6,24 +6,34 @@
       "harness_name": "kimi-code",
       "harness_id": "kimicode",
       "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
       "provider_label": "OpenRouter",
       "provider_name": "openrouter",
       "provider_id": "openrouter",
       "provider_closed_training": "never",
       "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
       "model_label": "Nemotron 3 Ultra",
       "model_short_title": null,
       "model_name": "nemotron-3-ultra",
       "model_id": "nemotron3ultra",
-      "model_reciprocity": "open-weight",
+      "model_openness": "open-weight",
+      "model_open_training": "opt-out",
+      "model_closed_training": null,
+      "model_license": null,
+      "model_reciprocity": true,
       "agent_id": "kimicode-openrouter-nemotron3ultra",
-      "reciprocal": true,
-      "trailer": "Co-authored-by: Kimi Code \u00b7 Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>"
+      "reciprocal": true
     },
-    "trailer co-author": "Co-authored-by: Kimi Code \u00b7 Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
-    "trailer assisted-by": "Assisted-by: Kimi Code \u00b7 Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
-    "raw": {
+    "trailer co-author": "Co-authored-by: Kimi Code · Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
+    "trailer assisted-by": "Assisted-by: Kimi Code · Nemotron 3 Ultra <kimicode-openrouter-nemotron3ultra@local>",
+    "found": {
       "platform_id": "darwin",
+      "harness_version": "2.10.1",
       "detectable": [
         "harness",
         "provider",
@@ -36,15 +46,39 @@
       ],
       "process_lineage": [
         {
-          "pid": 87044,
+          "pid": 11295,
           "name": "agent-detect-dev"
         },
         {
-          "pid": 86093,
-          "name": "agent-detect-dev"
+          "pid": 11294,
+          "name": "bash"
         },
         {
-          "pid": 7115,
+          "pid": 11119,
+          "name": "kimi-code"
+        },
+        {
+          "pid": 6914,
+          "name": "pwsh"
+        },
+        {
+          "pid": 6811,
+          "name": "pwsh"
+        },
+        {
+          "pid": 1574,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 1558,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 1086,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 1083,
           "name": "bash"
         }
       ],
@@ -60,6 +94,7 @@
         "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B",
         "https://huggingface.co/nvidia/Nemotron-3-Ultra-550B-A55B/blob/main/LICENSE"
       ],
+      "scandal-urls": [],
       "evidence": [
         {
           "dim": "harness",
@@ -82,10 +117,22 @@
           "value": "openrouter/nemotron-3-ultra"
         }
       ]
-    }
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "kimicode",
+        "provider": "openrouter",
+        "model": "nemotron3ultra"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1786431532,
+    "updated_at": 1797383141,
+    "harness_version": "2.10.1",
+    "capture_kind": "programmatic",
     "prompt_invocation": [
       "kimi",
       "-p",
@@ -94,7 +141,6 @@
     "version_invocation": [
       "kimi",
       "--version"
-    ],
-    "harness_version": "0.39.1"
+    ]
   }
 }

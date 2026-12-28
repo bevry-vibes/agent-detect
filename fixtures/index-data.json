@@ -14530,7 +14530,9 @@
     },
     "kimicode-openrouter-nemotron3ultra": {
       "platforms": [
-        "darwin"
+        "darwin",
+        "linux",
+        "windows"
       ],
       "reciprocal": true
     },
@@ -15307,9 +15309,7 @@
       "reciprocal": false
     },
     "omp-openrouter-nemotron35lightning": {
-      "platforms": [
-        "windows"
-      ],
+      "platforms": [],
       "reciprocal": false
     },
     "omp-openrouter-nemotron3nano": {
@@ -17004,6 +17004,7 @@
     "pi-openrouter-nemotron3ultra": {
       "platforms": [
         "darwin",
+        "linux",
         "windows"
       ],
       "reciprocal": true
