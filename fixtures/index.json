@@ -1722,7 +1722,7 @@
         "--api-base",
         "https://openrouter.ai/api/v1",
         "--model",
-        "recursive/flint-v1.0:free",
+        "recursive/flint-v1.1:free",
         "-p",
         "<prompt>"
       ],
@@ -7384,7 +7384,7 @@
         "opencode",
         "run",
         "--model",
-        "opencode/flint-40b-free",
+        "opencode/flint-v1.1-free",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7475,7 +7475,7 @@
         "opencode",
         "run",
         "--model",
-        "opencode/flint-40b-free",
+        "opencode/flint-v1.1-free",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7566,7 +7566,7 @@
         "opencode.cmd",
         "run",
         "--model",
-        "opencode/flint-40b-free",
+        "opencode/flint-v1.1-free",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7683,7 +7683,7 @@
         "opencode",
         "run",
         "--model",
-        "opencode-go/beam-free",
+        "opencode-go/beam-contributor",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7696,7 +7696,7 @@
         "opencode",
         "run",
         "--model",
-        "opencode-go/beam-free",
+        "opencode-go/beam-contributor",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7709,7 +7709,7 @@
         "opencode.cmd",
         "run",
         "--model",
-        "opencode-go/beam-free",
+        "opencode-go/beam-contributor",
         "<prompt>"
       ],
       "version_invocation": [
@@ -7788,7 +7788,7 @@
         "--provider",
         "opencode-go",
         "--model",
-        "beam-free",
+        "beam-contributor",
         "-p",
         "<prompt>"
       ],
@@ -7833,7 +7833,7 @@
         "--provider",
         "openrouter",
         "--model",
-        "recursive/flint-v1.0:free",
+        "recursive/flint-v1.1:free",
         "-p",
         "<prompt>"
       ],
@@ -8035,7 +8035,7 @@
         "cline.cmd",
         "--auto-approve",
         "--provider=openrouter",
-        "--model=recursive/flint-v1.0:free",
+        "--model=recursive/flint-v1.1:free",
         "<prompt>"
       ],
       "version_invocation": [
@@ -8178,7 +8178,7 @@
         "cline",
         "--auto-approve",
         "--provider=openrouter",
-        "--model=recursive/flint-v1.0:free",
+        "--model=recursive/flint-v1.1:free",
         "<prompt>"
       ],
       "version_invocation": [
@@ -8360,7 +8360,7 @@
         "cline",
         "--auto-approve",
         "--provider=opencode-go",
-        "--model=beam-free",
+        "--model=beam-contributor",
         "<prompt>"
       ],
       "version_invocation": [

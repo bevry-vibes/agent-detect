@@ -6,6 +6,7 @@ const builtin = @import("builtin");
 const testing = std.testing;
 const main = @import("main.zig");
 const core = @import("lib/core.zig");
+const rules_lib = @import("lib/rules.zig");
 
 test "ladder: enforced training resolves active, whatever the setting says" {
     // rung 1 — a settings artifact may only steer telemetry, so even `disabled` cannot prove the training stopped.
@@ -607,6 +608,32 @@ test "canonicalIdFor: OpenCode Console/Zen spellings and the console-connected D
         const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
         try testing.expectEqualStrings("deepseek", got);
     }
+}
+
+test "canonicalIdFor: QwenCloud spellings and the OpenCode Console BYOK Token Plan fold to qwencloud" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    // QwenCloud is its own policy surface (opt-in/opt-in) — distinct from qwen (qwen.ai, enforced) and alibaba (Model Studio, never).
+    // The docs' OpenCode config keys and OpenCode Console's connected BYOK provider all name the same QwenCloud surface.
+    for ([_][]const u8{ "qwencloud", "QwenCloud", "Qwen Cloud", "qwencloud-token-plan", "qwencloud-token-plan-personal", "console-qwen-cloud-token-plan" }) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("qwencloud", got);
+    }
+    // The neighboring surfaces stay distinct.
+    for ([_][]const u8{ "qwen", "qwen-oauth", "Qwen" }) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("qwen", got);
+    }
+    for ([_][]const u8{ "alibaba", "dashscope", "Alibaba" }) |f| {
+        const got = main.canonicalIdFor(a, ProviderRule, &main.rulesForProviders, f) orelse return error.TestUnexpectedResult;
+        try testing.expectEqualStrings("alibaba", got);
+    }
+    // QwenCloud's API / Token Plan hosts resolve to the qwencloud rule (not qwen.ai or DashScope).
+    try testing.expectEqualStrings("qwencloud", rules_lib.providerForBaseUrl("https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1").?);
+    try testing.expectEqualStrings("qwencloud", rules_lib.providerForBaseUrl("https://ap-southeast-1.maas.qwencloudapi.com/apps/anthropic/v1").?);
+    try testing.expectEqualStrings("qwen", rules_lib.providerForBaseUrl("https://portal.qwen.ai/v1").?);
+    try testing.expectEqualStrings("alibaba", rules_lib.providerForBaseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1").?);
 }
 
 test "canonicalIdFor: the 2026-11-21 OpenCode catalogue refresh folds tier spellings, never merges distinct models" {

@@ -46,19 +46,39 @@
       ],
       "process_lineage": [
         {
-          "pid": 98701,
+          "pid": 7729,
           "name": "agent-detect-dev"
         },
         {
-          "pid": 97092,
+          "pid": 7717,
           "name": "bash"
         },
         {
-          "pid": 55148,
-          "name": "python3.12"
+          "pid": 7683,
+          "name": "python"
         },
         {
-          "pid": 35001,
+          "pid": 6914,
+          "name": "pwsh"
+        },
+        {
+          "pid": 6811,
+          "name": "pwsh"
+        },
+        {
+          "pid": 1574,
+          "name": "runner.worker"
+        },
+        {
+          "pid": 1558,
+          "name": "runner.listener"
+        },
+        {
+          "pid": 1086,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 1083,
           "name": "bash"
         }
       ],
@@ -84,14 +104,14 @@
         {
           "dim": "provider",
           "source": "session",
-          "name": "<home>/.freehand/sessions/20261211-085226-0a36a5/config.json",
+          "name": "<home>/.freehand/sessions/20261216-010157-2021b7/config.json",
           "field": "api_base",
           "value": "https://openrouter.ai/api/v1"
         },
         {
           "dim": "model",
           "source": "session",
-          "name": "<home>/.freehand/sessions/20261211-085226-0a36a5/config.json",
+          "name": "<home>/.freehand/sessions/20261216-010157-2021b7/config.json",
           "field": "model",
           "value": "meta/muse-ember-1.1:free"
         }
@@ -141,7 +161,7 @@
     ]
   },
   "meta": {
-    "updated_at": 1796950694,
+    "updated_at": 1797382919,
     "harness_version": "0.1.5",
     "capture_kind": "programmatic",
     "prompt_invocation": [

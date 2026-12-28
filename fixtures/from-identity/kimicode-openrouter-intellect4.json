@@ -1,0 +1,74 @@
+{
+  "outputs": {
+    "identify": {
+      "harness_label": "Kimi Code",
+      "harness_short_title": null,
+      "harness_name": "kimi-code",
+      "harness_id": "kimicode",
+      "harness_license": "MIT",
+      "harness_open_training": "never",
+      "harness_closed_training": "never",
+      "harness_reciprocity_scandal": false,
+      "harness_reciprocity": true,
+      "provider_label": "OpenRouter",
+      "provider_name": "openrouter",
+      "provider_id": "openrouter",
+      "provider_closed_training": "never",
+      "provider_open_training": "never",
+      "provider_reciprocity_scandal": false,
+      "provider_reciprocity": true,
+      "model_label": "INTELLECT-4",
+      "model_short_title": null,
+      "model_name": "intellect-4",
+      "model_id": "intellect4",
+      "model_openness": "open-weight",
+      "model_open_training": null,
+      "model_closed_training": null,
+      "model_license": "MIT",
+      "model_reciprocity": true,
+      "agent_id": "kimicode-openrouter-intellect4",
+      "reciprocal": true
+    },
+    "trailer co-author": "Co-authored-by: Kimi Code · INTELLECT-4 <kimicode-openrouter-intellect4@local>",
+    "trailer assisted-by": "Assisted-by: Kimi Code · INTELLECT-4 <kimicode-openrouter-intellect4@local>",
+    "found": {
+      "detectable": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "detected": [
+        "harness",
+        "provider",
+        "model"
+      ],
+      "harness-urls": [
+        "https://github.com/MoonshotAI/kimi-code",
+        "https://github.com/MoonshotAI/kimi-code/blob/main/LICENSE"
+      ],
+      "provider-urls": [
+        "https://openrouter.ai/privacy",
+        "https://openrouter.ai/terms"
+      ],
+      "model-urls": [
+        "https://huggingface.co/PrimeIntellect/INTELLECT-4",
+        "https://huggingface.co/PrimeIntellect/INTELLECT-4/blob/main/LICENSE",
+        "https://openrouter.ai/prime-intellect/intellect-4"
+      ],
+      "scandal-urls": []
+    },
+    "explain": {
+      "state": "reciprocal",
+      "identity": {
+        "harness": "kimicode",
+        "provider": "openrouter",
+        "model": "intellect4"
+      },
+      "reasons": []
+    },
+    "check-reciprocal": "is reciprocal"
+  },
+  "meta": {
+    "updated_at": 1798482302
+  }
+}

@@ -13,10 +13,10 @@
       "provider_label": "Alibaba",
       "provider_name": "alibaba",
       "provider_id": "alibaba",
-      "provider_closed_training": "never",
-      "provider_open_training": "never",
+      "provider_closed_training": "opt-in",
+      "provider_open_training": "opt-in",
       "provider_reciprocity_scandal": false,
-      "provider_reciprocity": true,
+      "provider_reciprocity": false,
       "model_label": "Qwen3 235B A22B",
       "model_short_title": null,
       "model_name": "qwen3-235b-a22b",
@@ -27,7 +27,7 @@
       "model_license": "Apache-2.0",
       "model_reciprocity": true,
       "agent_id": "hermes-alibaba-qwen3235ba22b",
-      "reciprocal": true
+      "reciprocal": false
     },
     "trailer co-author": "Co-authored-by: Hermes Agent · Qwen3 235B A22B <hermes-alibaba-qwen3235ba22b@local>",
     "trailer assisted-by": "Assisted-by: Hermes Agent · Qwen3 235B A22B <hermes-alibaba-qwen3235ba22b@local>",
@@ -47,8 +47,8 @@
         "https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"
       ],
       "provider-urls": [
-        "https://help.aliyun.com/en/model-studio/privacy-notice",
-        "https://www.alibabacloud.com/help/en/model-studio/faq-about-alibaba-cloud-model-studio"
+        "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0",
+        "https://www.alibabacloud.com/help/en/model-studio/privacy-notice"
       ],
       "model-urls": [
         "https://huggingface.co/Qwen/Qwen3-235B-A22B-Thinking-2507",
@@ -57,17 +57,51 @@
       "scandal-urls": []
     },
     "explain": {
-      "state": "reciprocal",
+      "state": "not-reciprocal",
       "identity": {
         "harness": "hermes",
         "provider": "alibaba",
         "model": "qwen3235ba22b"
       },
-      "reasons": []
+      "reasons": [
+        {
+          "entity": "provider",
+          "code": "provider-closed-opt",
+          "values": [
+            {
+              "name": "closed_training",
+              "value": "opt-in"
+            }
+          ],
+          "summary": "the Alibaba provider may train on user data (closed_training = opt-in) with no readable opt-out",
+          "sources": [
+            "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0",
+            "https://www.alibabacloud.com/help/en/model-studio/privacy-notice"
+          ],
+          "actions": [
+            {
+              "kind": "switch-entity",
+              "instruction": "switch the provider to a reciprocal one to comply with the policy (e.g. cline-pass, cline, goose, deepseek-flash, deepseek)"
+            },
+            {
+              "kind": "preflight-combo",
+              "instruction": "verify a candidate combo resolves reciprocal before switching",
+              "command": "agent-detect check-reciprocal --harness=<id> --provider=<id> --model=<id>"
+            }
+          ]
+        }
+      ]
     },
-    "check-reciprocal": "is reciprocal"
+    "explain.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed"
+    ],
+    "check-reciprocal": "not reciprocal",
+    "check-reciprocal.stderr": [
+      "agent (harness, provider, model) data complete and requirement failed",
+      "  - provider: the Alibaba provider may train on user data (closed_training = opt-in) with no readable opt-out (see: agent-detect explain)"
+    ]
   },
   "meta": {
-    "updated_at": 1796290054
+    "updated_at": 1798486046
   }
 }
