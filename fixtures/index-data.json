@@ -1576,8 +1576,8 @@
       "label": "Alibaba",
       "name": "alibaba",
       "id": "alibaba",
-      "open_training": "never",
-      "closed_training": "never",
+      "open_training": "opt-in",
+      "closed_training": "opt-in",
       "reciprocity_scandal": false,
       "variations": [
         "dashscope"
@@ -1611,8 +1611,8 @@
       "label": "Alibaba Coding Plan",
       "name": "alibaba-coding-plan",
       "id": "alibabacodingplan",
-      "open_training": "never",
-      "closed_training": "never",
+      "open_training": "opt-in",
+      "closed_training": "opt-in",
       "reciprocity_scandal": false,
       "variations": [],
       "models": [
@@ -9662,15 +9662,15 @@
     },
     "freehand-alibaba-glm52": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "freehand-alibaba-qwen3235ba22b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "freehand-alibaba-qwen35397ba17b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "freehand-alibaba-qwen35omniplus": {
       "platforms": [],
@@ -9690,7 +9690,7 @@
     },
     "freehand-alibaba-qwen38flash": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "freehand-alibaba-qwen38max": {
       "platforms": [],
@@ -9698,7 +9698,7 @@
     },
     "freehand-alibaba-qwen3coder": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "freehand-alibaba-qwen3coderplus": {
       "platforms": [],
@@ -10492,15 +10492,15 @@
     },
     "hermes-alibaba-glm52": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibaba-qwen3235ba22b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibaba-qwen35397ba17b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibaba-qwen35omniplus": {
       "platforms": [],
@@ -10520,7 +10520,7 @@
     },
     "hermes-alibaba-qwen38flash": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibaba-qwen38max": {
       "platforms": [],
@@ -10528,7 +10528,7 @@
     },
     "hermes-alibaba-qwen3coder": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibaba-qwen3coderplus": {
       "platforms": [],
@@ -10560,19 +10560,19 @@
     },
     "hermes-alibabacodingplan-glm47": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-glm5": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-kimik25": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-minimaxm25": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "hermes-alibabacodingplan-qwen37plus": {
       "platforms": [],
@@ -15469,15 +15469,15 @@
       "platforms": [
         "darwin"
       ],
-      "reciprocal": true
+      "reciprocal": false
     },
     "opencode-alibaba-qwen3235ba22b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "opencode-alibaba-qwen35397ba17b": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "opencode-alibaba-qwen35omniplus": {
       "platforms": [],
@@ -15497,7 +15497,7 @@
     },
     "opencode-alibaba-qwen38flash": {
       "platforms": [],
-      "reciprocal": true
+      "reciprocal": false
     },
     "opencode-alibaba-qwen38max": {
       "platforms": [
@@ -15509,7 +15509,7 @@
       "platforms": [
         "darwin"
       ],
-      "reciprocal": true
+      "reciprocal": false
     },
     "opencode-alibaba-qwen3coderplus": {
       "platforms": [],
