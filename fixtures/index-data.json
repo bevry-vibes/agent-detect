@@ -3920,7 +3920,9 @@
         "deepseek-flash-latest",
         "deepseek-flash-latest:tee",
         "DeepSeek-V4.1-Flash-1017",
-        "deepseek-v4.1-flash-free"
+        "DeepSeek-V4.1-Flash-1214",
+        "deepseek-v4.1-flash-free",
+        "deepseek-v4.1-flash-fast"
       ],
       "providers": [
         "deepseek",
@@ -4111,7 +4113,10 @@
         "flint-40b-free",
         "flint-v1.0",
         "flint-v1.0:free",
-        "recursive/flint-v1.0:free"
+        "recursive/flint-v1.0:free",
+        "flint-v1.1",
+        "flint-v1.1:free",
+        "recursive/flint-v1.1:free"
       ],
       "providers": [
         "kilo",
@@ -8548,32 +8553,21 @@
       "jev113",
       "mimov26flash",
       "nemotron35lightning",
-      "nemotron35supervl",
-      "seaglassalpha",
-      "subqsavant14",
-      "tinselalpha"
+      "nemotron35supervl"
     ],
     "opencodego": [
-      "hy4flash",
       "iceman",
-      "reflectionbeam",
-      "subqsavant14"
+      "reflectionbeam"
     ],
     "openrouter": [
-      "dots3notepreview",
-      "ernie55flashpreview",
       "flint40b",
       "gemma426ba4b",
       "gemma431b",
-      "inkling2small",
       "lfm317b",
-      "ling32flash",
-      "museember11",
       "nemotron35lightning",
       "nemotron35supervl",
       "nemotron3nanoomni",
       "nemotron3ultra",
-      "northminicode",
       "particle1"
     ],
     "vercel": [

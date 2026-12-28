@@ -2278,9 +2278,10 @@ pub const dev = if (build_options.dev) struct {
         // success memory: any channel of this combo succeeding clears its known_but_failed entry.
         try clearKnownButFailed(io, a, fixture_id);
 
-        writeOut(io, "fixtures capture: wrote fixtures/from-capture/");
-        writeOut(io, fixture_id);
-        writeOut(io, ".json\n");
+        const written_path = try channelPath(a, CAPTURE_DIR, fixture_id);
+        writeOut(io, "fixtures capture: wrote ");
+        writeOut(io, written_path);
+        writeOut(io, "\n");
         if (manual) {
             writeErr(io, "fixtures capture: manual capture recorded without a prompt_invocation — the daemon cannot launch this harness; re-run `agent-detect-dev fixtures capture --manual` from inside its session\n");
         }
@@ -3151,22 +3152,22 @@ pub const dev = if (build_options.dev) struct {
     /// A successful capture clears the combo's known_but_failed entry.
     /// Token-consuming — user-confirmed only.
     /// Launch-time-only reasoning reduction for capture workers. These flags are not written to the invocation of
-/// record, so fixtures and --stale-by-invocation are unaffected. Only harnesses with a documented, safe flag are
-/// included; opencode/kimi-code have no generic disable flag and are left alone.
-fn minimalThinkingArgs(fixture_id: []const u8) []const []const u8 {
-    if (std.mem.startsWith(u8, fixture_id, "cline-")) return &.{"--thinking", "none"};
-    if (std.mem.startsWith(u8, fixture_id, "pi-")) return &.{"--thinking", "off"};
-    if (std.mem.startsWith(u8, fixture_id, "omp-")) return &.{"--thinking", "off"};
-    if (std.mem.startsWith(u8, fixture_id, "freehand-")) return &.{"--effort", "low"};
-    if (std.mem.startsWith(u8, fixture_id, "reasonix-")) return &.{"--effort", "low"};
-    if (std.mem.startsWith(u8, fixture_id, "vibe-")) return &.{"--thinking", "off"};
-    if (std.mem.startsWith(u8, fixture_id, "copilot-")) return &.{"--reasoning-effort", "none"};
-    if (std.mem.startsWith(u8, fixture_id, "hermes-")) return &.{"--reasoning", "none"};
-    if (std.mem.startsWith(u8, fixture_id, "claude-")) return &.{"--effort", "low"};
-    return &.{};
-}
+    /// record, so fixtures and --stale-by-invocation are unaffected. Only harnesses with a documented, safe flag are
+    /// included; opencode/kimi-code have no generic disable flag and are left alone.
+    fn minimalThinkingArgs(fixture_id: []const u8) []const []const u8 {
+        // cline and freehand are omitted: their reasoning flags are rejected by mandatory-reasoning
+        // endpoints and model-specific effort sets respectively.
+        if (std.mem.startsWith(u8, fixture_id, "pi-")) return &.{ "--thinking", "off" };
+        if (std.mem.startsWith(u8, fixture_id, "omp-")) return &.{ "--thinking", "off" };
+        if (std.mem.startsWith(u8, fixture_id, "reasonix-")) return &.{ "--effort", "low" };
+        if (std.mem.startsWith(u8, fixture_id, "vibe-")) return &.{ "--thinking", "off" };
+        if (std.mem.startsWith(u8, fixture_id, "copilot-")) return &.{ "--reasoning-effort", "none" };
+        if (std.mem.startsWith(u8, fixture_id, "hermes-")) return &.{ "--reasoning", "none" };
+        if (std.mem.startsWith(u8, fixture_id, "claude-")) return &.{ "--effort", "low" };
+        return &.{};
+    }
 
-fn runOneComboCapture(a: std.mem.Allocator, io: std.Io, init: std.process.Init, damped: *std.StringHashMap(void), fixture_id: []const u8, timeout_seconds: u64) !CaptureOutcome {
+    fn runOneComboCapture(a: std.mem.Allocator, io: std.Io, init: std.process.Init, damped: *std.StringHashMap(void), fixture_id: []const u8, timeout_seconds: u64) !CaptureOutcome {
         const attempt_started = unixNow(io);
         const parts = try splitFixtureId(a, fixture_id);
         const h = parts[0];

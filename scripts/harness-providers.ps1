@@ -50,11 +50,12 @@ $CaptureBlocked = @('cursor')
 $FixtureHarnessId = @{ 'kimi-code' = 'kimicode'; 'minimax-code' = 'minimaxcode'; 'github-copilot' = 'githubcopilot' }
 $RuleHarnessId = @{ 'kimicode' = 'kimi-code'; 'minimaxcode' = 'minimax-code'; 'githubcopilot' = 'github-copilot' }
 
+	# Only flags accepted by every model the harness can select belong here: cline --thinking none
+	# is rejected by reasoning-mandatory endpoints, and freehand --effort low is rejected by models
+	# with model-specific reasoning effort sets.
 	$ThinkingFlags = @{
-	cline = @('--thinking', 'none')
 	pi = @('--thinking', 'off')
 	omp = @('--thinking', 'off')
-	freehand = @('--effort', 'low')
 	reasonix = @('--effort', 'low')
 	vibe = @('--thinking', 'off')
 	copilot = @('--reasoning-effort', 'none')
@@ -705,7 +706,11 @@ try {
 		$attempted++
 		$log = Join-Path $TmpDir "$($entry.Name).ci.log"
 		$fixture = Join-Path $FixturesDir "from-capture/$($entry.Name).json"
-		$before = if (Test-Path -LiteralPath $fixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
+		$hadFixture = Test-Path -LiteralPath $fixture
+		$backup = Join-Path $workdir "$($entry.Name).before.json"
+		if ($hadFixture) { Copy-Item -LiteralPath $fixture -Destination $backup -Force }
+		$before = if ($hadFixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
+		$expectedAgentId = if ($entry.Name.EndsWith("-$Platform")) { $entry.Name.Substring(0, $entry.Name.Length - $Platform.Length - 1) } else { $null }
 		$caseDir = Join-Path $workdir $entry.Name
 		New-Item -ItemType Directory -Force -Path $caseDir | Out-Null
 		Push-Location -LiteralPath $caseDir
@@ -718,9 +723,38 @@ try {
 				$argv = @($argv[0]) + $flag + @($argv | Select-Object -Skip 1)
 			}
 			Write-Info "invoke: $($argv -join ' ')"
-			if (-not (Invoke-Harness -Argv $argv -LogPath $log)) { $bad++; Write-Fail "launch failed: $($entry.Name)"; continue }
+			$launched = Invoke-Harness -Argv $argv -LogPath $log
 			$after = if (Test-Path -LiteralPath $fixture) { (Get-Item -LiteralPath $fixture).LastWriteTimeUtc } else { [datetime]::MinValue }
-			if ($after -gt $before) { $ok++ } else { $bad++; Write-Fail "no fixture written: $($entry.Name)" }
+			if ($after -gt $before) {
+				$invalidReason = $null
+				try {
+					$captured = Get-Content -LiteralPath $fixture -Raw | ConvertFrom-Json
+					$meta = $captured.meta
+					$identify = $captured.outputs.identify
+					if ($null -eq $meta -or $null -eq $identify) {
+						$invalidReason = 'missing meta or identify'
+					} elseif ($meta.capture_kind -eq 'manual') {
+						$invalidReason = 'manual capture in automated sweep'
+					} elseif (-not $meta.prompt_invocation -or @($meta.prompt_invocation).Count -eq 0) {
+						$invalidReason = 'missing prompt_invocation'
+					} elseif ($expectedAgentId -and $identify.agent_id -ne $expectedAgentId) {
+						$invalidReason = "agent_id mismatch ($($identify.agent_id))"
+					}
+				} catch {
+					$invalidReason = 'unreadable fixture JSON'
+				}
+				if ($null -eq $invalidReason) {
+					$ok++
+					if (-not $launched) { Write-Info "capture landed before harness exit: $($entry.Name)" }
+				} else {
+					if ($hadFixture) { Copy-Item -LiteralPath $backup -Destination $fixture -Force } else { Remove-Item -LiteralPath $fixture -Force -ErrorAction Ignore }
+					$bad++; Write-Fail "invalid capture ($invalidReason): $($entry.Name)"
+				}
+			} elseif (-not $launched) {
+				$bad++; Write-Fail "launch failed: $($entry.Name)"
+			} else {
+				$bad++; Write-Fail "no fixture written: $($entry.Name)"
+			}
 		} finally {
 			Pop-Location
 		}

@@ -49,6 +49,26 @@ jobs:
             echo "::warning::OpenRouter rejected OPENROUTER_API_KEY (HTTP $key_status) — OpenRouter captures will fail until the secret is rotated"
           fi
 
+      - name: report OpenRouter rate limits
+        shell: bash
+        run: |
+          set -euo pipefail
+          response=$(curl -sS -w '\n%{http_code}' https://openrouter.ai/api/v1/key -H "Authorization: Bearer ${OPENROUTER_API_KEY}" || printf '\n000')
+          code=$(printf '%s' "$response" | tail -n1)
+          body=$(printf '%s' "$response" | sed '$d')
+          if [ "$code" != "200" ]; then
+            echo "::warning::OpenRouter key status unavailable (HTTP $code) — rate limits could not be reported"
+            exit 0
+          fi
+          printf '%s' "$body" | jq -r '
+            .data as $d |
+            "OpenRouter key is_free_tier: \(if $d.is_free_tier == null then "unknown" else ($d.is_free_tier|tostring) end)",
+            "OpenRouter key spend limit: limit=\($d.limit // "unlimited") USD remaining=\($d.limit_remaining // "unlimited") USD reset=\($d.limit_reset // "all-time")",
+            "OpenRouter free-model daily requests: used=\($d.free_model_daily_requests.used? // "unknown") limit=\($d.free_model_daily_requests.limit? // "unknown") remaining=\($d.free_model_daily_requests.remaining? // "unknown") — resets at UTC midnight",
+            (if $d.effective_budget?.resets_at then "OpenRouter effective budget resets at: \($d.effective_budget.resets_at)" else empty end),
+            ($d.budgets[]? | if .resets_at then "OpenRouter \(.scope // "budget") budget resets at: \(.resets_at)" else empty end)
+          '
+
       - uses: step-security/setup-zig@v2
 
       - uses: actions/setup-node@v7
@@ -86,14 +106,14 @@ jobs:
       - name: install the harnesses used by this platform's free sweep
         shell: pwsh
         run: |
-          $targets = (& ./scripts/harnesses.ps1 targets -Free -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }} | Out-String).Trim()
+          $targets = (& ./scripts/harnesses.ps1 targets -Free -Provider opencode,openrouter -Platform ${{ matrix.platform }} | Out-String).Trim()
           if (-not $targets) { throw "no CI capture harnesses resolved for ${{ matrix.platform }}" }
           Write-Host "CI capture harnesses: $targets"
           ./scripts/harnesses.ps1 install -Yes -Harness $targets
 
-      - name: provider bootstrap plan (OpenRouter / OpenCode Go / OpenCode Zen)
+      - name: provider bootstrap plan (OpenRouter / OpenCode Zen)
         shell: pwsh
-        run: ./scripts/harnesses.ps1 plan -FromEnvironment -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
+        run: ./scripts/harnesses.ps1 plan -FromEnvironment -Provider opencode,openrouter -Platform ${{ matrix.platform }}
 
       - name: Refresh OpenCode OIDC token before the sweep
         shell: bash
@@ -137,7 +157,7 @@ jobs:
         # The runner walks all free invocations. Pinned argv is used where available;
         # config-sourced combos are applied by harness-providers.ps1 -Action configure first.
         shell: pwsh
-        run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Provider opencode,opencodego,openrouter -Platform ${{ matrix.platform }}
+        run: ./scripts/harnesses.ps1 capture -FromEnvironment -Free -MaxCaptures 100 -Provider opencode,openrouter -Platform ${{ matrix.platform }}
 
       - name: verify fixture index regeneration
         shell: pwsh
@@ -255,6 +275,11 @@ jobs:
           ./zig-out/bin/agent-detect-dev fixtures index --check
           git add fixtures/index-data.json
 
+      - name: verify the fixture store
+        if: steps.changes.outputs.has_changes == 'true'
+        shell: bash
+        run: zig build test
+
       - name: Sign in to OpenCode (OIDC token exchange)
         if: steps.changes.outputs.has_changes == 'true'
         shell: bash
@@ -305,9 +330,14 @@ jobs:
         run: |
           set -euo pipefail
           OPENCODE=$(command -v opencode || printf '%s' "$HOME/.opencode/bin/opencode")
-          prompt='Review the staged fixture changes from this weekly cross-platform capture run. Write a concise Markdown pull-request body: what changed, which platforms and providers were exercised, which captures failed and why (from the logs in ci-artifacts if available), and what a reviewer should check. Do not include credentials or key values.'
-          "$OPENCODE" run --model opencode/deepseek-v4.1-flash-free --auto "$prompt" > ci-pr-body.md
-          test -s ci-pr-body.md
+          rm -f ci-pr-body.md ci-pr-body.log
+          prompt='Review the staged fixture changes from this weekly cross-platform capture run. Write only a concise Markdown pull-request body to the file `ci-pr-body.md` in the current directory using the file-writing tool: what changed, which platforms and providers were exercised, which captures failed and why (from the logs in ci-artifacts if available), and what a reviewer should check. Do not include credentials or key values. Do not write anything else to that file.'
+          "$OPENCODE" run --model opencode/deepseek-v4.1-flash-free --auto "$prompt" > ci-pr-body.log
+          if [ ! -s ci-pr-body.md ]; then
+            echo "opencode did not write ci-pr-body.md; log follows" >&2
+            cat ci-pr-body.log >&2
+            exit 1
+          fi
 
       - name: push the branch and open one pull request
         if: steps.changes.outputs.has_changes == 'true'
@@ -318,7 +348,7 @@ jobs:
           git config user.name 'agent-detect CI'
           git config user.email 'agent-detect-ci@users.noreply.github.com'
           git checkout -b "$branch"
-          trailer=$(./zig-out/bin/agent-detect-dev trailer co-author --harness=opencode --provider=opencodego --model=hy4flash)
+          trailer=$(./zig-out/bin/agent-detect-dev trailer co-author --harness=opencode --provider=opencode --model=deepseekv41flash)
           git -c commit.gpgsign=false commit -m "chore(fixtures): weekly cross-platform capture sweep" --trailer "$trailer"
           git push origin "HEAD:refs/heads/$branch"
           gh pr create --base main --head "$branch" \
