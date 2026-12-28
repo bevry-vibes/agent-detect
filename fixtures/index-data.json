@@ -1165,7 +1165,8 @@
         "mistral",
         "ollamacloud",
         "opencode",
-        "opencodego"
+        "opencodego",
+        "qwencloud"
       ],
       "models": [
         "bigpickle",
@@ -3029,6 +3030,25 @@
       ]
     },
     {
+      "label": "QwenCloud",
+      "name": "qwencloud",
+      "id": "qwencloud",
+      "open_training": "opt-in",
+      "closed_training": "opt-in",
+      "reciprocity_scandal": false,
+      "variations": [
+        "qwencloud-token-plan",
+        "qwencloud-token-plan-personal",
+        "console-qwen-cloud-token-plan"
+      ],
+      "models": [
+        "deepseekv41flash"
+      ],
+      "harnesses": [
+        "opencode"
+      ]
+    },
+    {
       "label": "Sakana AI",
       "name": "sakana",
       "id": "sakana",
@@ -3906,7 +3926,8 @@
         "deepseek",
         "nous",
         "opencode",
-        "opencodego"
+        "opencodego",
+        "qwencloud"
       ],
       "harnesses": [
         "cline",
@@ -16387,6 +16408,10 @@
       "reciprocal": false
     },
     "opencode-opencodego-subqsavant14": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "opencode-qwencloud-deepseekv41flash": {
       "platforms": [],
       "reciprocal": false
     },

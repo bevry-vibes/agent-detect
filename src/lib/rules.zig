@@ -747,6 +747,12 @@ pub const rulesForProviders = [_]ProviderRule{
     // alibaba: never/never — Alibaba Cloud Model Studio (the dashscope/alibaba-coding-plan surface): "Alibaba Cloud strictly protects your data privacy and will never use your data for model training" (Model Studio privacy notice + FAQ).
     // Distinct from qwen.ai's consumer tier, which is opt-in (see the qwen rule).
     .{ .name = "alibaba", .label = "Alibaba", .closed_training = "never", .open_training = "never", .sources = &.{ "https://help.aliyun.com/en/model-studio/privacy-notice", "https://www.alibabacloud.com/help/en/model-studio/faq-about-alibaba-cloud-model-studio" }, .variations = &.{"dashscope"} },
+    // qwencloud: opt-in/opt-in — QwenCloud (qwencloud.com; Intelligent Cloud Computing (Singapore) Private Limited), the API/Token Plan platform for Qwen and third-party models.
+    // The Models Supplemental to the QwenCloud Customer Agreement: "We will not use your Customer Content to develop or improve the models on Models, unless you separately provide your consent." — training is off by default, enabled only by explicit consent (opt-in in the project vocabulary, the zai/cloudflare logical form). Both axes mirror: QwenCloud serves both open-weight and closed models and the wording does not distinguish model types.
+    // Tier note: Token Plan Team Edition states "Conversation data is not used for model training" (never), but Individual and pay-as-you-go remain reachable and opt-in, so the provider pair records the strictest reachable surface (the tier-reachable rule); the Token Plan policy is at https://docs.qwencloud.com/token-plan/token-plan-permissions-and-usage.
+    // Individuated from `qwen` (qwen.ai consumer tier, enforced/enforced) and `alibaba` (Model Studio / DashScope, never/never): QwenCloud has its own customer agreement and policy wording.
+    // variations: the QwenCloud docs' OpenCode config provider keys (`qwencloud-token-plan-personal` Individual, `qwencloud-token-plan` Team Edition) and OpenCode Console's connected BYOK QwenCloud Token Plan provider (`console-qwen-cloud-token-plan`, observed 2026-12-29 in the maintainer's live OpenCode session) — all the same upstream QwenCloud surface.
+    .{ .name = "qwencloud", .label = "QwenCloud", .closed_training = "opt-in", .open_training = "opt-in", .sources = &.{ "https://www.qwencloud.com/legal/agreement", "https://www.qwencloud.com/legal/privacy" }, .variations = &.{ "qwencloud-token-plan", "qwencloud-token-plan-personal", "console-qwen-cloud-token-plan" } },
     // openai: opt-in/opt-in — OpenAI's platform tier (also the provider id for requesty-routed openai-compatible combos, e.g. qwen's `router.requesty.ai` upstream).
     // API inputs/outputs are not used for training by default; customers may opt in for their API data to be used (per OpenAI's data-usage policy).
     // reciprocity_scandal (D10, the fair-use purpose test — the takings fed closed GPT): (a) the Books1/Books2 pirated-book corpora behind the NYT, Authors Guild, Britannica, and ~400-newspaper suits; (d) the Jul 2026 sanctions motion (alleged chat and dataset deletions against a preservation order). The compilation: research/scandals.md.
@@ -1212,6 +1218,8 @@ pub fn providerForBaseUrl(base_url: []const u8) ?[]const u8 {
         // consumer tier (enforced) rides `portal.qwen.ai`, caught by the `qwen.ai` entry below. Never the qwen rule on a dashscope host.
         .{ "coding.dashscope", "alibaba-coding-plan" },
         .{ "dashscope", "alibaba" },
+        // QwenCloud's API and Token Plan hosts (`<region>.maas.qwencloudapi.com` / `token-plan.maas.qwencloudapi.com`, the docs' Anthropic and OpenAI-compatible endpoints) are the QwenCloud surface (opt-in/opt-in), distinct from qwen.ai and DashScope.
+        .{ "qwencloudapi.com", "qwencloud" },
         .{ "qwen.ai", "qwen" },
         .{ "mistral.ai", "mistral" },
         .{ "anthropic.com", "anthropic" },

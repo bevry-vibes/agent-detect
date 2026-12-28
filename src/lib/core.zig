@@ -2545,6 +2545,7 @@ fn zcodeCustomProviderFromConfig(a: std.mem.Allocator, io: std.Io, home: []const
 fn providerHostFold(base_url: []const u8) ?[]const u8 {
     if (std.mem.indexOf(u8, base_url, "inference.phala.com") != null) return "phala";
     if (std.mem.indexOf(u8, base_url, "ollama.com") != null) return "ollama-cloud";
+    if (std.mem.indexOf(u8, base_url, "qwencloudapi.com") != null) return "qwencloud";
     return null;
 }
 
