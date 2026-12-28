@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: Pi · Nemotron 3 Ultra <pi-openrouter-nemotron3ultra@local>",
     "found": {
       "platform_id": "windows",
-      "harness_version": "1.6.1",
+      "harness_version": "1.10.0",
       "detectable": [
         "harness",
         "provider",
@@ -46,43 +46,63 @@
       ],
       "process_lineage": [
         {
-          "pid": 13120,
+          "pid": 5328,
           "name": "agent-detect-dev.exe"
         },
         {
-          "pid": 11812,
+          "pid": 4956,
           "name": "bash.exe"
         },
         {
-          "pid": 16324,
+          "pid": 8808,
           "name": "bash.exe"
         },
         {
-          "pid": 16156,
-          "name": "pi.exe"
+          "pid": 4104,
+          "name": "bash.exe"
         },
         {
-          "pid": 2912,
-          "name": "pi.exe"
+          "pid": 2928,
+          "name": "node.exe"
         },
         {
-          "pid": 16032,
-          "name": "agent-detect-dev.exe"
+          "pid": 8108,
+          "name": "cmd.exe"
         },
         {
-          "pid": 1908,
+          "pid": 3872,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 2588,
+          "name": "pwsh.exe"
+        },
+        {
+          "pid": 1616,
+          "name": "runner.worker.exe"
+        },
+        {
+          "pid": 7944,
+          "name": "runner.listener.exe"
+        },
+        {
+          "pid": 6200,
+          "name": "hosted-compute-agent"
+        },
+        {
+          "pid": 2664,
           "name": "svchost.exe"
         },
         {
-          "pid": 944,
+          "pid": 984,
           "name": "services.exe"
         },
         {
-          "pid": 872,
+          "pid": 892,
           "name": "wininit.exe"
         },
         {
-          "pid": 648,
+          "pid": 760,
           "name": ""
         }
       ],
@@ -132,11 +152,11 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1795680354,
-    "harness_version": "1.6.1",
+    "updated_at": 1797383305,
+    "harness_version": "1.10.0",
     "capture_kind": "programmatic",
     "prompt_invocation": [
-      "pi.exe",
+      "pi.cmd",
       "--provider",
       "openrouter",
       "--model",
@@ -145,7 +165,7 @@
       "<prompt>"
     ],
     "version_invocation": [
-      "pi.exe",
+      "pi.cmd",
       "--version"
     ]
   }
