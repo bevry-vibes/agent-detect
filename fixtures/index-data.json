@@ -88,9 +88,11 @@
         "hy4",
         "hy4flash",
         "hy4preview",
+        "iceman",
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -148,7 +150,8 @@
         "solarmini4",
         "step37flash",
         "step5preview",
-        "subqsavant14"
+        "subqsavant14",
+        "toolcall"
       ]
     },
     {
@@ -365,6 +368,7 @@
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -393,7 +397,9 @@
         "museember11",
         "musespark12",
         "nemotron35lightning",
+        "nemotron35supervl",
         "nemotron3nano",
+        "nemotron3nanoomni",
         "nemotron3super",
         "nemotron3ultra",
         "nexn25mini",
@@ -421,7 +427,8 @@
         "qwenplus",
         "qwenvlplus",
         "qwqplus",
-        "step37flash"
+        "step37flash",
+        "toolcall"
       ]
     },
     {
@@ -488,6 +495,7 @@
         "hy4",
         "hy4flash",
         "hy4preview",
+        "iceman",
         "kimik25",
         "kimik26",
         "kimik27code",
@@ -636,6 +644,7 @@
         "inkling2mini",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "jev113",
         "kiloautobalanced",
         "kiloautoefficient",
@@ -719,7 +728,8 @@
         "step5preview",
         "subqsavant14",
         "tidepoolalpha",
-        "tinselalpha"
+        "tinselalpha",
+        "toolcall"
       ]
     },
     {
@@ -792,6 +802,7 @@
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kiloautobalanced",
         "kiloautoefficient",
         "kiloautofree",
@@ -822,6 +833,7 @@
         "nemotron35lightning",
         "nemotron35supervl",
         "nemotron3nano",
+        "nemotron3nanoomni",
         "nemotron3super",
         "nemotron3ultra",
         "nexn25mini",
@@ -844,7 +856,8 @@
         "qwen4max",
         "reflectionbeam",
         "solarmini4",
-        "step37flash"
+        "step37flash",
+        "toolcall"
       ]
     },
     {
@@ -910,9 +923,11 @@
         "hy4",
         "hy4flash",
         "hy4preview",
+        "iceman",
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -939,6 +954,7 @@
         "musespark12",
         "musespark13",
         "nemotron35lightning",
+        "nemotron35supervl",
         "nemotron3nano",
         "nemotron3nanoomni",
         "nemotron3super",
@@ -962,7 +978,8 @@
         "reflectionbeam",
         "step37flash",
         "step5preview",
-        "subqsavant14"
+        "subqsavant14",
+        "toolcall"
       ]
     },
     {
@@ -1093,6 +1110,7 @@
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -1117,7 +1135,9 @@
         "museember11",
         "musespark12",
         "nemotron35lightning",
+        "nemotron35supervl",
         "nemotron3nano",
+        "nemotron3nanoomni",
         "nemotron3super",
         "nemotron3ultra",
         "nexn25mini",
@@ -1138,7 +1158,8 @@
         "qwen38max",
         "qwen3coder",
         "qwen4max",
-        "step37flash"
+        "step37flash",
+        "toolcall"
       ]
     },
     {
@@ -1246,6 +1267,7 @@
         "mistralnemoinstruct2407",
         "mistralsmall3",
         "museember10",
+        "museember11",
         "musespark12",
         "musespark13",
         "musewonder10",
@@ -1355,9 +1377,11 @@
         "hy4",
         "hy4flash",
         "hy4preview",
+        "iceman",
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -1390,6 +1414,7 @@
         "musespark12",
         "musespark13",
         "nemotron35lightning",
+        "nemotron35supervl",
         "nemotron3nano",
         "nemotron3nanoomni",
         "nemotron3super",
@@ -1414,7 +1439,8 @@
         "reflectionbeam",
         "step37flash",
         "step5preview",
-        "subqsavant14"
+        "subqsavant14",
+        "toolcall"
       ]
     },
     {
@@ -2802,6 +2828,7 @@
         "minimaxm27",
         "minimaxm3",
         "museember10",
+        "museember11",
         "musespark12",
         "musespark13",
         "musewonder10",
@@ -2849,6 +2876,7 @@
         "hy4",
         "hy4flash",
         "hy4preview",
+        "iceman",
         "kimik25",
         "kimik26",
         "kimik27code",
@@ -2931,6 +2959,7 @@
         "inkling",
         "inkling2small",
         "inklingsmall",
+        "intellect4",
         "kimik2",
         "kimik25",
         "kimik26",
@@ -2952,7 +2981,9 @@
         "museember11",
         "musespark12",
         "nemotron35lightning",
+        "nemotron35supervl",
         "nemotron3nano",
+        "nemotron3nanoomni",
         "nemotron3super",
         "nemotron3ultra",
         "nexn25mini",
@@ -2969,7 +3000,8 @@
         "qwen38max",
         "qwen3coder",
         "qwen4max",
-        "step37flash"
+        "step37flash",
+        "toolcall"
       ],
       "harnesses": [
         "cline",
@@ -4116,7 +4148,8 @@
         "recursive/flint-v1.0:free",
         "flint-v1.1",
         "flint-v1.1:free",
-        "recursive/flint-v1.1:free"
+        "recursive/flint-v1.1:free",
+        "flint-latest:free"
       ],
       "providers": [
         "kilo",
@@ -4702,7 +4735,9 @@
       "open_training": null,
       "closed_training": null,
       "variations": [
-        "zaicoding_glm-5.3"
+        "zaicoding_glm-5.3",
+        "glm-5.3:free",
+        "glm-latest:free"
       ],
       "providers": [
         "autoclaw",
@@ -5578,11 +5613,16 @@
         "iceman-contributor-free"
       ],
       "providers": [
-        "opencode"
+        "opencode",
+        "opencodego"
       ],
       "harnesses": [
+        "cline",
+        "goose",
         "hermes",
-        "opencode"
+        "kimicode",
+        "opencode",
+        "pi"
       ]
     },
     {
@@ -5668,6 +5708,31 @@
       "variations": [],
       "providers": [
         "nous",
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
+      "label": "INTELLECT-4",
+      "short_title": null,
+      "name": "intellect-4",
+      "id": "intellect4",
+      "openness": "open-weight",
+      "license": "MIT",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "intellect-4:free"
+      ],
+      "providers": [
         "openrouter"
       ],
       "harnesses": [
@@ -6992,6 +7057,7 @@
         "muse-ember-1.1:free"
       ],
       "providers": [
+        "opencode",
         "openrouter"
       ],
       "harnesses": [
@@ -7001,6 +7067,7 @@
         "kilo",
         "kimicode",
         "omp",
+        "opencode",
         "pi"
       ]
     },
@@ -7100,13 +7167,18 @@
         "clinepass",
         "kilo",
         "nous",
-        "opencode"
+        "opencode",
+        "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
         "kilo",
-        "opencode"
+        "kimicode",
+        "omp",
+        "opencode",
+        "pi"
       ]
     },
     {
@@ -7153,12 +7225,16 @@
       ],
       "providers": [
         "chutes",
-        "nvidia"
+        "nvidia",
+        "openrouter"
       ],
       "harnesses": [
         "cline",
+        "freehand",
         "hermes",
+        "kilo",
         "kimicode",
+        "omp",
         "opencode",
         "pi"
       ]
@@ -8435,6 +8511,31 @@
       ]
     },
     {
+      "label": "Toolcall",
+      "short_title": null,
+      "name": "toolcall",
+      "id": "toolcall",
+      "openness": "closed",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": null,
+      "variations": [
+        "toolcall:free"
+      ],
+      "providers": [
+        "openrouter"
+      ],
+      "harnesses": [
+        "cline",
+        "freehand",
+        "hermes",
+        "kilo",
+        "kimicode",
+        "omp",
+        "pi"
+      ]
+    },
+    {
       "label": "Unlimited SVG",
       "short_title": null,
       "name": "unlimited-svg",
@@ -8552,6 +8653,7 @@
       "iceman",
       "jev113",
       "mimov26flash",
+      "museember11",
       "nemotron35lightning",
       "nemotron35supervl"
     ],
@@ -8563,12 +8665,15 @@
       "flint40b",
       "gemma426ba4b",
       "gemma431b",
+      "glm53",
+      "intellect4",
       "lfm317b",
       "nemotron35lightning",
       "nemotron35supervl",
       "nemotron3nanoomni",
       "nemotron3ultra",
-      "particle1"
+      "particle1",
+      "toolcall"
     ],
     "vercel": [
       "lagunas21",
@@ -8963,6 +9068,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-opencodego-kimik25": {
       "platforms": [],
       "reciprocal": true
@@ -9223,6 +9332,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "cline-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": true
@@ -9311,7 +9424,15 @@
       ],
       "reciprocal": true
     },
+    "cline-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "cline-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "cline-openrouter-nemotron3nanoomni": {
       "platforms": [],
       "reciprocal": true
     },
@@ -9382,6 +9503,10 @@
     "cline-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
+    },
+    "cline-openrouter-toolcall": {
+      "platforms": [],
+      "reciprocal": false
     },
     "codewhale-deepseek-deepseekv41flash": {
       "platforms": [],
@@ -10102,6 +10227,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "freehand-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "freehand-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": true
@@ -10188,7 +10317,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "freehand-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "freehand-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "freehand-openrouter-nemotron3nanoomni": {
       "platforms": [],
       "reciprocal": true
     },
@@ -10261,6 +10398,10 @@
     "freehand-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
+    },
+    "freehand-openrouter-toolcall": {
+      "platforms": [],
+      "reciprocal": false
     },
     "freehand-xai-grok4": {
       "platforms": [],
@@ -10399,6 +10540,10 @@
     "goose-opencodego-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "goose-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
     },
     "goose-opencodego-kimik25": {
       "platforms": [],
@@ -12176,6 +12321,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "hermes-opencode-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "hermes-opencode-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -12303,6 +12452,10 @@
     "hermes-opencodego-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-opencodego-kimik25": {
       "platforms": [],
@@ -12556,6 +12709,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": true
@@ -12640,7 +12797,15 @@
       "platforms": [],
       "reciprocal": true
     },
+    "hermes-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "hermes-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": true
+    },
+    "hermes-openrouter-nemotron3nanoomni": {
       "platforms": [],
       "reciprocal": true
     },
@@ -12711,6 +12876,10 @@
     "hermes-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-openrouter-toolcall": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-qwen-deepseekv4flash": {
       "platforms": [],
@@ -13838,6 +14007,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": false
@@ -13922,7 +14095,15 @@
       "platforms": [],
       "reciprocal": false
     },
+    "kilo-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "kilo-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-nemotron3nanoomni": {
       "platforms": [],
       "reciprocal": false
     },
@@ -13991,6 +14172,10 @@
       "reciprocal": false
     },
     "kilo-openrouter-step37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-openrouter-toolcall": {
       "platforms": [],
       "reciprocal": false
     },
@@ -14189,6 +14374,10 @@
     "kimicode-opencodego-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
     },
     "kimicode-opencodego-kimik25": {
       "platforms": [],
@@ -14447,6 +14636,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": true
@@ -14531,10 +14724,18 @@
       "platforms": [],
       "reciprocal": true
     },
+    "kimicode-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "kimicode-openrouter-nemotron3nano": {
       "platforms": [
         "darwin"
       ],
+      "reciprocal": true
+    },
+    "kimicode-openrouter-nemotron3nanoomni": {
+      "platforms": [],
       "reciprocal": true
     },
     "kimicode-openrouter-nemotron3super": {
@@ -14610,6 +14811,10 @@
     "kimicode-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
+    },
+    "kimicode-openrouter-toolcall": {
+      "platforms": [],
+      "reciprocal": false
     },
     "minimaxcode-minimax-minimaxm25": {
       "platforms": [],
@@ -15243,6 +15448,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": false
@@ -15327,7 +15536,15 @@
       "platforms": [],
       "reciprocal": false
     },
+    "omp-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "omp-openrouter-nemotron3nano": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-nemotron3nanoomni": {
       "platforms": [],
       "reciprocal": false
     },
@@ -15396,6 +15613,10 @@
       "reciprocal": false
     },
     "omp-openrouter-step37flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "omp-openrouter-toolcall": {
       "platforms": [],
       "reciprocal": false
     },
@@ -16172,6 +16393,10 @@
       "platforms": [],
       "reciprocal": false
     },
+    "opencode-opencode-museember11": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "opencode-opencode-musespark12": {
       "platforms": [],
       "reciprocal": false
@@ -16317,6 +16542,10 @@
     "opencode-opencodego-hy4preview": {
       "platforms": [],
       "reciprocal": true
+    },
+    "opencode-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
     },
     "opencode-opencodego-kimik25": {
       "platforms": [],
@@ -16662,6 +16891,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-opencodego-iceman": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "pi-opencodego-kimik25": {
       "platforms": [],
       "reciprocal": true
@@ -16920,6 +17153,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "pi-openrouter-intellect4": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-openrouter-kimik2": {
       "platforms": [],
       "reciprocal": true
@@ -17008,10 +17245,18 @@
       ],
       "reciprocal": true
     },
+    "pi-openrouter-nemotron35supervl": {
+      "platforms": [],
+      "reciprocal": true
+    },
     "pi-openrouter-nemotron3nano": {
       "platforms": [
         "darwin"
       ],
+      "reciprocal": true
+    },
+    "pi-openrouter-nemotron3nanoomni": {
+      "platforms": [],
       "reciprocal": true
     },
     "pi-openrouter-nemotron3super": {
@@ -17089,6 +17334,10 @@
     "pi-openrouter-step37flash": {
       "platforms": [],
       "reciprocal": true
+    },
+    "pi-openrouter-toolcall": {
+      "platforms": [],
+      "reciprocal": false
     },
     "pi-xai-grok4": {
       "platforms": [

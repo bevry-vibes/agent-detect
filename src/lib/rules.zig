@@ -320,9 +320,10 @@ pub const rulesForModels = [_]ModelRule{
     // glm-5: open-weight — Z.ai GLM 5; HF card + MIT LICENSE. No "Pure Open" claim on the card (like glm-5.1), so the conservative open-weight tier. Observed on opencode-go (bare id, evergreen z-ai/glm-5) — no serving-variant spellings yet.
     .{ .name = "glm-5", .label = "GLM 5", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/zai-org/GLM-5", "https://huggingface.co/zai-org/GLM-5/blob/main/LICENSE" } },
     // glm-5.3: open-weight — Z.ai GLM 5.3; LICENSE is a custom "GLM-5.3 License" (© 2026 Z.AI; not plain MIT, not SPDX → NOASSERTION).
-    // Observed on opencode-go (bare id).
-    // variations: AutoClaw's bundled-channel spelling (observed in the runtime config catalog and session records, 2026-09-06).
-    .{ .name = "glm-5.3", .label = "GLM 5.3", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3", "https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE" }, .variations = &.{"zaicoding_glm-5.3"} },
+    // Observed on opencode-go (bare id); OpenRouter's free-tier spelling is `z-ai/glm-5.3:free` (clears the evergreen top-100 tool-calling set, observed 2026-12-29).
+    // variations: AutoClaw's bundled-channel spelling (observed in the runtime config catalog and session records, 2026-09-06);
+    // `glm-latest:free` is OpenRouter's floating free alias redirected to z-ai/glm-5.3 (observed 2026-12-29 — folded here per DESIGN #13, move it when upstream repoints).
+    .{ .name = "glm-5.3", .label = "GLM 5.3", .openness = "open-weight", .license = "NOASSERTION", .sources = &.{ "https://huggingface.co/zai-org/GLM-5.3", "https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE" }, .variations = &.{ "zaicoding_glm-5.3", "glm-5.3:free", "glm-latest:free" } },
     // glm-5.3-flash: open-weight — Z.ai GLM 5.3 Flash; HF card + MIT LICENSE.
     // Observed on opencode-go (bare id).
     // variations: AutoClaw's channel spelling (also the app's configured imageModel; observed 2026-09-06).
@@ -402,8 +403,9 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "mimo-v2.6-flash", .label = "MiMo V2.6 Flash", .openness = "open-weight", .sources = &.{"https://opencode.ai/docs/zen"}, .open_training = "opt-out", .variations = &.{"mimo-v2.6-flash-free"} },
     // flint-40b: open-weight — Recursive's Flint 40B (39.8B total / ~2.5B active); the HF card and Apache-2.0 LICENSE confirm the downloadable weights.
     // The opencode zen free period trains: "Flint 40B Free: During its free period, collected data may be used to improve the model. Data is retained for 30 days." (https://opencode.ai/docs/zen) — the billing rule routes the escape (the paid spelling) to opt-out, like the MiMo-V2.5 Free exception (informational — the reciprocity conjunct consumes only the closed axis).
-    // variations: OpenCode Zen's current free id `flint-v1.1-free`, plus the historical `flint-40b-free` and OpenRouter `flint-v1.0` / `flint-v1.1` release spellings (same Flint 40B weights; tier spellings fold per DESIGN #13).
-    .{ .name = "flint-40b", .label = "Flint 40B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/RecursiveSI/flint", "https://huggingface.co/RecursiveSI/flint/blob/main/LICENSE", "https://opencode.ai/docs/zen" }, .open_training = "opt-out", .variations = &.{ "flint-40b-free", "flint-v1.0", "flint-v1.0:free", "recursive/flint-v1.0:free", "flint-v1.1", "flint-v1.1:free", "recursive/flint-v1.1:free" } },
+    // variations: OpenCode Zen's current free id `flint-v1.1-free`, plus the historical `flint-40b-free` and OpenRouter `flint-v1.0` / `flint-v1.1` release spellings (same Flint 40B weights; tier spellings fold per DESIGN #13);
+    // `flint-latest:free` is OpenRouter's floating free alias redirected to recursive/flint-v1.1 (observed 2026-12-29 — folded here per DESIGN #13, move it when upstream repoints).
+    .{ .name = "flint-40b", .label = "Flint 40B", .openness = "open-weight", .license = "Apache-2.0", .sources = &.{ "https://huggingface.co/RecursiveSI/flint", "https://huggingface.co/RecursiveSI/flint/blob/main/LICENSE", "https://opencode.ai/docs/zen" }, .open_training = "opt-out", .variations = &.{ "flint-40b-free", "flint-v1.0", "flint-v1.0:free", "recursive/flint-v1.0:free", "flint-v1.1", "flint-v1.1:free", "recursive/flint-v1.1:free", "flint-latest:free" } },
     // iceman: OpenCode Zen's stealth model (listed 2026-11-06); openness unverified → null (never-guess).
     // The zen docs name it a free-period exception that DOES train ("collected data is retained and used to improve the model") — the training is known, but the axis depends on the unverified openness, so the closed axis records NOASSERTION (the Big Pickle precedent).
     // variations: the served free ids `iceman-free` (Zen) and `iceman-contributor-free` (Go) fold here per DESIGN #13 (tier spellings are variations).
@@ -493,8 +495,9 @@ pub const rulesForModels = [_]ModelRule{
     // muse-ember-1.0 / muse-wonder-1.0: newer Muse families; openness/license unverified → null (never-guess).
     .{ .name = "muse-ember-1.0", .label = "Muse Ember 1.0", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"}, .variations = &.{"muse-ember"} },
     // muse-ember-1.1: openness/license unverified → null (never-guess), same posture as the 1.0 sibling.
-    // variations: OpenRouter's free-tier spelling `meta/muse-ember-1.1:free` (observed 2026-12-11 in a live Freehand session config; the namespace sheds in applyModel, the `:free` stamp folds here).
-    .{ .name = "muse-ember-1.1", .label = "Muse Ember 1.1", .openness = null, .sources = &.{"https://openrouter.ai/meta/muse-ember-1.1:free"}, .variations = &.{"muse-ember-1.1:free"} },
+    // variations: OpenRouter's free-tier spelling `meta/muse-ember-1.1:free` (observed 2026-12-11 in a live Freehand session config; the namespace sheds in applyModel, the `:free` stamp folds here);
+    // OpenCode Console's free id `muse-ember-1.1-free` (observed 2026-12-29) normalizes to the same slug, so the single variation covers both tier spellings.
+    .{ .name = "muse-ember-1.1", .label = "Muse Ember 1.1", .openness = null, .sources = &.{ "https://openrouter.ai/meta/muse-ember-1.1:free", "https://opencode.ai/docs/zen" }, .variations = &.{"muse-ember-1.1:free"} },
     .{ .name = "muse-wonder-1.0", .label = "Muse Wonder", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
     // step-5-preview: StepFun's preview tier; no public weights-license doc sourced → null (never-guess), not folded into step-3.7-flash.
     .{ .name = "step-5-preview", .label = "Step 5 Preview", .openness = null, .sources = &.{"https://opencode.ai/docs/zen"} },
@@ -580,6 +583,14 @@ pub const rulesForModels = [_]ModelRule{
     .{ .name = "lingdt-decision-fast-1.0", .label = "LingDT Decision Fast 1.0", .openness = "open-weight", .sources = &.{ "https://huggingface.co/antdigital-ai/LingDT-Decision-Fast-1.0", "https://openrouter.ai/antdigital/lingdt-decision-fast-1.0:free" }, .variations = &.{"lingdt-decision-fast"} },
     // jev-1.14: closed — TypeSafe AI's System One decision model (API-only, no public weights) → NONE; TypeSafe does not train on customer requests or responses.
     .{ .name = "jev-1.14", .label = "Jev 1.14", .openness = "closed", .license = "NONE", .closed_training = "never", .sources = &.{ "https://docs.typesafe.ai/models", "https://typesafe.ai/legal/privacy-policy" } },
+
+    // 2026-12-29 live free-catalog sweep — new OpenRouter free ids that clear the evergreen top-100 weekly tool-calling set.
+    // intellect-4: open-weight — Prime Intellect's INTELLECT-4 (284B total / 13B active MoE, post-trained from DeepSeek-V4-Flash-Base for long-horizon agentic work as a recursive language model); MIT weights on HF.
+    // variations: OpenRouter's free-tier spelling `intellect-4:free` folds here per DESIGN #13.
+    .{ .name = "intellect-4", .label = "INTELLECT-4", .openness = "open-weight", .license = "MIT", .sources = &.{ "https://huggingface.co/PrimeIntellect/INTELLECT-4", "https://huggingface.co/PrimeIntellect/INTELLECT-4/blob/main/LICENSE", "https://openrouter.ai/prime-intellect/intellect-4" }, .variations = &.{"intellect-4:free"} },
+    // toolcall: closed — ScaleDown's Constrained Decoding Model (CDM) that returns only schema-constrained tool calls; API-only, no public weights (OpenRouter marks is_open_weight false and supplies no HF repo) → NONE.
+    // variations: OpenRouter's free-tier spelling `toolcall:free` folds here per DESIGN #13.
+    .{ .name = "toolcall", .label = "Toolcall", .openness = "closed", .license = "NONE", .sources = &.{ "https://openrouter.ai/scaledown/toolcall", "https://docs.scaledown.ai/api-reference/toolcall-overview" }, .variations = &.{"toolcall:free"} },
 };
 
 /// one provider.
