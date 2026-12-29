@@ -328,9 +328,9 @@
       "cline-clinepass-glm53flash-linux": "harness unavailable — version probe failed",
       "cline-clinepass-kimik3-linux": "harness unavailable — version probe failed",
       "cline-clinepass-step37flash-linux": "harness unavailable — version probe failed",
-      "opencode-opencode-deepseekv41flash-darwin": "capture failed (exit 1); stderr \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n",
+      "cline-opencodego-subqsavant14-darwin": "capture failed (exit 1): stdout 6m[run_commands]\u001b[0m ls -la <project>/zig-out/bin/ 2>&1; pwd\n   \u001b[90m⎿ \u001b[0m\u001b[2mtotal 4192 drwxr-xr-x@ 4 balupton  staff      128 14 Dec 15:42 . drwxr-xr-x@ ...\u001b[0m\n; stderr \u001b[31merror:\u001b[0m Upstream request failed: [validation_error] Validation failed: input/4/output: must be string; input/4/output: must be array; input/4/output: must match a schema in anyOf\n",
       "opencode-opencode-glm53flash-darwin": "capture failed (exit 1); stderr \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n",
-      "opencode-opencode-mimov26flash-darwin": "capture failed (exit 1); stderr \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\n",
+      "cline-opencodego-reflectionbeam-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Model beam-free isn't included in OpenCode Go. See the models it includes at https://opencode.ai/console/go.\n",
       "kilo-ollamacloud-glm52-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> code · glm-5.2\r\n\u001b[0m\r\n\u001b[91m\u001b[1mError: \u001b[0mAdd usage credits or subscribe and save up to 66%: https://ollama.com/plans (ref: 6b05740f-f353-497b-a3a5-9a445c4a6c7f)\r\n",
       "opencode-clinepass-deepseekv4pro-windows": "capture failed (exit 1); stderr \u001b[0m\r\n> build · cline-pass/deepseek-v4-pro\r\n\u001b[91m\u001b[1mError: \u001b[0mError 403: the user is not subscribed to required model plan\r\n",
       "kimicode-openrouter-gemma426ba4b-windows": "capture failed (exit 1); stderr kimi version 2.6.3\nerror: failed to run prompt: provider.rate_limit: Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\nSee log: <home>/.kimi-code/logs/kimi-code.log\n",
@@ -355,9 +355,7 @@
       "cline-openrouter-gemma426ba4b-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Provider returned error\n",
       "cline-openrouter-gemma431b-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Provider returned error\n",
       "cline-openrouter-inkling2small-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m This request requires more credits, or fewer max_tokens. You requested up to 39321 tokens, but can only afford 2926. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account\n",
-      "cline-opencodego-iceman-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Every provider serving this model trains on request data. An owner or admin can turn on \"Allow paid endpoints that train on request data\" at https://opencode.ai/console/<workspace>/settings/privacy#training to use it.\n",
-      "cline-opencodego-reflectionbeam-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Model beam-free isn't included in OpenCode Go. See the models it includes at https://opencode.ai/console/go.\n",
-      "cline-opencodego-subqsavant14-darwin": "capture failed (exit 1): stdout 6m[run_commands]\u001b[0m ls -la <project>/zig-out/bin/ 2>&1; pwd\n   \u001b[90m⎿ \u001b[0m\u001b[2mtotal 4192 drwxr-xr-x@ 4 balupton  staff      128 14 Dec 15:42 . drwxr-xr-x@ ...\u001b[0m\n; stderr \u001b[31merror:\u001b[0m Upstream request failed: [validation_error] Validation failed: input/4/output: must be string; input/4/output: must be array; input/4/output: must match a schema in anyOf\n"
+      "cline-opencodego-iceman-darwin": "capture failed (exit 1); stderr \u001b[31merror:\u001b[0m Every provider serving this model trains on request data. An owner or admin can turn on \"Allow paid endpoints that train on request data\" at https://opencode.ai/console/<workspace>/settings/privacy#training to use it.\n"
     }
   },
   "invocations": {

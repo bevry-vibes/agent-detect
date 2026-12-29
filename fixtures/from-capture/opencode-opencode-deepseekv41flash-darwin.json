@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · DeepSeek V4.1 Flash <opencode-opencode-deepseekv41flash@local>",
     "found": {
       "platform_id": "darwin",
-      "harness_version": "2.6.7",
+      "harness_version": "2.5.1",
       "detectable": [
         "harness",
         "provider",
@@ -46,48 +46,16 @@
       ],
       "process_lineage": [
         {
-          "pid": 7791,
+          "pid": 43163,
           "name": "agent-detect-dev"
         },
         {
-          "pid": 7790,
+          "pid": 43162,
           "name": "bash"
         },
         {
-          "pid": 7775,
+          "pid": 36643,
           "name": "opencode-pty"
-        },
-        {
-          "pid": 7606,
-          "name": "opencode.exe"
-        },
-        {
-          "pid": 7599,
-          "name": "opencode.exe"
-        },
-        {
-          "pid": 3481,
-          "name": "pwsh"
-        },
-        {
-          "pid": 3480,
-          "name": "pwsh"
-        },
-        {
-          "pid": 984,
-          "name": "runner.worker"
-        },
-        {
-          "pid": 977,
-          "name": "runner.listener"
-        },
-        {
-          "pid": 961,
-          "name": "hosted-compute-agent"
-        },
-        {
-          "pid": 957,
-          "name": "bash"
         }
       ],
       "harness-urls": [
@@ -107,7 +75,7 @@
         {
           "dim": "harness",
           "source": "env",
-          "name": "OPENCODE_API_KEY",
+          "name": "OPENCODE",
           "value": "<redacted>"
         },
         {
@@ -138,8 +106,8 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1798369593,
-    "harness_version": "2.6.7",
+    "updated_at": 1798520739,
+    "harness_version": "2.5.1",
     "capture_kind": "programmatic",
     "prompt_invocation": [
       "opencode",

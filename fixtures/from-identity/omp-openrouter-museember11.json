@@ -51,7 +51,8 @@
         "https://openrouter.ai/terms"
       ],
       "model-urls": [
-        "https://openrouter.ai/meta/muse-ember-1.1:free"
+        "https://openrouter.ai/meta/muse-ember-1.1:free",
+        "https://opencode.ai/docs/zen"
       ],
       "scandal-urls": []
     },
@@ -95,7 +96,8 @@
           "code": "model-openness-unknown",
           "summary": "the Muse Ember 1.1 model's openness is unknown (its rule does not assert an openness)",
           "sources": [
-            "https://openrouter.ai/meta/muse-ember-1.1:free"
+            "https://openrouter.ai/meta/muse-ember-1.1:free",
+            "https://opencode.ai/docs/zen"
           ],
           "actions": [
             {
@@ -128,6 +130,6 @@
     ]
   },
   "meta": {
-    "updated_at": 1797227388
+    "updated_at": 1798520450
   }
 }

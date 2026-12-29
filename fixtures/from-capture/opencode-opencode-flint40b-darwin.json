@@ -10,7 +10,7 @@
       "harness_closed_training": "never",
       "harness_reciprocity_scandal": false,
       "harness_reciprocity": true,
-      "provider_label": "OpenCode Zen",
+      "provider_label": "OpenCode Console",
       "provider_name": "opencode",
       "provider_id": "opencode",
       "provider_closed_training": "never",
@@ -24,7 +24,7 @@
       "model_openness": "open-weight",
       "model_open_training": "opt-out",
       "model_closed_training": null,
-      "model_license": null,
+      "model_license": "Apache-2.0",
       "model_reciprocity": true,
       "agent_id": "opencode-opencode-flint40b",
       "reciprocal": true
@@ -33,7 +33,7 @@
     "trailer assisted-by": "Assisted-by: OpenCode · Flint 40B <opencode-opencode-flint40b@local>",
     "found": {
       "platform_id": "darwin",
-      "harness_version": "2.2.5",
+      "harness_version": "2.5.1",
       "detectable": [
         "harness",
         "provider",
@@ -46,24 +46,16 @@
       ],
       "process_lineage": [
         {
-          "pid": 46788,
+          "pid": 44178,
           "name": "agent-detect-dev"
         },
         {
-          "pid": 6775,
-          "name": "opencode"
-        },
-        {
-          "pid": 6759,
-          "name": "opencode"
-        },
-        {
-          "pid": 2020,
+          "pid": 44177,
           "name": "bash"
         },
         {
-          "pid": 2012,
-          "name": "sshd-session"
+          "pid": 36643,
+          "name": "opencode-pty"
         }
       ],
       "harness-urls": [
@@ -74,15 +66,17 @@
         "https://opencode.ai/docs/zen"
       ],
       "model-urls": [
+        "https://huggingface.co/RecursiveSI/flint",
+        "https://huggingface.co/RecursiveSI/flint/blob/main/LICENSE",
         "https://opencode.ai/docs/zen"
       ],
       "scandal-urls": [],
       "evidence": [
         {
           "dim": "harness",
-          "source": "lineage",
-          "name": "opencode",
-          "value": "opencode"
+          "source": "env",
+          "name": "OPENCODE",
+          "value": "<redacted>"
         },
         {
           "dim": "provider",
@@ -96,7 +90,7 @@
           "source": "session",
           "name": "<home>/.local/share/opencode/opencode.db",
           "field": "session.model.id",
-          "value": "flint-40b-free"
+          "value": "flint-v1.1-free"
         }
       ]
     },
@@ -112,13 +106,14 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1793595629,
-    "harness_version": "2.2.5",
+    "updated_at": 1798520808,
+    "harness_version": "2.5.1",
+    "capture_kind": "programmatic",
     "prompt_invocation": [
       "opencode",
       "run",
       "--model",
-      "opencode/flint-40b-free",
+      "opencode/flint-v1.1-free",
       "<prompt>"
     ],
     "version_invocation": [
