@@ -25,7 +25,7 @@ The released binary cannot accidentally include dev code paths.
 
 The split is about **code**, not portability: the `fixtures` workflow is cross-platform.
 The state store is the local `fixtures/index.json` (read/written with Zig-native file locks — no external tools), so `fixtures` runs anywhere the released binary does.
-`zig build dist` emits only the released binary — no dev variants are produced.
+`zig build dist` emits only the released binary — no dev variants are produced. The default native `zig build` install also links the installed released binary into `XDG_BIN_HOME` (else `~/.local/bin`; Windows `%USERPROFILE%\.local\bin`) only when no entry exists there, so an existing Homebrew or other install is never replaced.
 
 ### no `argv` capture (token + path leak)
 

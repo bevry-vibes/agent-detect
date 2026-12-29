@@ -17,6 +17,14 @@ const targets = [_]struct { name: []const u8, query: std.Target.Query }{
     .{ .name = "macos-aarch64", .query = .{ .cpu_arch = .aarch64, .os_tag = .macos } },
 };
 
+fn buildRootPath(b: *std.Build, sub_path: []const u8) []const u8 {
+    const a = b.allocator;
+    if (b.root.root_dir.path) |root| return std.fs.path.join(a, &.{ root, sub_path }) catch @panic("OOM");
+    var buf: [std.fs.max_path_bytes]u8 = undefined;
+    const n = std.Io.Dir.cwd().realPath(b.graph.io, &buf) catch @panic("could not resolve the current directory");
+    return std.fs.path.join(a, &.{ buf[0..n], sub_path }) catch @panic("OOM");
+}
+
 pub fn build(b: *std.Build) void {
     const optimize = b.option(std.builtin.OptimizeMode, "optimize", "optimization mode") orelse .small;
 
@@ -53,7 +61,29 @@ pub fn build(b: *std.Build) void {
         }),
     });
     native_exe.root_module.addImport("build_options", build_options.createModule());
-    b.installArtifact(native_exe);
+    const native_install = b.addInstallArtifact(native_exe, .{});
+    b.getInstallStep().dependOn(&native_install.step);
+
+    // Default native install: link the installed binary into the developer's bin directory
+    // (XDG_BIN_HOME, else ~/.local/bin) when no entry exists there. Never runs for cross-target
+    // builds, tests, dist, or the dev step.
+    if (native_target.query.isNative()) {
+        const symlink_helper = b.addExecutable(.{
+            .name = "local-bin-symlink",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("scripts/local-bin-symlink.zig"),
+                .target = b.graph.host,
+                .optimize = .small,
+                .strip = true,
+            }),
+        });
+        const exe_name = if (native_target.result.os.tag == .windows) "agent-detect.exe" else "agent-detect";
+        const link_step = b.addRunArtifact(symlink_helper);
+        link_step.has_side_effects = true;
+        link_step.addArg(buildRootPath(b, b.fmt("zig-out/bin/{s}", .{exe_name})));
+        link_step.step.dependOn(&native_install.step);
+        b.getInstallStep().dependOn(&link_step.step);
+    }
 
     // `zig build dev` — builds the maintainer-only dev binary. Same source as the released binary, but the dev-only `fixtures` namespace
     // and the RecipesForFixtures table are linked in. The released binary is unaffected (built with dev=false).

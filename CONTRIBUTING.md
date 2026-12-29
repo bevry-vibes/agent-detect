@@ -240,6 +240,8 @@ Harness catalog commands drift between versions — verify each harness's discov
 Build commands below use `./scripts/zig` on Unix; on Windows use `pwsh scripts/zig.ps1` (or `scripts\zig.cmd`) with the same arguments.
 The wrapper installs the `minimum_zig_version` toolchain into the gitignored `vendor/zig/` on first use and always runs that copy, so local builds and CI share one compiler.
 
+The default native `./scripts/zig build` also links the installed released binary into the developer's bin directory: `XDG_BIN_HOME` when set and non-empty, otherwise `~/.local/bin` on Unix or `%USERPROFILE%\.local\bin` on Windows. It creates the directory when needed and never overwrites an existing entry (a regular file, directory, symlink, or dangling symlink): an existing installed `agent-detect` — from Homebrew or any other installer — keeps precedence, and the local link is skipped. To use the local build instead, remove that entry or point `XDG_BIN_HOME` at a directory earlier on `PATH`. `zig build test`, `zig build dist`, cross-target builds (`-Dtarget=...`), and `zig build dev` do not touch this directory; Windows users without Developer Mode or administrator rights get a warning naming the `mklink` command instead of a failed build. `./scripts/test-local-bin-symlink.sh` covers these cases.
+
 The maintainer probes the free combos + the MiniMax subscription:
 
 ```sh

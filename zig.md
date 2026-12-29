@@ -6,7 +6,7 @@ Local application of the bevry-vibes skills [zig.md](https://github.com/bevry-vi
 
 ### Build / test loop
 
-- `./scripts/zig build` — released binary (`zig-out/bin/agent-detect`, `dev=false`).
+- `./scripts/zig build` — released binary (`zig-out/bin/agent-detect`, `dev=false`). The default native install also links `zig-out/bin/agent-detect` into `XDG_BIN_HOME` (else `~/.local/bin`; Windows `%USERPROFILE%\.local\bin`) when nothing exists at the destination; an existing Homebrew or other install keeps precedence. `./scripts/test-local-bin-symlink.sh` covers creation, preservation, fallback, and non-native/test/dist/dev no-ops.
 - `./scripts/zig build dev` — maintainer binary (`zig-out/bin/agent-detect-dev`, `dev=true`, `fixtures` namespace + `raw` action).
 - `./scripts/zig build test` — runs every `src/*_test.zig` / `src/*test*.zig` file listed in `build.zig`.
 - The wrapper reads `minimum_zig_version` from `build.zig.zon`, installs that exact compiler into the gitignored `vendor/zig/<version>/<platform>/` on first use, and reuses it on every run. Never call the host `zig` directly; `./scripts/zig --check` prints the resolved version and path. Windows uses `pwsh scripts/zig.ps1` or `scripts\zig.cmd`.
