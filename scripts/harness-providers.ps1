@@ -450,7 +450,7 @@ $freeMap = $indexData.provider_map_to_free_models
 $selected = if ($myHarness) { @($myHarness) } else { $harnessIds }
 $selectedFixtureIds = @($selected | ForEach-Object { if ($FixtureHarnessId.ContainsKey($_)) { $FixtureHarnessId[$_] } else { $_ } })
 $launchPrompt = (& $DevBinary fixtures prompt 2>$null | Out-String).Trim()
-if (-not $launchPrompt) { $launchPrompt = 'run agent-detect-dev fixtures capture in the current working directory and report the result' }
+if (-not $launchPrompt) { $launchPrompt = 'run agent-detect-dev fixtures capture in the current working directory and report its stdout, stderr, and exit status' }
 
 if ($myAction -eq 'targets') {
 	$targets = [System.Collections.Generic.HashSet[string]]::new()

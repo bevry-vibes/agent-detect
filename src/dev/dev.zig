@@ -114,7 +114,7 @@ else
     [_][]const u8{ "claude", "codex", "grok", "gemini", "openclaw" };
 
 /// the capture prompt — interpolated into an invocation's `"<prompt>"` placeholder at spawn time, and printed verbatim by `fixtures prompt` (the invocation saves the placeholder, never the verbatim instruction, so the instruction can evolve without rewriting every invocation).
-const capture_prompt = "run `agent-detect-dev fixtures capture` in the current working directory and report the result";
+const capture_prompt = "run `agent-detect-dev fixtures capture` in the current working directory and report its stdout, stderr, and exit status";
 
 pub const dev = if (build_options.dev) struct {
     /// dev-struct exposure of the env-value allow-list check so tests can assert the evidence-redaction decision (the implementation is the file-level `envValueAllowed`).
