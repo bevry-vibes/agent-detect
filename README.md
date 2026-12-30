@@ -44,6 +44,15 @@ scoop bucket add bevry https://github.com/bevry-vibes/scoop-bucket
 scoop install bevry/agent-detect
 ```
 
+**Homebrew (macOS Apple silicon and Linux).** Install with [Homebrew](https://brew.sh/); the formula includes the macOS arm64 and Linux x86_64/arm64 assets and installs `sqlite` as a dependency for live session-store detection:
+
+```sh
+brew trust bevry-vibes/tap
+brew install bevry-vibes/tap/agent-detect
+```
+
+Homebrew requires non-official taps to be trusted before loading their formulae, and installing only the fully qualified formula does not trust its dependencies; trust the tap first as shown. The formula supports Apple silicon macOS (macOS 15 Sequoia or newer) and Linux on x86_64 and arm64 via [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) (Tier 1: Ubuntu 24.04 or newer, glibc 2.39 or newer). Intel macOS is not supported by the tap; use the raw `agent-detect-macos-x86_64` binary above. The wrapper adds Homebrew's keg-only `sqlite` to `PATH` for live session-store detection.
+
 **Optional dependencies.** The binary has no required runtime dependencies.
 Live detection inside some harnesses (Kilo Code, OpenCode, GitHub Copilot CLI, Crush, Hermes, MiniMax Code) reads that harness's local session store via the `sqlite3` CLI; when it is absent from `PATH` there, `identify`/`trailer`/`check-reciprocal` exit `6` (incomplete environment preventing run) instead of guessing — every other code path never spawns it, so a store-less environment needs nothing else installed.
 Zed is the exception: its `settings.json` resolves the pair, so it never needs `sqlite3`.
