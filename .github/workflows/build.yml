@@ -69,8 +69,7 @@ jobs:
           ZIG: zig
         run: ./scripts/test-local-bin-symlink.sh
 
-  # Pushing a calver-shaped tag
- (`<year>.<month>.<day>-<revision>`) publishes the release and marks it `latest` (`releases/latest/download/<asset>` resolves there), with the annotated tag's message as the body.
+  # Pushing a calver-shaped tag (`<year>.<month>.<day>-<revision>`) publishes the release and marks it `latest` (`releases/latest/download/<asset>` resolves there), with the annotated tag's message as the body.
   # The tag name matches the version embedded in `build.zig.zon` exactly (no `v` prefix).
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
