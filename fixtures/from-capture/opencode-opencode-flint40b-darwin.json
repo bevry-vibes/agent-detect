@@ -46,12 +46,8 @@
       ],
       "process_lineage": [
         {
-          "pid": 44178,
+          "pid": 53826,
           "name": "agent-detect-dev"
-        },
-        {
-          "pid": 44177,
-          "name": "bash"
         },
         {
           "pid": 36643,
@@ -106,7 +102,7 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1798520808,
+    "updated_at": 1798685983,
     "harness_version": "2.5.1",
     "capture_kind": "programmatic",
     "prompt_invocation": [

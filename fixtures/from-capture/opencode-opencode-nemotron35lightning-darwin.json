@@ -46,7 +46,7 @@
       ],
       "process_lineage": [
         {
-          "pid": 57985,
+          "pid": 54215,
           "name": "agent-detect-dev"
         },
         {
@@ -101,7 +101,7 @@
     "check-reciprocal": "is reciprocal"
   },
   "meta": {
-    "updated_at": 1798521341,
+    "updated_at": 1798686074,
     "harness_version": "2.5.1",
     "capture_kind": "programmatic",
     "prompt_invocation": [
