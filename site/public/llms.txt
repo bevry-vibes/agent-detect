@@ -40,6 +40,18 @@ header wordmark or the page's "back to results" button returns to the registry w
 position restored. All navigation uses the HTML5 history API
 (pushState/replaceState/popstate).
 
+## browser search engine
+
+The site publishes an OpenSearch description at https://agent-detect.bevry.me/opensearch.xml and links it from the page with
+`<link rel="search" type="application/opensearchdescription+xml" title="agent-detect" href="/opensearch.xml">`. Chrome, Edge, and Firefox can discover it when the site is visited. The page also includes schema.org `WebSite` and `SearchAction` JSON-LD.
+
+Manual setup (Chrome or Edge Site Search, Kagi-style):
+- Name: `agent-detect`
+- Shortcut: `ad`
+- URL with %s in place of query: `https://agent-detect.bevry.me/?search=%s`
+
+The alias `https://agent-detect.bevry.me/search?search=...` (or `?q=...`) redirects to `/?search=...`, which opens the registry with that free-text search filled.
+
 ## endpoints
 
 - `/` — the app (hero, filters, results table, result pages, the #registry section)

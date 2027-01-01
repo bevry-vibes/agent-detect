@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
+	<ShortName>agent-detect</ShortName>
+	<Description>Search agent-detect's harness, provider, model, and fixture-verified agent registry by name, id, alias, or email.</Description>
+	<InputEncoding>UTF-8</InputEncoding>
+	<Image width="64" height="64" type="image/png">https://agent-detect.bevry.me/favicon-64.png</Image>
+	<Url type="text/html" method="get" template="https://agent-detect.bevry.me/?search={searchTerms}"/>
+	<Url type="text/html" method="get" template="https://agent-detect.bevry.me/search?search={searchTerms}" rel="self"/>
+	<moz:SearchForm>https://agent-detect.bevry.me/</moz:SearchForm>
+	<Query role="example" searchTerms="opencode"/>
+	<Query role="example" searchTerms="deepseek"/>
+	<Developer>Benjamin Lupton</Developer>
+	<Website>https://agent-detect.bevry.me/</Website>
+	<Tags>agents harness provider model registry reciprocal</Tags>
+	<SyndicationRight>open</SyndicationRight>
+	<AdultContent>false</AdultContent>
+	<Language>en</Language>
+</OpenSearchDescription>

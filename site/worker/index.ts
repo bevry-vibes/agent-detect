@@ -438,6 +438,26 @@ export default {
       return json({ error: "method not allowed" }, 405);
     }
 
+    // Browser search engine support: /search?search=... (or ?q=...) redirects to the SPA search view.
+    if (url.pathname === "/search" || url.pathname === "/search/") {
+      const target = new URL("/", `https://${CANONICAL_HOST}`);
+      const term = url.searchParams.get("search") ?? url.searchParams.get("q");
+      if (term !== null) target.searchParams.set("search", term);
+      return new Response(null, { status: 302, headers: { location: target.toString(), "cache-control": "no-store" } });
+    }
+
+    if (url.pathname === "/opensearch.xml") {
+      const asset = await env.ASSETS.fetch(new URL("/opensearch.xml", url.origin));
+      return new Response(asset.body, {
+        status: asset.status,
+        headers: {
+          "content-type": "application/opensearchdescription+xml; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
+
     if (url.pathname === "/index.json") return await handleIndex(request, env);
 
     const entityJson = url.pathname.match(/^\/(agent|harness|provider|model)\/([^/]+)\.json$/);

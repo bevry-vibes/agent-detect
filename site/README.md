@@ -2,6 +2,16 @@
 
 The browsable registry at `agent-detect.bevry.me` — a shadcn/ui-style SPA plus a small JSON API. The `agent-detect.bevry.workers.dev` hostname and the `agentdetect.bevry.me` typo 308-redirect to the canonical domain. **Its own deployment; not part of the zig binary.** It consumes the repo's committed rule tables, the index file (`fixtures/index-data.json`, copied verbatim), and the from-identity channel as data and never forks them. The site shows declared identifications only — the from-capture channel stays maintainer-side and never renders.
 
+## browser search engine
+
+The site publishes an [OpenSearch description](https://agent-detect.bevry.me/opensearch.xml) and links it from `index.html` with `<link rel="search" type="application/opensearchdescription+xml" title="agent-detect" href="/opensearch.xml">`, so Chrome, Edge, and Firefox can discover it when the site is visited. `index.html` also includes schema.org `WebSite` and `SearchAction` JSON-LD, and the Worker redirects `/search?search=...` (or `?q=...`) to `/?search=...`.
+
+Manual setup for browser site-search settings:
+
+- Name: `agent-detect`
+- Shortcut: `ad`
+- URL with `%s` in place of query: `https://agent-detect.bevry.me/?search=%s`
+
 ## stack
 
 - **Deno** — toolchain + task runner (`deno.json`) and the data pipeline (`tools/build_data.ts`).
