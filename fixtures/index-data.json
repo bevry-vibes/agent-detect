@@ -22,6 +22,25 @@
       ]
     },
     {
+      "label": "Claude Code",
+      "short_title": null,
+      "name": "claude-code",
+      "id": "claudecode",
+      "license": "NONE",
+      "open_training": null,
+      "closed_training": "opt-out",
+      "reciprocity_scandal": false,
+      "variations": [],
+      "providers": [
+        "anthropic"
+      ],
+      "models": [
+        "claudeopus55",
+        "claudeopus56",
+        "claudesonnet4"
+      ]
+    },
+    {
       "label": "Cline",
       "short_title": null,
       "name": "cline",
@@ -325,6 +344,8 @@
         "claudefable5",
         "claudeopus4",
         "claudeopus5",
+        "claudeopus55",
+        "claudeopus56",
         "claudesonnet4",
         "claudesonnet5",
         "copilotfusion",
@@ -574,6 +595,7 @@
         "claudeopus4",
         "claudeopus5",
         "claudeopus55",
+        "claudeopus56",
         "claudesonnet4",
         "claudesonnet5",
         "claudesonnet55",
@@ -760,6 +782,8 @@
         "claudefable5",
         "claudeopus4",
         "claudeopus5",
+        "claudeopus55",
+        "claudeopus56",
         "claudesonnet4",
         "claudesonnet5",
         "commanda",
@@ -1336,6 +1360,8 @@
         "claudehaiku55",
         "claudeopus4",
         "claudeopus5",
+        "claudeopus55",
+        "claudeopus56",
         "claudesonnet4",
         "claudesonnet5",
         "deepseekr1",
@@ -1680,9 +1706,12 @@
       "reciprocity_scandal": true,
       "variations": [],
       "models": [
+        "claudeopus55",
+        "claudeopus56",
         "claudesonnet4"
       ],
       "harnesses": [
+        "claudecode",
         "freehand",
         "hermes",
         "kilo",
@@ -3527,12 +3556,38 @@
       "closed_training": null,
       "variations": [],
       "providers": [
+        "anthropic",
         "nous",
         "opencode"
       ],
       "harnesses": [
+        "claudecode",
+        "freehand",
         "hermes",
-        "opencode"
+        "kilo",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "label": "Claude Opus 5.6",
+      "short_title": null,
+      "name": "claude-opus-5-6",
+      "id": "claudeopus56",
+      "openness": "closed",
+      "license": null,
+      "open_training": null,
+      "closed_training": null,
+      "variations": [],
+      "providers": [
+        "anthropic"
+      ],
+      "harnesses": [
+        "claudecode",
+        "freehand",
+        "hermes",
+        "kilo",
+        "pi"
       ]
     },
     {
@@ -3554,6 +3609,7 @@
         "vercel"
       ],
       "harnesses": [
+        "claudecode",
         "cline",
         "freehand",
         "goose",
@@ -8709,6 +8765,22 @@
       "platforms": [],
       "reciprocal": false
     },
+    "claudecode-anthropic-claudeopus55": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "claudecode-anthropic-claudeopus56": {
+      "platforms": [
+        "darwin"
+      ],
+      "reciprocal": false
+    },
+    "claudecode-anthropic-claudesonnet4": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "cline-cerebras-gemma431b": {
       "platforms": [],
       "reciprocal": true
@@ -9851,6 +9923,10 @@
       "platforms": [],
       "reciprocal": true
     },
+    "freehand-anthropic-claudeopus56": {
+      "platforms": [],
+      "reciprocal": false
+    },
     "freehand-anthropic-claudesonnet4": {
       "platforms": [],
       "reciprocal": false
@@ -10720,6 +10796,14 @@
     "hermes-amazonbedrock-deepseekv32": {
       "platforms": [],
       "reciprocal": true
+    },
+    "hermes-anthropic-claudeopus55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "hermes-anthropic-claudeopus56": {
+      "platforms": [],
+      "reciprocal": false
     },
     "hermes-anthropic-claudesonnet4": {
       "platforms": [],
@@ -13190,6 +13274,14 @@
       "reciprocal": true
     },
     "hermes-zai-glm52": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-anthropic-claudeopus55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "kilo-anthropic-claudeopus56": {
       "platforms": [],
       "reciprocal": false
     },
@@ -16635,6 +16727,14 @@
       "reciprocal": false
     },
     "opencode-qwencloud-deepseekv41flash": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-anthropic-claudeopus55": {
+      "platforms": [],
+      "reciprocal": false
+    },
+    "pi-anthropic-claudeopus56": {
       "platforms": [],
       "reciprocal": false
     },

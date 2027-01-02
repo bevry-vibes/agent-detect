@@ -474,6 +474,8 @@ pub const rulesForModels = [_]ModelRule{
     // claude-* 5.5 refresh: closed — Anthropic API-only, no weights (same source set as claude-sonnet-5).
     .{ .name = "claude-haiku-5-5", .label = "Claude Haiku 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/haiku", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-sonnet-5-5", .label = "Claude Sonnet 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/sonnet", "https://docs.anthropic.com/en/docs/about-claude/models" } },
+    // claude-opus-5-6: closed. API-only, no weights. Observed in a live Claude Code session on 2026-12-27.
+    .{ .name = "claude-opus-5-6", .label = "Claude Opus 5.6", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-opus-5-5", .label = "Claude Opus 5.5", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude/opus", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     .{ .name = "claude-fable-5-2", .label = "Claude Fable 5.2", .openness = "closed", .sources = &.{ "https://www.anthropic.com/claude", "https://docs.anthropic.com/en/docs/about-claude/models" } },
     // gpt-6 / 6.1 / 6.2 line: closed — OpenAI API-only, no weights (same source set as gpt-4o).
@@ -913,7 +915,10 @@ const codewhale_env = [_][]const u8{ "CODEWHALE_HOME", "CODEWHALE_CONFIG_PATH", 
 const minimax_code_env = [_][]const u8{ "MINIMAX_DATA_DIR", "MAVIS_DATA_DIR", "MCODE_DISABLE_TELEMETRY" };
 const vibe_env = [_][]const u8{ "VIBE_API_KEY", "VIBE_ACTIVE_MODEL", "VIBE_ACTIVE_PROVIDER" };
 const cursor_env = [_][]const u8{ "CURSOR_API_KEY", "CURSOR_API_ENDPOINT", "CURSOR_MODEL" };
-const copilot_env = [_][]const u8{ "COPILOT_ALLOW_ALL", "COPILOT_MODEL" };
+// copilot: the CLI sets COPILOT_CLI in every shell command it runs (observed 2026-12-27 on 1.0.129).
+// core.zig checks the ancestry before it accepts COPILOT_CLI, because a child agent inherits it too.
+// It is last, so existing captures keep their first-match evidence claim.
+const copilot_env = [_][]const u8{ "COPILOT_ALLOW_ALL", "COPILOT_MODEL", "COPILOT_CLI" };
 const copilot_app_env = [_][]const u8{"COPILOT_AGENT_SESSION_ID"};
 // Hermes Agent — exported by every hermes CLI/desktop session (`_advertise_agent_env`, hermes_cli/main.py).
 // HERMES_PROFILE names the active profile (present only when a non-default profile runs); its value is the profile name, not a secret.
@@ -925,6 +930,8 @@ const autoclaw_env = [_][]const u8{ "AUTOCLAW_MODEL_BROKER_OPENAI_BASE_URL", "AU
 // Zed desktop editor — its integrated terminal exports ZED_TERM (the terminal marker) and ZED_ENVIRONMENT (the shell's environment kind, e.g. `worktree-shell`; observed 2026-11-11).
 // TERM_PROGRAM=zed is deliberately NOT a marker: every terminal emulator sets TERM_PROGRAM, so presence alone cannot identify this harness (the same reasoning as AI_AGENT for hermes).
 const zed_env = [_][]const u8{ "ZED_TERM", "ZED_ENVIRONMENT" };
+// Claude Code exports both to every child process (observed in a desktop session: CLAUDECODE=1, CLAUDE_CODE_ENTRYPOINT=claude-desktop).
+const claude_code_env = [_][]const u8{ "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT" };
 // Freehand — the runtime writes FREEHAND_SESSION=<session dir> into every bash tool's env (runtime/agent.py tool_bash) and both
 // variables are in shellenv CORE_ENV, so they reach every child process of a session even under a "core" shell-environment policy.
 // Values are local paths (not secrets) but stay unallowlisted: the raw block records presence, not the path.
@@ -1081,6 +1088,14 @@ pub const rulesForHarnesses = [_]HarnessRule{
         &[_][]const u8{ "autoclaw", "autoclaw.exe" }
     else
         &[_][]const u8{"autoclaw"} },
+    // claude-code: NONE. The repo's LICENSE.md is "All rights reserved", with use under Anthropic's Commercial Terms.
+    // Training: closed opt-out. Consumer accounts (Free, Pro, Max, Ultra) train their Claude Code sessions while the privacy setting is on; commercial accounts never train. Anthropic serves no open models, so the open axis stays null.
+    // Not scandal-flagged: research/scandals.md attaches Anthropic's findings to the model maker, and the anthropic provider rule carries them.
+    // Declared after the CLI harnesses, because CLAUDECODE reaches every agent started from Claude Code, and before zed and github-copilot, because their markers reach a claude started in their terminals.
+    .{ .name = "claude-code", .label = "Claude Code", .license = "NONE", .license_sources = &.{ "https://github.com/anthropics/claude-code", "https://github.com/anthropics/claude-code/blob/main/LICENSE.md" }, .closed_training = "opt-out", .training_sources = &.{ "https://code.claude.com/docs/en/data-usage", "https://www.anthropic.com/news/updates-to-our-consumer-terms" }, .closed_setting_hint = "turn off model training at claude.ai/settings/data-privacy-controls (consumer plans; commercial plans never train)", .env_markers = &claude_code_env, .binary_names = if (builtin.os.tag == .windows)
+        &[_][]const u8{ "claude", "claude.exe" }
+    else
+        &[_][]const u8{"claude"} },
     // zed: GPL-3.0-or-later — https://github.com/zed-industries/zed ships the editor primarily under GPL-3.0-or-later ("Zed source code is licensed primarily under GPL-3.0-or-later, with Apache-2.0 components where marked": LICENSE-GPL + LICENSE-APACHE at the repo root).
     // training: opt-in/opt-in — Zed's AI Privacy page: "Zed does not retain your prompts or code context by default … Zed only retains AI data when you explicitly share feedback or opt in to training data collection"
     // (feedback sends a conversation thread for review; edit-prediction training data is collected only when the user opts in); requests made with a provider API key are handled under that provider's terms (the provider dim).
@@ -1148,6 +1163,9 @@ const env_value_allowlist = [_][]const u8{
     // Zed markers — fixed non-secret terminal/environment facts.
     "ZED_TERM",
     "ZED_ENVIRONMENT",
+    // Claude Code markers and provider switches: flags and the entrypoint name. ANTHROPIC_BASE_URL stays redacted.
+    "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",
 };
 
 pub fn envValueAllowed(name: []const u8) bool {

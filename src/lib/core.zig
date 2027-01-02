@@ -4939,6 +4939,247 @@ pub fn resolveRecipe(a: std.mem.Allocator, h: []const u8, p: []const u8, m: []co
     return d;
 }
 
+/// the model of the newest main-thread reply in a Claude Code transcript.
+/// Subagent replies carry `isSidechain: true`, and `<synthetic>` marks records Claude Code writes itself, so both are skipped.
+pub fn claudeCodeLastModel(a: std.mem.Allocator, data: []const u8) ?[]const u8 {
+    var lines = std.mem.splitBackwardsScalar(u8, data, '\n');
+    while (lines.next()) |line| {
+        const trimmed = std.mem.trim(u8, line, " \t\r");
+        if (std.mem.indexOf(u8, trimmed, "\"assistant\"") == null) continue;
+        const parsed = std.json.parseFromSliceLeaky(std.json.Value, a, trimmed, .{}) catch continue;
+        if (parsed != .object) continue;
+        const o = parsed.object;
+        if (!std.mem.eql(u8, jstr(o, "type") orelse "", "assistant")) continue;
+        if (o.get("isSidechain")) |s| {
+            if (s == .bool and s.bool) continue;
+        }
+        const msg = o.get("message") orelse continue;
+        if (msg != .object) continue;
+        const model = jstr(msg.object, "model") orelse continue;
+        if (model.len == 0 or std.mem.eql(u8, model, "<synthetic>")) continue;
+        return a.dupe(u8, model) catch null;
+    }
+    return null;
+}
+
+/// fold the API id a transcript records onto the undated rule name.
+/// Claude Code stores the raw API id: Anthropic dates most ids (`claude-sonnet-4-20250514`), Vertex stamps them (`claude-sonnet-4-5@20250929`),
+/// and Bedrock prepends the vendor/region and appends the model version (`us.anthropic.claude-sonnet-4-20250514-v1:0`).
+/// This is Claude-scoped: other providers' release stamps are folded as rule variations per DESIGN #13.
+fn claudeModelRuleName(a: std.mem.Allocator, raw: []const u8) []const u8 {
+    var name = raw;
+    name = stripClaudeVersionSuffix(name);
+    name = stripClaudeDateSuffix(name);
+    if (std.mem.indexOf(u8, name, "anthropic.")) |i| name = name[i + "anthropic.".len ..];
+    name = stripClaudeDateSuffix(name);
+    return a.dupe(u8, name) catch raw;
+}
+
+/// `-v<digits>:<digits>` (Bedrock's model version suffix).
+fn stripClaudeVersionSuffix(name: []const u8) []const u8 {
+    var end = name.len;
+    while (end > 0 and std.ascii.isDigit(name[end - 1])) end -= 1;
+    if (end == name.len or end == 0 or name[end - 1] != ':') return name;
+    const colon = end - 1;
+    var digits = colon;
+    while (digits > 0 and std.ascii.isDigit(name[digits - 1])) digits -= 1;
+    if (digits == colon or digits < 2) return name;
+    if (name[digits - 2] != '-' or name[digits - 1] != 'v') return name;
+    return name[0 .. digits - 2];
+}
+
+/// a trailing `-YYYYMMDD` (Anthropic) or `@YYYYMMDD` (Vertex) release stamp.
+fn stripClaudeDateSuffix(name: []const u8) []const u8 {
+    if (name.len <= 9) return name;
+    const sep = name[name.len - 9];
+    if (sep != '-' and sep != '@') return name;
+    for (name[name.len - 8 ..]) |c| {
+        if (!std.ascii.isDigit(c)) return name;
+    }
+    return name[0 .. name.len - 9];
+}
+
+/// read a transcript from its tail, widening the window until it holds a model record or the whole file.
+fn claudeCodeTranscriptModel(a: std.mem.Allocator, io: std.Io, path: []const u8) ?[]const u8 {
+    var file = std.Io.Dir.cwd().openFile(io, path, .{}) catch return null;
+    defer file.close(io);
+    var read_buf: [4096]u8 = undefined;
+    var file_reader = file.reader(io, &read_buf);
+    const size = file_reader.getSize() catch return null;
+    var window: u64 = @min(size, 1 << 18);
+    while (true) {
+        file_reader.seekTo(size - window) catch return null;
+        // the limit must exceed the bytes that remain, or the read fails with StreamTooLong
+        const data = file_reader.interface.allocRemaining(a, .limited64(window + 1)) catch return null;
+        const view = if (window >= size) data else if (std.mem.indexOfScalar(u8, data, '\n')) |nl| data[nl + 1 ..] else data[data.len..];
+        if (claudeCodeLastModel(a, view)) |m| return m;
+        if (window >= size or window >= (1 << 26)) return null;
+        window = @min(size, window * 2);
+    }
+}
+
+/// Claude Code's project folder name for a directory. Observed: `/` and `.` become `-`. This maps every other non-alphanumeric byte the same way.
+fn claudeCodeProjectName(a: std.mem.Allocator, dir: []const u8) ![]const u8 {
+    const out = try a.dupe(u8, dir);
+    for (out) |*c| {
+        if (!std.ascii.isAlphanumeric(c.*)) c.* = '-';
+    }
+    return out;
+}
+
+/// the host of a URL, without scheme, credentials, port, or path.
+fn urlHost(url: []const u8) []const u8 {
+    var rest = url;
+    if (std.mem.indexOf(u8, rest, "://")) |i| rest = rest[i + 3 ..];
+    if (std.mem.indexOfAny(u8, rest, "/?#")) |i| rest = rest[0..i];
+    if (std.mem.lastIndexOfScalar(u8, rest, '@')) |i| rest = rest[i + 1 ..];
+    if (std.mem.indexOfScalar(u8, rest, ':')) |i| rest = rest[0..i];
+    return rest;
+}
+
+fn claudeCodeFlagOn(env: *const std.process.Environ.Map, name: []const u8) bool {
+    const v = env.get(name) orelse return false;
+    return v.len > 0 and !std.mem.eql(u8, v, "0") and !std.ascii.eqlIgnoreCase(v, "false");
+}
+
+/// the session transcript: `<config>/projects/<project>/<session id>.jsonl`, found by the session id because the agent's cwd may have left the session's project.
+/// Without a session id, the newest transcript in the cwd's project folder.
+/// A session id that has no transcript yet resolves nothing: the newest file in the folder can belong to a different session.
+fn claudeCodeTranscript(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, projects: []const u8) ?[]const u8 {
+    const cwd_dir = std.Io.Dir.cwd();
+    if (env.get("CLAUDE_CODE_SESSION_ID")) |sid| {
+        const valid = sid.len > 0 and for (sid) |c| {
+            if (!std.ascii.isAlphanumeric(c) and c != '-') break false;
+        } else true;
+        if (valid) {
+            var dir = cwd_dir.openDir(io, projects, .{ .iterate = true }) catch return null;
+            defer dir.close(io);
+            var it = dir.iterate();
+            while (it.next(io) catch null) |ent| {
+                if (ent.kind != .directory) continue;
+                const path = std.fmt.allocPrint(a, "{s}/{s}/{s}.jsonl", .{ projects, ent.name, sid }) catch continue;
+                if (cwd_dir.statFile(io, path, .{})) |_| return path else |_| {}
+            }
+        }
+        // Stop here, and do not fall through to the newest-file lookup below.
+        // Claude Code can run a command before it writes the transcript, and the newest file can then be a different session.
+        if (sid.len > 0) return null;
+    }
+    const cwd = std.process.currentPathAlloc(io, a) catch return null;
+    const name = claudeCodeProjectName(a, cwd) catch return null;
+    const project_path = std.fmt.allocPrint(a, "{s}/{s}", .{ projects, name }) catch return null;
+    var dir = cwd_dir.openDir(io, project_path, .{ .iterate = true }) catch return null;
+    defer dir.close(io);
+    var it = dir.iterate();
+    var best: ?[]const u8 = null;
+    var best_mtime: i96 = 0;
+    while (it.next(io) catch null) |ent| {
+        if (ent.kind != .file or !std.mem.endsWith(u8, ent.name, ".jsonl")) continue;
+        const path = std.fmt.allocPrint(a, "{s}/{s}", .{ project_path, ent.name }) catch continue;
+        const st = cwd_dir.statFile(io, path, .{}) catch continue;
+        if (best == null or st.mtime.nanoseconds > best_mtime) {
+            best = path;
+            best_mtime = st.mtime.nanoseconds;
+        }
+    }
+    return best;
+}
+
+/// A Bedrock ARN can carry the AWS account number, so the full value must not reach any output.
+fn claudeModelIsArn(raw: []const u8) bool {
+    return std.ascii.startsWithIgnoreCase(raw, "arn:");
+}
+
+/// The Bedrock model id at the end of an ARN, or null when the ARN does not name a Claude model.
+///
+///     arn:<partition>:bedrock:<region>:<account>:<type>/<id>
+///
+/// Only two types end in the id of the model itself (the account field of a foundation model is empty):
+///
+///     arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0
+///     arn:aws:bedrock:us-east-1:<account>:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0
+///
+/// The other types (application-inference-profile, provisioned-model, custom-model, prompt-router, ...) end in an id that the account owner or AWS assigned.
+/// Such an id is never used, even if it looks like a model name: `opus-prod` can point to any model.
+/// Source: https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrock.html
+fn claudeModelIdFromArn(arn: []const u8) ?[]const u8 {
+    // The model id can contain colons (`-v1:0`), so split only the five fixed fields and keep the rest whole.
+    var rest = arn;
+    for (0..5) |field| {
+        const colon = std.mem.indexOfScalar(u8, rest, ':') orelse return null;
+        if (field == 2 and !std.mem.eql(u8, rest[0..colon], "bedrock")) return null;
+        rest = rest[colon + 1 ..];
+    }
+    const id = for ([_][]const u8{ "foundation-model/", "inference-profile/" }) |kind| {
+        if (std.mem.startsWith(u8, rest, kind)) break rest[kind.len..];
+    } else return null;
+
+    // Before `anthropic.`, accept only nothing or one region group (`us.`, `global.`).
+    const vendor = std.mem.indexOf(u8, id, "anthropic.claude-") orelse return null;
+    if (vendor > 0 and std.mem.indexOfScalar(u8, id, '.') != vendor - 1) return null;
+    // The id goes into the output, so refuse a character that a model id does not use.
+    for (id) |c| {
+        if (!std.ascii.isLower(c) and !std.ascii.isDigit(c) and c != '-' and c != '.' and c != ':') return null;
+    }
+    // A colon that is not part of the version suffix (`-v1:0:200k`) would stay in the model name.
+    if (std.mem.indexOfScalar(u8, stripClaudeVersionSuffix(id), ':') != null) return null;
+    return id;
+}
+
+/// the transcript layout that the evidence claim names. The real path carries the encoded project path and the session id.
+/// A custom CLAUDE_CONFIG_DIR can be outside the home directory, where the home redaction does not reach it, so a placeholder replaces it.
+fn claudeCodeTranscriptClaimName(a: std.mem.Allocator, config: []const u8, custom: bool) ![]const u8 {
+    return std.fmt.allocPrint(a, "{s}/projects/<project>/<session>.jsonl", .{if (custom) "<claude-config-dir>" else config});
+}
+
+/// Claude Code, CLI and desktop app. The provider follows Claude Code's own switches: a cloud flag, else the ANTHROPIC_BASE_URL host, else the Anthropic API it defaults to.
+/// The model is the one the session transcript recorded for the newest reply.
+fn detectClaudeCode(a: std.mem.Allocator, io: std.Io, env: *const std.process.Environ.Map, home: []const u8, d: *Detection) !void {
+    // Claude Platform on AWS has no provider rule, so its flag leaves the provider unresolved.
+    const cloud_flags = [_][2][]const u8{
+        .{ "CLAUDE_CODE_USE_BEDROCK", "amazon-bedrock" },
+        .{ "CLAUDE_CODE_USE_VERTEX", "google-vertex" },
+        .{ "CLAUDE_CODE_USE_FOUNDRY", "azure-foundry" },
+        .{ "CLAUDE_CODE_USE_ANTHROPIC_AWS", "" },
+    };
+    var cloud = false;
+    for (cloud_flags) |f| {
+        if (!claudeCodeFlagOn(env, f[0])) continue;
+        cloud = true;
+        if (f[1].len > 0) {
+            try setProvider(a, d, f[1]);
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = f[0], .value = env.get(f[0]) });
+        }
+        break;
+    }
+    if (!cloud) {
+        const base_url = env.get("ANTHROPIC_BASE_URL") orelse "";
+        if (base_url.len == 0) {
+            try setProvider(a, d, "anthropic");
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "ANTHROPIC_BASE_URL" });
+        } else if (providerForBaseUrl(urlHost(base_url))) |p| {
+            try setProvider(a, d, p);
+            try addEvidenceClaim(a, d, .{ .dim = "provider", .source = "env", .name = "ANTHROPIC_BASE_URL", .value = base_url });
+        }
+    }
+
+    const default_config: []const u8 = if (home.len > 0) try std.fmt.allocPrint(a, "{s}/.claude", .{home}) else "";
+    const config = env.get("CLAUDE_CONFIG_DIR") orelse default_config;
+    if (config.len == 0) return;
+    // Compare the values, not only whether the variable is set: CLAUDE_CONFIG_DIR can name the default directory, which the home redaction covers.
+    const custom_config = !std.mem.eql(u8, config, default_config);
+    const projects = try std.fmt.allocPrint(a, "{s}/projects", .{config});
+    const path = claudeCodeTranscript(a, io, env, projects) orelse return;
+    const recorded = claudeCodeTranscriptModel(a, io, path) orelse return;
+    // Use only `model` below this line. applyModel, addEvidenceClaim, and session_files copy their value into the output, and `recorded` can contain an AWS account number.
+    const model = if (claudeModelIsArn(recorded)) claudeModelIdFromArn(recorded) orelse return else recorded;
+    try applyModel(a, d, claudeModelRuleName(a, model), model);
+    try addEvidenceClaim(a, d, .{ .dim = "model", .source = "session", .name = try claudeCodeTranscriptClaimName(a, config, custom_config), .field = "message.model", .value = model });
+    const fields = try a.alloc(FieldObservation, 1);
+    fields[0] = .{ .dotted_path = "message.model", .value = model };
+    d.raw.session_files = try appendFileObservation(a, d.raw.session_files, .{ .path = path, .fields = fields });
+}
+
 const AgentPair = struct {
     provider: []const u8,
     model: []const u8,
@@ -5213,6 +5454,19 @@ fn hasCopilotAppAncestry(names: []const []const u8) bool {
     return has_runtime and has_app;
 }
 
+/// COPILOT_CLI names the current agent unless the ancestry shows a different one.
+/// The desktop app has its own rule, and a `claude` ancestor nearer than `copilot` means that Copilot started Claude Code.
+/// `names` starts at the nearest ancestor. Without either name, the marker stands.
+fn copilotCliMarkerIsCurrent(names: []const []const u8) bool {
+    if (hasCopilotAppAncestry(names)) return false;
+    // The order decides: the first agent process found is the one that runs this command.
+    for (names) |name| {
+        if (std.mem.eql(u8, name, "copilot") or std.mem.eql(u8, name, "copilot.exe")) return true;
+        if (std.mem.eql(u8, name, "claude") or std.mem.eql(u8, name, "claude.exe")) return false;
+    }
+    return true;
+}
+
 /// Outcome of checking whether the environment's OpenCode markers name the live agent session.
 const OpencodeMarkerState = enum { live, stale, unknown };
 
@@ -5300,6 +5554,9 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
         }
         for (r.env_markers) |m| {
             if (env.get(m) != null) {
+                // Environment markers are inherited, so COPILOT_CLI alone does not prove that Copilot runs this command.
+                // `continue` skips only this marker. The other copilot markers and the later rules still apply.
+                if (std.mem.eql(u8, m, "COPILOT_CLI") and !copilotCliMarkerIsCurrent(anc.names)) continue;
                 rule = r;
                 hsrc = "env";
                 hclaim_name = m;
@@ -5419,6 +5676,8 @@ pub fn detect(init: std.process.Init, d: *Detection) !bool {
             try detectAutoClaw(a, io, env, home, d);
         } else if (std.mem.eql(u8, r.name, "zed")) {
             try detectZed(a, io, env, home, d);
+        } else if (std.mem.eql(u8, r.name, "claude-code")) {
+            try detectClaudeCode(a, io, env, home, d);
         } else if (std.mem.eql(u8, r.name, "freehand")) {
             try detectFreehand(a, io, env, home, d);
         }
@@ -5555,6 +5814,63 @@ test "zedFolderMatches: bare paths and JSON arrays, boundary-aware" {
     try std.testing.expect(zedFolderMatches(a, "C:\\Users\\me\\proj", "C:/Users/me/proj"));
 }
 
+test "claudeCodeLastModel: newest main-thread reply wins" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+
+    const switched =
+        \\{"type":"assistant","message":{"model":"claude-opus-5"}}
+        \\{"type":"user","message":{"role":"user"}}
+        \\{"type":"assistant","message":{"model":"claude-opus-5-5"}}
+        \\{"type":"user","message":{"role":"user","content":"tool result"}}
+        \\
+    ;
+    try std.testing.expectEqualStrings("claude-opus-5-5", claudeCodeLastModel(a, switched).?);
+
+    const sidechain =
+        \\{"type":"assistant","message":{"model":"claude-opus-5-5"}}
+        \\{"type":"assistant","isSidechain":true,"message":{"model":"claude-sonnet-5"}}
+    ;
+    try std.testing.expectEqualStrings("claude-opus-5-5", claudeCodeLastModel(a, sidechain).?);
+
+    const synthetic =
+        \\{"type":"assistant","message":{"model":"claude-opus-5-5"}}
+        \\{"type":"assistant","message":{"model":"<synthetic>"}}
+    ;
+    try std.testing.expectEqualStrings("claude-opus-5-5", claudeCodeLastModel(a, synthetic).?);
+
+    try std.testing.expect(claudeCodeLastModel(a, "{\"type\":\"user\",\"message\":{\"content\":\"assistant\"}}") == null);
+    try std.testing.expect(claudeCodeLastModel(a, "") == null);
+}
+
+test "urlHost: scheme, credentials, port, and path stripped" {
+    try std.testing.expectEqualStrings("api.anthropic.com", urlHost("https://api.anthropic.com"));
+    try std.testing.expectEqualStrings("api.z.ai", urlHost("https://api.z.ai/api/anthropic"));
+    try std.testing.expectEqualStrings("proxy.local", urlHost("http://user:pw@proxy.local:8080/v1?x=anthropic.com"));
+    try std.testing.expectEqualStrings("api.deepseek.com", urlHost("api.deepseek.com/anthropic"));
+}
+
+test "claudeCodeProjectName: slashes and dots become dashes" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    try std.testing.expectEqualStrings("-Users-me--claude", try claudeCodeProjectName(arena.allocator(), "/Users/me/.claude"));
+}
+
+test "claudeModelRuleName: dated, Vertex and Bedrock ids fold to the rule name" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+
+    try std.testing.expectEqualStrings("claude-sonnet-4", claudeModelRuleName(a, "claude-sonnet-4-20250514"));
+    try std.testing.expectEqualStrings("claude-sonnet-4-5", claudeModelRuleName(a, "claude-sonnet-4-5@20250929"));
+    try std.testing.expectEqualStrings("claude-sonnet-4", claudeModelRuleName(a, "anthropic.claude-sonnet-4-20250514-v1:0"));
+    try std.testing.expectEqualStrings("claude-opus-5-5", claudeModelRuleName(a, "us.anthropic.claude-opus-5-5-20260101-v1:0"));
+    // undated ids and ids without a recognizable stamp pass through unchanged
+    try std.testing.expectEqualStrings("claude-opus-5-5", claudeModelRuleName(a, "claude-opus-5-5"));
+    try std.testing.expectEqualStrings("<synthetic>", claudeModelRuleName(a, "<synthetic>"));
+}
+
 test "vibeSessionIdFromLockName: session locks only" {
     try std.testing.expectEqualStrings("571ba925-a474-61e3-4bbc-9fe8210430df", vibeSessionIdFromLockName("571ba925-a474-61e3-4bbc-9fe8210430df.lock.json").?);
     // directories, bare locks, and foreign names stay out
@@ -5607,4 +5923,92 @@ test "vibeWorkingDirFromMeta: environment.working_directory with origin_director
     const none = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "{}", .{});
     defer none.deinit();
     try std.testing.expect(vibeWorkingDirFromMeta(none.value) == null);
+}
+
+test "detectClaudeCode: a session id without a transcript, an ARN, and a custom config dir" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const root = try std.fs.path.join(a, &.{ try std.process.currentPathAlloc(io, a), ".zig-cache", "tmp", &tmp.sub_path });
+    const project = try claudeCodeProjectName(a, try std.process.currentPathAlloc(io, a));
+    const folder = try std.fmt.allocPrint(a, "projects/{s}", .{project});
+    try tmp.dir.createDirPath(io, folder);
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/other.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\"}}\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/arn.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abcd1234efgh\"}}\n" });
+
+    var env = std.process.Environ.Map.init(a);
+    try env.put("CLAUDE_CONFIG_DIR", root);
+
+    // the session's own transcript resolves the model, and the claim does not carry the real config dir
+    try env.put("CLAUDE_CODE_SESSION_ID", "other");
+    var own = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &own);
+    try std.testing.expectEqualStrings("claudesonnet5", own.model_id.?);
+    const claim = own.raw.evidence[own.raw.evidence.len - 1];
+    try std.testing.expectEqualStrings("<claude-config-dir>/projects/<project>/<session>.jsonl", claim.name);
+
+    // a session id with no transcript never takes the model of another session in the same folder
+    try env.put("CLAUDE_CODE_SESSION_ID", "not-written");
+    var missing = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &missing);
+    try std.testing.expect(missing.model_id == null);
+    try std.testing.expectEqualStrings("anthropic", missing.provider_id.?);
+
+    // an ARN resolves no model and leaves no trace in the evidence or the session observations
+    try env.put("CLAUDE_CODE_SESSION_ID", "arn");
+    try env.put("CLAUDE_CODE_USE_BEDROCK", "1");
+    var arn = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &arn);
+    try std.testing.expect(arn.model_id == null and arn.model_name == null);
+    try std.testing.expectEqualStrings("amazonbedrock", arn.provider_id.?);
+    for (arn.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "arn:") == null);
+    try std.testing.expectEqual(@as(usize, 0), arn.raw.session_files.len);
+
+    // an ARN that ends in the model id resolves the model, and the account number stays out of the output
+    try tmp.dir.writeFile(io, .{ .sub_path = try std.fmt.allocPrint(a, "{s}/named-arn.jsonl", .{folder}), .data = "{\"type\":\"assistant\",\"message\":{\"model\":\"arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0\"}}\n" });
+    try env.put("CLAUDE_CODE_SESSION_ID", "named-arn");
+    var named = Detection{};
+    try detectClaudeCode(a, io, &env, "/nonexistent-home", &named);
+    try std.testing.expectEqualStrings("claude-sonnet-4-5", named.model_name.?);
+    try std.testing.expectEqualStrings("amazonbedrock", named.provider_id.?);
+    for (named.raw.evidence) |e| try std.testing.expect(std.mem.indexOf(u8, e.value orelse "", "123456789012") == null);
+    try std.testing.expectEqualStrings("us.anthropic.claude-sonnet-4-5-20250929-v1:0", named.raw.session_files[0].fields[0].value);
+}
+
+test "claudeModelIdFromArn: only the ARN types that end in the model id name a model" {
+    // foundation model (no account number), system inference profile, GovCloud partition, and an undated id
+    try std.testing.expectEqualStrings("anthropic.claude-sonnet-4-5-20250929-v1:0", claudeModelIdFromArn("arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0").?);
+    try std.testing.expectEqualStrings("global.anthropic.claude-opus-5-6", claudeModelIdFromArn("arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.anthropic.claude-opus-5-6").?);
+    try std.testing.expectEqualStrings("us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0", claudeModelIdFromArn("arn:aws-us-gov:bedrock:us-gov-west-1:123456789012:inference-profile/us-gov.anthropic.claude-sonnet-4-5-20250929-v1:0").?);
+    for ([_][]const u8{
+        // the last part is an assigned id, also when it looks like a model name
+        "arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/abcd1234efgh",
+        "arn:aws:bedrock:us-east-1:123456789012:application-inference-profile/us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1:123456789012:provisioned-model/abcd1234efgh",
+        "arn:aws:bedrock:us-east-1:123456789012:custom-model/anthropic.claude-3-haiku-20240307-v1:0/abcd1234efgh",
+        // another vendor, another service, an unknown suffix, an extra segment, and incomplete values
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+        "arn:aws:sagemaker:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0:200k",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/123456789012.us.anthropic.claude-opus-5-6",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-6/123456789012",
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/",
+        "arn:aws:bedrock",
+    }) |arn| try std.testing.expect(claudeModelIdFromArn(arn) == null);
+}
+
+test "copilotCliMarkerIsCurrent: the nearest agent wins, and the desktop app keeps its own rule" {
+    // Copilot CLI in a VS Code terminal that inherited Claude Code markers: no claude process is in the ancestry
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{ "zsh", "copilot", "zsh", "code helper" }));
+    // Copilot CLI started by Claude Code, and the reverse
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{ "zsh", "copilot", "zsh", "claude" }));
+    try std.testing.expect(!copilotCliMarkerIsCurrent(&.{ "zsh", "claude", "zsh", "copilot" }));
+    // the desktop app
+    try std.testing.expect(!copilotCliMarkerIsCurrent(&.{ "zsh", "copilot-runtime", "github" }));
+    // no known ancestor
+    try std.testing.expect(copilotCliMarkerIsCurrent(&.{"zsh"}));
 }
